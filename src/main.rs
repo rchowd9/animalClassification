@@ -81,14 +81,15 @@ fn show(query: &str) {
 }
 
 fn list_animals() {
-    println!("{:<26} {:<26} {:<16} Group", "Animal", "Scientific name", "Class");
-    println!("{}", "-".repeat(78));
+    println!("{:<26} {:<26} {:<16} {:<42} {}", "Animal", "Scientific name", "Class", "Region", "Group");
+    println!("{}", "-".repeat(125));
     for a in database::all() {
         println!(
-            "{:<26} {:<26} {:<16} {}",
+            "{:<26} {:<26} {:<16} {:<42} {}",
             a.common_name,
             a.taxonomy.species,
             a.taxonomy.class,
+            a.region(),
             a.taxonomy.group()
         );
     }
@@ -261,6 +262,14 @@ mod tests {
             for alias in a.aliases {
                 assert_eq!(*alias, alias.to_lowercase(), "{}", a.common_name);
             }
+        }
+    }
+
+    #[test]
+    fn scientific_names_and_regions_are_present() {
+        for a in database::all() {
+            assert!(a.taxonomy.species.contains(' '), "{}: missing scientific name", a.common_name);
+            assert!(!a.region().trim().is_empty(), "{}: missing region", a.common_name);
         }
     }
 

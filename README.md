@@ -28,7 +28,7 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 |---------|--------|
 | Taxonomy | kingdom, phylum, class, order, family, genus, species |
 | Physical features | length, weight, lifespan, body covering, skeleton, legs, body heat, breathing |
-| Traits | diet, habitat, reproduction, feeds milk, how it moves, notable facts |
+| Traits | diet, region/habitat, reproduction, feeds milk, how it moves, notable facts |
 
 Sizes, weights and lifespans are approximate ranges for typical adults.
 Where weight isn't well measured (jellyfish, earthworm) it says so instead of guessing.

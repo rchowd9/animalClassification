@@ -17,6 +17,11 @@ pub struct Animal {
 }
 
 impl Animal {
+    /// The geographic region or areas where this animal is found.
+    pub fn region(&self) -> &'static str {
+        self.traits.habitat
+    }
+
     /// The answers to the classifier's yes/no questions, worked out from the
     /// physical data rather than typed in by hand.
     pub fn features(&self) -> Features {
@@ -68,7 +73,7 @@ impl Animal {
         let moves: Vec<&str> = t.movement.iter().map(|m| m.label()).collect();
         let _ = writeln!(s, "\nTraits");
         let _ = writeln!(s, "  {:<14} {}", "Diet", t.diet.label());
-        let _ = writeln!(s, "  {:<14} {}", "Habitat", t.habitat);
+        let _ = writeln!(s, "  {:<14} {}", "Region", self.region());
         let _ = writeln!(s, "  {:<14} {}", "Reproduction", t.reproduction.label());
         let _ = writeln!(s, "  {:<14} {}", "Feeds milk", if t.feeds_milk { "Yes" } else { "No" });
         let _ = writeln!(s, "  {:<14} {}", "Moves by", moves.join(", "));
