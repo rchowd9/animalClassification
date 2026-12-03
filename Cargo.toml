@@ -1,0 +1,7 @@
+[package]
+name = "animal_classification"
+version = "0.1.0"
+edition = "2021"
+description = "Classifies animals as mammal, reptile, bird, amphibian, fish or invertebrate"
+
+[dependencies]
