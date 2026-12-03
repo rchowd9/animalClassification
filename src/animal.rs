@@ -1,0 +1,82 @@
+use std::fmt::Write;
+
+use crate::features::Features;
+use crate::physical::{Breathing, Covering, Physical};
+use crate::taxonomy::{Taxonomy, RANKS};
+use crate::traits::Traits;
+
+/// One species with its full taxonomy, body and way of life.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Animal {
+    pub common_name: &'static str,
+    /// Other lowercase names it can be looked up by, e.g. "hawk".
+    pub aliases: &'static [&'static str],
+    pub taxonomy: Taxonomy,
+    pub physical: Physical,
+    pub traits: Traits,
+}
+
+impl Animal {
+    /// The answers to the classifier's yes/no questions, worked out from the
+    /// physical data rather than typed in by hand.
+    pub fn features(&self) -> Features {
+        let p = &self.physical;
+        Features {
+            backbone: p.skeleton.has_backbone(),
+            hair_or_milk: matches!(p.covering, Covering::Fur | Covering::Hair) || self.traits.feeds_milk,
+            feathers: p.covering == Covering::Feathers,
+            moist_skin_metamorphosis: p.covering == Covering::MoistSkin,
+            gills_and_fins: p.breathing == Breathing::Gills,
+            dry_scales_lungs: matches!(p.covering, Covering::Scales | Covering::Scutes)
+                && p.breathing == Breathing::Lungs,
+        }
+    }
+
+    /// Whether `query` names this animal (common name, scientific name or alias).
+    pub fn is_called(&self, query: &str) -> bool {
+        let q = query.trim().to_lowercase();
+        self.common_name.to_lowercase() == q
+            || self.taxonomy.species.to_lowercase() == q
+            || self.aliases.iter().any(|a| *a == q)
+    }
+
+    /// A full multi-line description: taxonomy, physical features and traits.
+    pub fn profile(&self) -> String {
+        let p = &self.physical;
+        let t = &self.traits;
+        let mut s = String::new();
+
+        let _ = writeln!(s, "== {} ({}) ==", self.common_name, self.taxonomy.species);
+        let _ = writeln!(s, "Group: {}", self.taxonomy.group());
+
+        let _ = writeln!(s, "\nTaxonomy");
+        for (rank, value) in RANKS.iter().zip(self.taxonomy.ranks()) {
+            let _ = writeln!(s, "  {rank:<9} {value}");
+        }
+
+        let weight = p.weight_kg.map_or("Not well measured".to_string(), |w| w.as_weight());
+        let _ = writeln!(s, "\nPhysical features");
+        let _ = writeln!(s, "  {:<14} {}", "Length", p.length_cm.as_length());
+        let _ = writeln!(s, "  {:<14} {}", "Weight", weight);
+        let _ = writeln!(s, "  {:<14} {}", "Lifespan", p.lifespan_years.as_lifespan());
+        let _ = writeln!(s, "  {:<14} {}", "Body covering", p.covering.label());
+        let _ = writeln!(s, "  {:<14} {}", "Skeleton", p.skeleton.label());
+        let _ = writeln!(s, "  {:<14} {}", "Legs", p.legs);
+        let _ = writeln!(s, "  {:<14} {}", "Body heat", p.body_temp.label());
+        let _ = writeln!(s, "  {:<14} {}", "Breathing", p.breathing.label());
+
+        let moves: Vec<&str> = t.movement.iter().map(|m| m.label()).collect();
+        let _ = writeln!(s, "\nTraits");
+        let _ = writeln!(s, "  {:<14} {}", "Diet", t.diet.label());
+        let _ = writeln!(s, "  {:<14} {}", "Habitat", t.habitat);
+        let _ = writeln!(s, "  {:<14} {}", "Reproduction", t.reproduction.label());
+        let _ = writeln!(s, "  {:<14} {}", "Feeds milk", if t.feeds_milk { "Yes" } else { "No" });
+        let _ = writeln!(s, "  {:<14} {}", "Moves by", moves.join(", "));
+
+        let _ = writeln!(s, "\nDid you know?");
+        for fact in t.notable {
+            let _ = writeln!(s, "  - {fact}");
+        }
+        s
+    }
+}
