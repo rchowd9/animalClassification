@@ -1,5 +1,6 @@
 mod amphibians;
 mod birds;
+mod dinosaurs;
 mod fish;
 mod invertebrates;
 mod mammals;
@@ -12,6 +13,7 @@ pub fn all() -> impl Iterator<Item = &'static Animal> {
     mammals::ANIMALS
         .iter()
         .chain(reptiles::ANIMALS)
+        .chain(dinosaurs::ANIMALS)
         .chain(birds::ANIMALS)
         .chain(amphibians::ANIMALS)
         .chain(fish::ANIMALS)
