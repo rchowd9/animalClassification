@@ -44,7 +44,8 @@ fn list_classes() {
 fn demo() {
     for s in samples::SAMPLES {
         let result = classifier::classify(&s.features).map_or("Unknown", |c| c.name());
-        println!("{:<12} -> {}", s.name, result);
+        let check = if result == s.expected { "ok" } else { "MISMATCH" };
+        println!("{:<12} -> {:<13} [{check}]", s.name, result);
     }
 }
 
@@ -113,7 +114,7 @@ fn ask_yes_no(question: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use features::Features;
+    use crate::features::Features;
 
     #[test]
     fn every_sample_lands_in_its_expected_class() {
