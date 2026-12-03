@@ -1,0 +1,143 @@
+use crate::animal::Animal;
+use crate::physical::*;
+use crate::taxonomy::animalia;
+use crate::traits::*;
+
+pub static ANIMALS: &[Animal] = &[
+    Animal {
+        common_name: "Western honey bee",
+        aliases: &["bee", "honey bee", "honeybee"],
+        taxonomy: animalia("Arthropoda", "Insecta", "Hymenoptera", "Apidae", "Apis", "Apis mellifera"),
+        physical: Physical {
+            length_cm: r(1.2, 1.5),
+            weight_kg: Some(r(0.00008, 0.00012)),
+            lifespan_years: r(0.1, 0.5),
+            covering: Covering::Exoskeleton,
+            skeleton: Skeleton::Exoskeleton,
+            legs: 6,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Tracheae,
+        },
+        traits: Traits {
+            diet: Diet::Herbivore,
+            habitat: "Meadows, gardens and farmland worldwide; kept in hives",
+            reproduction: Reproduction::Eggs,
+            feeds_milk: false,
+            movement: &[Movement::Fly, Movement::Walk],
+            notable: &[
+                "Lives in colonies of tens of thousands with a single egg-laying queen",
+                "Workers tell each other where flowers are with a 'waggle dance'",
+                "Workers live a few weeks to a few months; a queen can live several years",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Common octopus",
+        aliases: &["octopus"],
+        taxonomy: animalia("Mollusca", "Cephalopoda", "Octopoda", "Octopodidae", "Octopus", "Octopus vulgaris"),
+        physical: Physical {
+            length_cm: r(30.0, 100.0),
+            weight_kg: Some(r(3.0, 10.0)),
+            lifespan_years: r(1.0, 2.0),
+            covering: Covering::SoftSkin,
+            skeleton: Skeleton::Hydrostatic,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Gills,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Rocky coasts and reefs of warm and temperate seas",
+            reproduction: Reproduction::Eggs,
+            feeds_milk: false,
+            movement: &[Movement::Crawl, Movement::Swim, Movement::JetPropulsion],
+            notable: &[
+                "Has eight arms, three hearts and blue blood",
+                "Changes colour and skin texture in a fraction of a second",
+                "Breathes with gills but has no backbone, so it is an invertebrate, not a fish",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Goliath birdeater",
+        aliases: &["tarantula", "spider"],
+        taxonomy: animalia("Arthropoda", "Arachnida", "Araneae", "Theraphosidae", "Theraphosa", "Theraphosa blondi"),
+        physical: Physical {
+            length_cm: r(10.0, 13.0),
+            weight_kg: Some(r(0.15, 0.175)),
+            lifespan_years: r(15.0, 25.0),
+            covering: Covering::Exoskeleton,
+            skeleton: Skeleton::Exoskeleton,
+            legs: 8,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::BookLungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Rainforest floors of northern South America",
+            reproduction: Reproduction::Eggs,
+            feeds_milk: false,
+            movement: &[Movement::Walk, Movement::Burrow],
+            notable: &[
+                "The heaviest spider in the world, with a leg span of up to about 30 cm",
+                "Despite the name it rarely eats birds; it mostly eats insects, worms and frogs",
+                "Flicks irritating hairs off its abdomen to defend itself",
+                "Females live for decades; males usually only a few years",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Moon jellyfish",
+        aliases: &["jellyfish", "jelly"],
+        taxonomy: animalia("Cnidaria", "Scyphozoa", "Semaeostomeae", "Ulmaridae", "Aurelia", "Aurelia aurita"),
+        physical: Physical {
+            length_cm: r(25.0, 40.0),
+            weight_kg: None,
+            lifespan_years: r(0.5, 1.0),
+            covering: Covering::Gelatinous,
+            skeleton: Skeleton::NoSkeleton,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Diffusion,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Coastal waters of oceans worldwide",
+            reproduction: Reproduction::Eggs,
+            feeds_milk: false,
+            movement: &[Movement::Drift, Movement::Swim],
+            notable: &[
+                "About 95% water, with no brain, heart or bones",
+                "Its life alternates between an anchored polyp and a free-swimming jellyfish",
+                "Its sting is mild and usually harmless to people",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Common earthworm",
+        aliases: &["earthworm", "worm"],
+        taxonomy: animalia("Annelida", "Clitellata", "Crassiclitellata", "Lumbricidae", "Lumbricus", "Lumbricus terrestris"),
+        physical: Physical {
+            length_cm: r(15.0, 30.0),
+            weight_kg: None,
+            lifespan_years: r(2.0, 6.0),
+            covering: Covering::MoistSkin,
+            skeleton: Skeleton::Hydrostatic,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Skin,
+        },
+        traits: Traits {
+            diet: Diet::Detritivore,
+            habitat: "Moist soils of Europe; spread worldwide by people",
+            reproduction: Reproduction::Cocoons,
+            feeds_milk: false,
+            movement: &[Movement::Burrow, Movement::Crawl],
+            notable: &[
+                "Breathes through its moist skin; it has no lungs",
+                "Every worm is both male and female (a hermaphrodite)",
+                "Has moist skin like a frog, but no backbone, so it is an invertebrate",
+            ],
+        },
+    },
+];
