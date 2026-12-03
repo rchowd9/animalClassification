@@ -4,7 +4,7 @@ A Rust command-line program about animal classification. It has two parts:
 
 - **The six everyday groups**: mammal, reptile, bird, amphibian, fish, invertebrate.
 - **Scientific taxonomy**: kingdom > phylum > class > order > family > genus > species,
-  with a profile of physical features and traits for 30 animals (5 or more per group).
+  with a profile of physical features and traits for 35 animals (5 or more per group).
 
 ## Run
 
@@ -75,5 +75,5 @@ src/
   class.rs           AnimalClass trait for the six groups
   classes/           one file per group
   database/          the animals, one file per group
-    mammals.rs  reptiles.rs  birds.rs  amphibians.rs  fish.rs  invertebrates.rs
+    mammals.rs  reptiles.rs  dinosaurs.rs  birds.rs  amphibians.rs  fish.rs  invertebrates.rs
 ```

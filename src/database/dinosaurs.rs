@@ -121,7 +121,7 @@ pub static ANIMALS: &[Animal] = &[
             length_cm: r(200.0, 220.0),
             weight_kg: Some(r(15.0, 20.0)),
             lifespan_years: r(20.0, 30.0),
-            covering: Covering::Feathers,
+            covering: Covering::Scales,
             skeleton: Skeleton::Bony,
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
