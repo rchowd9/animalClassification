@@ -1,0 +1,142 @@
+use crate::animal::Animal;
+use crate::physical::*;
+use crate::taxonomy::animalia;
+use crate::traits::*;
+
+pub static ANIMALS: &[Animal] = &[
+    Animal {
+        common_name: "King cobra",
+        aliases: &["cobra", "snake"],
+        taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Elapidae", "Ophiophagus", "Ophiophagus hannah"),
+        physical: Physical {
+            length_cm: r(300.0, 400.0),
+            weight_kg: Some(r(5.0, 10.0)),
+            lifespan_years: r(15.0, 20.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Forests of India and Southeast Asia",
+            reproduction: Reproduction::LeatheryEggs,
+            feeds_milk: false,
+            movement: &[Movement::Slither, Movement::Swim, Movement::Climb],
+            notable: &[
+                "The longest venomous snake in the world",
+                "Feeds mainly on other snakes (Ophiophagus means 'snake-eater')",
+                "The only snake known to build a nest for its eggs",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Green sea turtle",
+        aliases: &["sea turtle", "turtle"],
+        taxonomy: animalia("Chordata", "Reptilia", "Testudines", "Cheloniidae", "Chelonia", "Chelonia mydas"),
+        physical: Physical {
+            length_cm: r(78.0, 112.0),
+            weight_kg: Some(r(68.0, 190.0)),
+            lifespan_years: r(60.0, 80.0),
+            covering: Covering::Scutes,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Herbivore,
+            habitat: "Tropical and subtropical oceans worldwide",
+            reproduction: Reproduction::LeatheryEggs,
+            feeds_milk: false,
+            movement: &[Movement::Swim, Movement::Crawl],
+            notable: &[
+                "Named for the green fat under its shell, not the shell's colour",
+                "Lives in the sea but breathes air with lungs, so it is a reptile, not a fish",
+                "Females return to the beach where they hatched to lay their eggs",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Nile crocodile",
+        aliases: &["crocodile", "croc"],
+        taxonomy: animalia("Chordata", "Reptilia", "Crocodylia", "Crocodylidae", "Crocodylus", "Crocodylus niloticus"),
+        physical: Physical {
+            length_cm: r(350.0, 500.0),
+            weight_kg: Some(r(225.0, 750.0)),
+            lifespan_years: r(50.0, 80.0),
+            covering: Covering::Scutes,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Rivers, lakes and marshes of sub-Saharan Africa",
+            reproduction: Reproduction::HardShelledEggs,
+            feeds_milk: false,
+            movement: &[Movement::Swim, Movement::Walk],
+            notable: &[
+                "Crocodiles are more closely related to birds than to lizards",
+                "The temperature of the nest decides whether hatchlings are male or female",
+                "Can go months between meals",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Komodo dragon",
+        aliases: &["komodo"],
+        taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Varanidae", "Varanus", "Varanus komodoensis"),
+        physical: Physical {
+            length_cm: r(200.0, 300.0),
+            weight_kg: Some(r(70.0, 90.0)),
+            lifespan_years: r(20.0, 30.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Grasslands and dry forests on a few Indonesian islands",
+            reproduction: Reproduction::LeatheryEggs,
+            feeds_milk: false,
+            movement: &[Movement::Walk, Movement::Run, Movement::Swim],
+            notable: &[
+                "The largest living lizard",
+                "Has venom glands in its lower jaw",
+                "Females can lay fertile eggs without a male (parthenogenesis)",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Green iguana",
+        aliases: &["iguana", "lizard"],
+        taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Iguanidae", "Iguana", "Iguana iguana"),
+        physical: Physical {
+            length_cm: r(120.0, 170.0),
+            weight_kg: Some(r(4.0, 8.0)),
+            lifespan_years: r(10.0, 20.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Herbivore,
+            habitat: "Rainforest treetops of Central and South America",
+            reproduction: Reproduction::LeatheryEggs,
+            feeds_milk: false,
+            movement: &[Movement::Climb, Movement::Swim, Movement::Walk],
+            notable: &[
+                "Has a light-sensing 'third eye' (parietal eye) on top of its head",
+                "Can drop its tail to escape a predator and grow a new one",
+                "Dives from branches into water to escape danger",
+            ],
+        },
+    },
+];
