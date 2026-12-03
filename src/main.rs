@@ -1,37 +1,66 @@
+mod animal;
 mod class;
 mod classes;
 mod classifier;
+mod database;
 mod features;
-mod samples;
+mod physical;
+mod taxonomy;
+mod traits;
 
 use std::env;
 use std::io::{self, Write};
 
+use animal::Animal;
 use class::AnimalClass;
+use taxonomy::RANKS;
+
+const USAGE: &str = "\
+Usage: animal_classification [mode]
+
+  play           (default) name an animal; unknown ones are classified by yes/no questions
+  show <name>    full profile: taxonomy, physical features and traits
+  animals        table of every animal in the database
+  tree           all animals arranged as a kingdom > ... > species tree
+  find <name>    animals at a given rank, e.g. `find Squamata` or `find Mammalia`
+  list           the six groups with their defining traits
+  demo           check every animal's physical features against its taxonomy";
 
 fn main() {
-    let mode = env::args().nth(1).unwrap_or_default();
-    match mode.as_str() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let mode = args.first().map(String::as_str).unwrap_or("");
+    let rest = args.iter().skip(1).cloned().collect::<Vec<_>>().join(" ");
+
+    match mode {
+        "" | "play" => interactive(),
+        "show" if !rest.is_empty() => show(&rest),
+        "animals" => list_animals(),
+        "tree" => tree(),
+        "find" if !rest.is_empty() => find_rank(&rest),
         "list" => list_classes(),
         "demo" => demo(),
-        "" | "play" => interactive(),
         _ => {
-            eprintln!("Usage: animal_classification [play | list | demo]");
-            eprintln!("  play  (default) answer yes/no questions to classify an animal");
-            eprintln!("  list  show all six classes with their traits and examples");
-            eprintln!("  demo  classify every built-in sample animal");
+            eprintln!("{USAGE}");
             std::process::exit(2);
         }
     }
 }
 
-/// Print one class: its name, traits and examples.
+/// Print one of the six groups: its name, traits and examples.
 fn print_class(c: &dyn AnimalClass) {
     println!("== {} ==", c.name());
     for t in c.traits() {
         println!("  - {t}");
     }
     println!("  Examples: {}", c.examples().join(", "));
+}
+
+/// Print an animal's full profile, plus which question puts it in its group.
+fn print_animal(a: &Animal) {
+    print!("{}", a.profile());
+    if let Some(c) = classifier::classify(&a.features()) {
+        println!("\nWhy it's a {}: \"{}\" Yes.", c.name().to_lowercase(), c.question());
+    }
 }
 
 fn list_classes() {
@@ -41,11 +70,76 @@ fn list_classes() {
     }
 }
 
+fn show(query: &str) {
+    match database::find(query) {
+        Some(a) => print_animal(a),
+        None => {
+            eprintln!("No animal called \"{query}\". Try `animals` to see the list.");
+            std::process::exit(1);
+        }
+    }
+}
+
+fn list_animals() {
+    println!("{:<26} {:<26} {:<16} Group", "Animal", "Scientific name", "Class");
+    println!("{}", "-".repeat(78));
+    for a in database::all() {
+        println!(
+            "{:<26} {:<26} {:<16} {}",
+            a.common_name,
+            a.taxonomy.species,
+            a.taxonomy.class,
+            a.taxonomy.group()
+        );
+    }
+}
+
+/// Print the taxonomy as an indented tree, only showing a rank when it changes.
+fn tree() {
+    let mut animals: Vec<&Animal> = database::all().collect();
+    animals.sort_by_key(|a| a.taxonomy.ranks());
+
+    let mut prev: Option<[&str; 7]> = None;
+    for a in animals {
+        let cur = a.taxonomy.ranks();
+        // First rank where this animal differs from the previous one.
+        let start = match prev {
+            None => 0,
+            Some(p) => (0..7).find(|&i| p[i] != cur[i]).unwrap_or(7),
+        };
+        for (i, value) in cur.iter().enumerate().skip(start) {
+            let indent = "  ".repeat(i);
+            if i == 6 {
+                println!("{indent}{}: {value} ({})", RANKS[i], a.common_name);
+            } else {
+                println!("{indent}{}: {value}", RANKS[i]);
+            }
+        }
+        prev = Some(cur);
+    }
+}
+
+fn find_rank(value: &str) {
+    let matches = database::at_rank(value);
+    if matches.is_empty() {
+        println!("No animals found at any rank called \"{value}\".");
+        return;
+    }
+    let (rank, _) = matches[0];
+    println!("{rank} {value}: {} animal(s)", matches.len());
+    for (_, a) in matches {
+        println!("  {:<26} {}", a.common_name, a.taxonomy.species);
+    }
+}
+
 fn demo() {
-    for s in samples::SAMPLES {
-        let result = classifier::classify(&s.features).map_or("Unknown", |c| c.name());
-        let check = if result == s.expected { "ok" } else { "MISMATCH" };
-        println!("{:<12} -> {:<13} [{check}]", s.name, result);
+    println!("{:<26} {:<14} {:<14}", "Animal", "By features", "By taxonomy");
+    println!("{}", "-".repeat(60));
+    for a in database::all() {
+        let by_features = classifier::classify(&a.features()).map_or("Unknown", |c| c.name());
+        let by_taxonomy = a.taxonomy.group();
+        let check = if by_features == by_taxonomy { "ok" } else { "MISMATCH" };
+        println!("{:<26} {:<14} {:<14} [{check}]", a.common_name, by_features, by_taxonomy);
     }
 }
 
@@ -59,18 +153,16 @@ fn interactive() {
             break;
         }
 
-        // A built-in animal is answered straight away.
-        if let Some(sample) = samples::find(&name) {
-            if let Some(c) = classifier::classify(&sample.features) {
-                println!("\nA {} is a {}.", sample.name, c.name().to_lowercase());
-                print_class(c);
-                println!();
-                continue;
-            }
+        // Animals in the database get their full profile straight away.
+        if let Some(a) = database::find(&name) {
+            println!();
+            print_animal(a);
+            println!();
+            continue;
         }
 
         // Otherwise ask one question at a time.
-        println!("I don't know the {name} yet, so I'll ask some questions.");
+        println!("I don't have a profile for \"{name}\", so I'll ask some questions.");
         match classifier::classify_by_questions(ask_yes_no) {
             Some(c) => {
                 println!("\nThe {name} is a {}.", c.name().to_lowercase());
@@ -115,24 +207,101 @@ fn ask_yes_no(question: &str) -> bool {
 mod tests {
     use super::*;
     use crate::features::Features;
+    use std::collections::HashSet;
 
     #[test]
-    fn every_sample_lands_in_its_expected_class() {
-        for s in samples::SAMPLES {
-            let got = classifier::classify(&s.features).map(|c| c.name());
-            assert_eq!(got, Some(s.expected), "wrong class for {}", s.name);
+    fn physical_features_agree_with_taxonomy_for_every_animal() {
+        for a in database::all() {
+            let by_features = classifier::classify(&a.features()).map(|c| c.name());
+            assert_eq!(by_features, Some(a.taxonomy.group()), "{} classified wrongly", a.common_name);
         }
     }
 
     #[test]
-    fn every_class_has_at_least_one_sample() {
+    fn every_group_has_at_least_five_animals() {
         for c in classes::all() {
-            assert!(
-                samples::SAMPLES.iter().any(|s| s.expected == c.name()),
-                "no sample for {}",
-                c.name()
-            );
+            let count = database::all().filter(|a| a.taxonomy.group() == c.name()).count();
+            assert!(count >= 5, "only {count} animals in {}", c.name());
         }
+    }
+
+    #[test]
+    fn taxonomy_is_well_formed() {
+        for a in database::all() {
+            let t = &a.taxonomy;
+            assert_eq!(t.kingdom, "Animalia", "{}", a.common_name);
+            assert!(
+                t.species.starts_with(&format!("{} ", t.genus)),
+                "{}: species {} should start with genus {}",
+                a.common_name,
+                t.species,
+                t.genus
+            );
+            assert_ne!(t.group(), "Unknown", "{}: unrecognised class {}", a.common_name, t.class);
+        }
+    }
+
+    #[test]
+    fn names_and_aliases_are_unique() {
+        // A name may repeat within one animal ("Ostrich" / "ostrich"), never across two.
+        let mut seen = HashSet::new();
+        for a in database::all() {
+            let mut own: HashSet<String> = a.aliases.iter().map(|s| s.to_string()).collect();
+            own.insert(a.common_name.to_lowercase());
+            own.insert(a.taxonomy.species.to_lowercase());
+            for n in own {
+                assert!(seen.insert(n.clone()), "{n} is used by two animals");
+            }
+        }
+    }
+
+    #[test]
+    fn aliases_are_lowercase() {
+        for a in database::all() {
+            for alias in a.aliases {
+                assert_eq!(*alias, alias.to_lowercase(), "{}", a.common_name);
+            }
+        }
+    }
+
+    #[test]
+    fn ranges_are_sensible() {
+        for a in database::all() {
+            let p = &a.physical;
+            let mut ranges = vec![p.length_cm, p.lifespan_years];
+            ranges.extend(p.weight_kg);
+            for r in ranges {
+                assert!(r.min > 0.0 && r.min <= r.max, "{}: bad range {r:?}", a.common_name);
+            }
+        }
+    }
+
+    #[test]
+    fn find_by_common_scientific_or_alias() {
+        assert_eq!(database::find("HAWK").map(|a| a.common_name), Some("Red-tailed hawk"));
+        assert_eq!(database::find("buteo jamaicensis").map(|a| a.common_name), Some("Red-tailed hawk"));
+        assert_eq!(database::find(" Blue whale ").map(|a| a.common_name), Some("Blue whale"));
+        assert!(database::find("dragonfly").is_none());
+    }
+
+    #[test]
+    fn find_at_rank() {
+        let squamata = database::at_rank("squamata");
+        assert_eq!(squamata.len(), 3);
+        assert!(squamata.iter().all(|(rank, _)| *rank == "Order"));
+        assert_eq!(database::at_rank("Arthropoda").len(), 2);
+    }
+
+    #[test]
+    fn formatting_switches_units() {
+        use crate::physical::r;
+        assert_eq!(r(45.0, 65.0).as_length(), "45 to 65 cm");
+        assert_eq!(r(2400.0, 3000.0).as_length(), "24 to 30 m");
+        assert_eq!(r(100_000.0, 150_000.0).as_weight(), "100 to 150 tonnes");
+        assert_eq!(r(0.005, 0.014).as_weight(), "5 to 14 g");
+        assert_eq!(r(0.7, 1.5).as_weight(), "0.7 to 1.5 kg");
+        assert_eq!(r(0.1, 0.5).as_lifespan(), "1.2 to 6 months");
+        assert_eq!(r(10.0, 10.0).as_lifespan(), "10 years");
     }
 
     #[test]
@@ -162,11 +331,5 @@ mod tests {
         assert_eq!(result.map(|c| c.name()), Some("Bird"));
         // Invertebrate, Mammal, then Bird: three questions, no more.
         assert_eq!(asked.len(), 3);
-    }
-
-    #[test]
-    fn lookup_is_case_insensitive() {
-        assert_eq!(samples::find("  HaWk ").map(|s| s.name), Some("hawk"));
-        assert!(samples::find("dragon").is_none());
     }
 }

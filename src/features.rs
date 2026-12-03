@@ -29,6 +29,7 @@ impl Features {
 
     /// A backboned animal with none of the other traits set yet.
     /// Build on it with struct update syntax: `Features { feathers: true, ..Features::VERTEBRATE }`.
+    #[allow(dead_code)] // used by the tests
     pub const VERTEBRATE: Features = Features {
         backbone: true,
         ..Features::INVERTEBRATE
