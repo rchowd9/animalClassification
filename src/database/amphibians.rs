@@ -1,0 +1,142 @@
+use crate::animal::Animal;
+use crate::physical::*;
+use crate::taxonomy::animalia;
+use crate::traits::*;
+
+pub static ANIMALS: &[Animal] = &[
+    Animal {
+        common_name: "American bullfrog",
+        aliases: &["bullfrog", "frog"],
+        taxonomy: animalia("Chordata", "Amphibia", "Anura", "Ranidae", "Lithobates", "Lithobates catesbeianus"),
+        physical: Physical {
+            length_cm: r(9.0, 15.0),
+            weight_kg: Some(r(0.3, 0.8)),
+            lifespan_years: r(7.0, 10.0),
+            covering: Covering::MoistSkin,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::GillsThenLungsAndSkin,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Ponds, lakes and marshes of eastern North America; invasive elsewhere",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Hop, Movement::Swim],
+            notable: &[
+                "Its tadpoles can take up to three years to turn into frogs",
+                "Eats almost anything that fits in its mouth, including other frogs",
+                "The male's deep call sounds like a cow mooing",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Cane toad",
+        aliases: &["toad"],
+        taxonomy: animalia("Chordata", "Amphibia", "Anura", "Bufonidae", "Rhinella", "Rhinella marina"),
+        physical: Physical {
+            length_cm: r(10.0, 15.0),
+            weight_kg: None,
+            lifespan_years: r(10.0, 15.0),
+            covering: Covering::MoistSkin,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::GillsThenLungsAndSkin,
+        },
+        traits: Traits {
+            diet: Diet::Omnivore,
+            habitat: "Native to Central and South America; invasive in Australia",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Hop, Movement::Walk],
+            notable: &[
+                "Glands behind its eyes ooze a toxin that can kill animals that bite it",
+                "Released in Australia in 1935 to eat beetles and became a major pest",
+                "A female can lay tens of thousands of eggs at once",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Axolotl",
+        aliases: &["axolotl"],
+        taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Ambystomatidae", "Ambystoma", "Ambystoma mexicanum"),
+        physical: Physical {
+            length_cm: r(15.0, 30.0),
+            weight_kg: Some(r(0.06, 0.23)),
+            lifespan_years: r(10.0, 15.0),
+            covering: Covering::MoistSkin,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::GillsLungsAndSkin,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Lake Xochimilco near Mexico City; critically endangered in the wild",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Swim, Movement::Walk],
+            notable: &[
+                "Stays in its larval form for life, keeping its feathery outside gills (neoteny)",
+                "Can regrow lost legs and even parts of its heart and spinal cord",
+                "Lives in water and has gills, yet it is an amphibian, not a fish",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Fire salamander",
+        aliases: &["salamander"],
+        taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Salamandridae", "Salamandra", "Salamandra salamandra"),
+        physical: Physical {
+            length_cm: r(15.0, 25.0),
+            weight_kg: Some(r(0.02, 0.05)),
+            lifespan_years: r(10.0, 20.0),
+            covering: Covering::MoistSkin,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::GillsThenLungsAndSkin,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Damp deciduous forests of Europe",
+            reproduction: Reproduction::LiveBirth,
+            feeds_milk: false,
+            movement: &[Movement::Walk, Movement::Swim],
+            notable: &[
+                "Its yellow-and-black colours warn predators that its skin is toxic",
+                "Females keep their eggs inside and give birth to larvae in streams",
+                "Named after an old myth that salamanders could survive fire",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Chinese giant salamander",
+        aliases: &["giant salamander"],
+        taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Cryptobranchidae", "Andrias", "Andrias davidianus"),
+        physical: Physical {
+            length_cm: r(100.0, 180.0),
+            weight_kg: Some(r(20.0, 50.0)),
+            lifespan_years: r(50.0, 60.0),
+            covering: Covering::MoistSkin,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::GillsThenLungsAndSkin,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Cold mountain streams of China; critically endangered",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Swim, Movement::Walk],
+            notable: &[
+                "The largest living amphibian",
+                "Breathes mostly through its wrinkly skin",
+                "Its call is said to sound like a crying baby",
+            ],
+        },
+    },
+];

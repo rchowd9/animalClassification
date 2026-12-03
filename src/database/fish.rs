@@ -1,0 +1,142 @@
+use crate::animal::Animal;
+use crate::physical::*;
+use crate::taxonomy::animalia;
+use crate::traits::*;
+
+pub static ANIMALS: &[Animal] = &[
+    Animal {
+        common_name: "Great white shark",
+        aliases: &["shark", "great white"],
+        taxonomy: animalia("Chordata", "Chondrichthyes", "Lamniformes", "Lamnidae", "Carcharodon", "Carcharodon carcharias"),
+        physical: Physical {
+            length_cm: r(400.0, 600.0),
+            weight_kg: Some(r(680.0, 1100.0)),
+            lifespan_years: r(60.0, 70.0),
+            covering: Covering::Denticles,
+            skeleton: Skeleton::Cartilage,
+            legs: 0,
+            body_temp: BodyTemp::PartlyWarm,
+            breathing: Breathing::Gills,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Cool coastal waters of all major oceans",
+            reproduction: Reproduction::LiveBirth,
+            feeds_milk: false,
+            movement: &[Movement::Swim],
+            notable: &[
+                "Its skeleton is cartilage, not bone, which puts it in a different class from most fish",
+                "Senses the tiny electric fields of prey with pores on its snout",
+                "Grows and replaces thousands of teeth over its life",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Atlantic salmon",
+        aliases: &["salmon"],
+        taxonomy: animalia("Chordata", "Actinopterygii", "Salmoniformes", "Salmonidae", "Salmo", "Salmo salar"),
+        physical: Physical {
+            length_cm: r(60.0, 90.0),
+            weight_kg: Some(r(3.0, 6.0)),
+            lifespan_years: r(4.0, 8.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Gills,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "The North Atlantic and the rivers that flow into it",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Swim],
+            notable: &[
+                "Hatches in a river, grows at sea, then returns to its home river to spawn",
+                "Can leap waterfalls around 3 m high on the way upstream",
+                "Unlike Pacific salmon, many survive spawning and return to spawn again",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Goldfish",
+        aliases: &["goldfish"],
+        taxonomy: animalia("Chordata", "Actinopterygii", "Cypriniformes", "Cyprinidae", "Carassius", "Carassius auratus"),
+        physical: Physical {
+            length_cm: r(10.0, 20.0),
+            weight_kg: Some(r(0.1, 0.3)),
+            lifespan_years: r(10.0, 15.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Gills,
+        },
+        traits: Traits {
+            diet: Diet::Omnivore,
+            habitat: "Ponds and aquariums worldwide; native to East Asia",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Swim],
+            notable: &[
+                "Bred from wild carp in China more than 1,000 years ago",
+                "Remembers things for months, not the famous 'three seconds'",
+                "Has no stomach; food passes straight into its intestine",
+            ],
+        },
+    },
+    Animal {
+        common_name: "European eel",
+        aliases: &["eel"],
+        taxonomy: animalia("Chordata", "Actinopterygii", "Anguilliformes", "Anguillidae", "Anguilla", "Anguilla anguilla"),
+        physical: Physical {
+            length_cm: r(60.0, 80.0),
+            weight_kg: None,
+            lifespan_years: r(5.0, 20.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 0,
+            body_temp: BodyTemp::ColdBlooded,
+            breathing: Breathing::Gills,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Rivers and coasts of Europe; spawns in the Sargasso Sea",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Swim, Movement::Slither],
+            notable: &[
+                "Looks like a snake, but breathes with gills and has fins, so it is a fish",
+                "Has tiny scales buried in slimy skin",
+                "Migrates thousands of kilometres across the Atlantic to spawn; critically endangered",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Atlantic bluefin tuna",
+        aliases: &["tuna", "bluefin"],
+        taxonomy: animalia("Chordata", "Actinopterygii", "Scombriformes", "Scombridae", "Thunnus", "Thunnus thynnus"),
+        physical: Physical {
+            length_cm: r(200.0, 300.0),
+            weight_kg: Some(r(225.0, 650.0)),
+            lifespan_years: r(20.0, 40.0),
+            covering: Covering::Scales,
+            skeleton: Skeleton::Bony,
+            legs: 0,
+            body_temp: BodyTemp::PartlyWarm,
+            breathing: Breathing::Gills,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "The Atlantic Ocean and Mediterranean Sea",
+            reproduction: Reproduction::SoftEggsInWater,
+            feeds_milk: false,
+            movement: &[Movement::Swim],
+            notable: &[
+                "Keeps its muscles warmer than the water around it",
+                "Must keep swimming to push water over its gills",
+                "Crosses the whole Atlantic on its migrations",
+            ],
+        },
+    },
+];
