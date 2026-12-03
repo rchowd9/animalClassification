@@ -8,7 +8,7 @@ mod reptiles;
 
 use crate::animal::Animal;
 
-/// Every animal in the database, grouped mammals, reptiles, birds, amphibians, fish, invertebrates.
+/// Every animal in the database, grouped mammals, reptiles, dinosaurs, birds, amphibians, fish, invertebrates.
 pub fn all() -> impl Iterator<Item = &'static Animal> {
     mammals::ANIMALS
         .iter()
