@@ -1,0 +1,142 @@
+use crate::animal::Animal;
+use crate::physical::*;
+use crate::taxonomy::animalia;
+use crate::traits::*;
+
+pub static ANIMALS: &[Animal] = &[
+    Animal {
+        common_name: "Red-tailed hawk",
+        aliases: &["hawk"],
+        taxonomy: animalia("Chordata", "Aves", "Accipitriformes", "Accipitridae", "Buteo", "Buteo jamaicensis"),
+        physical: Physical {
+            length_cm: r(45.0, 65.0),
+            weight_kg: Some(r(0.7, 1.5)),
+            lifespan_years: r(10.0, 25.0),
+            covering: Covering::Feathers,
+            skeleton: Skeleton::Bony,
+            legs: 2,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Open country, woodland edges and deserts across North and Central America",
+            reproduction: Reproduction::HardShelledEggs,
+            feeds_milk: false,
+            movement: &[Movement::Fly, Movement::Walk],
+            notable: &[
+                "Its raspy scream is the 'eagle' cry often heard in films",
+                "Its eyesight is several times sharper than a human's",
+                "Soars on rising warm air for hours with barely a wingbeat",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Bald eagle",
+        aliases: &["eagle"],
+        taxonomy: animalia("Chordata", "Aves", "Accipitriformes", "Accipitridae", "Haliaeetus", "Haliaeetus leucocephalus"),
+        physical: Physical {
+            length_cm: r(70.0, 102.0),
+            weight_kg: Some(r(3.0, 6.3)),
+            lifespan_years: r(20.0, 30.0),
+            covering: Covering::Feathers,
+            skeleton: Skeleton::Bony,
+            legs: 2,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Near lakes, rivers and coasts of North America",
+            reproduction: Reproduction::HardShelledEggs,
+            feeds_milk: false,
+            movement: &[Movement::Fly, Movement::Walk],
+            notable: &[
+                "Not actually bald: 'bald' is an old word meaning white-headed",
+                "Builds some of the largest tree nests of any bird",
+                "Feeds mostly on fish snatched from the water surface",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Emperor penguin",
+        aliases: &["penguin"],
+        taxonomy: animalia("Chordata", "Aves", "Sphenisciformes", "Spheniscidae", "Aptenodytes", "Aptenodytes forsteri"),
+        physical: Physical {
+            length_cm: r(100.0, 130.0),
+            weight_kg: Some(r(22.0, 45.0)),
+            lifespan_years: r(15.0, 20.0),
+            covering: Covering::Feathers,
+            skeleton: Skeleton::Bony,
+            legs: 2,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Antarctic sea ice and the Southern Ocean",
+            reproduction: Reproduction::HardShelledEggs,
+            feeds_milk: false,
+            movement: &[Movement::Swim, Movement::Walk],
+            notable: &[
+                "Cannot fly, but it has feathers, so it is still a bird",
+                "Its wings are stiff flippers that let it dive more than 500 m deep",
+                "Males keep the egg warm on their feet through the Antarctic winter",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Ostrich",
+        aliases: &["ostrich"],
+        taxonomy: animalia("Chordata", "Aves", "Struthioniformes", "Struthionidae", "Struthio", "Struthio camelus"),
+        physical: Physical {
+            length_cm: r(210.0, 275.0),
+            weight_kg: Some(r(63.0, 145.0)),
+            lifespan_years: r(30.0, 45.0),
+            covering: Covering::Feathers,
+            skeleton: Skeleton::Bony,
+            legs: 2,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Omnivore,
+            habitat: "Savannas and deserts of Africa",
+            reproduction: Reproduction::HardShelledEggs,
+            feeds_milk: false,
+            movement: &[Movement::Run, Movement::Walk],
+            notable: &[
+                "The largest living bird, and it lays the largest eggs",
+                "The fastest bird on land, running at about 70 km/h",
+                "The only bird with just two toes on each foot",
+            ],
+        },
+    },
+    Animal {
+        common_name: "Scarlet macaw",
+        aliases: &["macaw", "parrot"],
+        taxonomy: animalia("Chordata", "Aves", "Psittaciformes", "Psittacidae", "Ara", "Ara macao"),
+        physical: Physical {
+            length_cm: r(81.0, 96.0),
+            weight_kg: Some(r(0.9, 1.1)),
+            lifespan_years: r(40.0, 50.0),
+            covering: Covering::Feathers,
+            skeleton: Skeleton::Bony,
+            legs: 2,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+        },
+        traits: Traits {
+            diet: Diet::Herbivore,
+            habitat: "Humid tropical forests of Central and South America",
+            reproduction: Reproduction::HardShelledEggs,
+            feeds_milk: false,
+            movement: &[Movement::Fly, Movement::Climb],
+            notable: &[
+                "Two toes point forward and two back, giving it a strong grip",
+                "Eats clay from riverbanks, possibly to neutralise toxins in seeds",
+                "Pairs often stay together for life",
+            ],
+        },
+    },
+];
