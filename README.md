@@ -4,7 +4,7 @@ A Rust command-line program about animal classification. It has two parts:
 
 - **The six everyday groups**: mammal, reptile, bird, amphibian, fish, invertebrate.
 - **Scientific taxonomy**: kingdom > phylum > class > order > family > genus > species,
-  with a profile of physical features and traits for 54 animals (8 or more per group, plus 5 dinosaurs).
+  with a profile of physical features and traits for 65 animals, including 12 insects from 11 insect orders and 5 dinosaurs.
 
 ## Run
 
@@ -16,6 +16,8 @@ cargo run -- tree              # the whole database as a taxonomy tree
 cargo run -- find Squamata     # every animal at a given rank (any rank works)
 cargo run -- list              # the six groups and their defining traits
 cargo run -- demo              # check physical features against taxonomy
+cargo run -- insects           # the types (orders) of insect, with examples
+cargo run -- compare length    # rank every animal by length, weight or lifespan
 cargo run -- serve             # the website, on http://localhost:8080
 cargo test                     # run the tests
 ```
@@ -32,6 +34,8 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/` | every animal by group, with search |
 | `/animal/<slug>` | full profile, e.g. `/animal/red-tailed-hawk` |
 | `/rank/<value>` | every animal at a rank, e.g. `/rank/Carnivora` |
+| `/insects` | the types of insect: features, metamorphosis, examples |
+| `/compare?by=length` | every animal ranked by length, weight or lifespan |
 | `/classify` | the yes/no questions, one per page |
 | `/groups` | the six groups and their traits |
 | `/tree` | the taxonomy tree |
@@ -56,7 +60,8 @@ fly deploy
 | Section | Fields |
 |---------|--------|
 | Taxonomy | kingdom, phylum, class, order, family, genus, species |
-| Physical features | length, weight, lifespan, body covering, skeleton, legs, body heat, breathing |
+| Physical features | length (and what it measures: body, height, wingspan, shell or diameter), weight, lifespan, body covering, skeleton, legs, body heat, breathing |
+| Eyes | how many, what kind (lens, compound, simple, eye spots...), and how it sees |
 | Traits | diet, region/habitat, reproduction, feeds milk, how it moves, notable facts |
 
 Sizes, weights and lifespans are approximate ranges for typical adults.
@@ -98,6 +103,7 @@ src/
   taxonomy.rs        the seven ranks, and mapping to the six groups
   physical.rs        size, covering, skeleton, breathing...
   traits.rs          diet, habitat, reproduction, movement
+  compare.rs         rank animals by length, weight or lifespan
   web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
   features.rs        the yes/no answers the classifier uses
@@ -105,5 +111,6 @@ src/
   class.rs           AnimalClass trait for the six groups
   classes/           one file per group
   database/          the animals, one file per group
+    insects.rs         types of insect (orders) and an example of each
     mammals.rs  reptiles.rs  dinosaurs.rs  birds.rs  amphibians.rs  fish.rs  invertebrates.rs
 ```
