@@ -37,6 +37,15 @@ impl Animal {
         }
     }
 
+    /// "2 eyes", "1 eye" or "No eyes".
+    pub fn eyes_summary(&self) -> String {
+        match self.physical.eyes.count {
+            0 => "No eyes".to_string(),
+            1 => "1 eye".to_string(),
+            n => format!("{n} eyes"),
+        }
+    }
+
     /// Whether `query` names this animal (common name, scientific name or alias).
     pub fn is_called(&self, query: &str) -> bool {
         let q = query.trim().to_lowercase();
@@ -53,6 +62,9 @@ impl Animal {
 
         let _ = writeln!(s, "== {} ({}) ==", self.common_name, self.taxonomy.species);
         let _ = writeln!(s, "Group: {}", self.taxonomy.group());
+        if let Some(o) = crate::database::insects::order_of(self) {
+            let _ = writeln!(s, "Insect type: {} ({})", o.name, o.metamorphosis.label());
+        }
 
         let _ = writeln!(s, "\nTaxonomy");
         for (rank, value) in RANKS.iter().zip(self.taxonomy.ranks()) {
@@ -61,7 +73,7 @@ impl Animal {
 
         let weight = p.weight_kg.map_or("Not well measured".to_string(), |w| w.as_weight());
         let _ = writeln!(s, "\nPhysical features");
-        let _ = writeln!(s, "  {:<14} {}", "Length", p.length_cm.as_length());
+        let _ = writeln!(s, "  {:<14} {}", p.length_type.label(), p.length_cm.as_length());
         let _ = writeln!(s, "  {:<14} {}", "Weight", weight);
         let _ = writeln!(s, "  {:<14} {}", "Lifespan", p.lifespan_years.as_lifespan());
         let _ = writeln!(s, "  {:<14} {}", "Body covering", p.covering.label());
@@ -69,6 +81,8 @@ impl Animal {
         let _ = writeln!(s, "  {:<14} {}", "Legs", p.legs);
         let _ = writeln!(s, "  {:<14} {}", "Body heat", p.body_temp.label());
         let _ = writeln!(s, "  {:<14} {}", "Breathing", p.breathing.label());
+        let _ = writeln!(s, "  {:<14} {} ({})", "Eyes", self.eyes_summary(), p.eyes.kind.label());
+        let _ = writeln!(s, "  {:<14} {}", "Vision", p.eyes.vision);
 
         let moves: Vec<&str> = t.movement.iter().map(|m| m.label()).collect();
         let _ = writeln!(s, "\nTraits");
