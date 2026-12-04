@@ -6,6 +6,8 @@ pub enum Diet {
     Insectivore,
     FilterFeeder,
     Detritivore,
+    Fungivore,
+    Bloodsucker,
 }
 
 impl Diet {
@@ -17,6 +19,8 @@ impl Diet {
             Diet::Insectivore => "Insectivore (eats insects)",
             Diet::FilterFeeder => "Filter feeder (strains tiny food from water)",
             Diet::Detritivore => "Detritivore (eats dead plant matter)",
+            Diet::Fungivore => "Fungivore (eats fungi)",
+            Diet::Bloodsucker => "Parasite (drinks the blood of a host animal)",
         }
     }
 }

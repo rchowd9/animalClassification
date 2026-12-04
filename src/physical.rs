@@ -11,6 +11,11 @@ pub const fn r(min: f32, max: f32) -> Range {
 }
 
 impl Range {
+    /// The middle of the range, used to sort and compare animals.
+    pub fn mid(&self) -> f32 {
+        (self.min + self.max) / 2.0
+    }
+
     /// Format a length given in centimetres, switching to metres for big animals.
     pub fn as_length(&self) -> String {
         if self.max >= 100.0 {
@@ -33,7 +38,7 @@ impl Range {
 
     /// Format a lifespan given in years, switching to months for short lives.
     pub fn as_lifespan(&self) -> String {
-        if self.max < 1.0 {
+        if self.max <= 1.0 {
             span(self.min * 12.0, self.max * 12.0, "months")
         } else {
             span(self.min, self.max, "years")
@@ -179,6 +184,8 @@ impl Breathing {
 #[derive(serde::Serialize, Debug, Clone, Copy, PartialEq)]
 pub struct Physical {
     pub length_cm: Range,
+    /// What `length_cm` measures: body length, height, wingspan...
+    pub length_type: LengthType,
     /// `None` where weight isn't well measured.
     pub weight_kg: Option<Range>,
     pub lifespan_years: Range,
@@ -188,4 +195,78 @@ pub struct Physical {
     pub legs: u8,
     pub body_temp: BodyTemp,
     pub breathing: Breathing,
+    pub eyes: Eyes,
+}
+
+/// What an animal's length figure measures.
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LengthType {
+    /// Nose (or head) to tail tip.
+    Body,
+    /// Standing height, for upright animals such as giraffes and penguins.
+    Height,
+    /// Wingtip to wingtip, the usual measure for butterflies and moths.
+    Wingspan,
+    /// Length of the shell, for turtles, tortoises and snails.
+    Shell,
+    /// Width across, for round animals such as jellyfish and sea stars.
+    Diameter,
+}
+
+impl LengthType {
+    pub fn label(&self) -> &'static str {
+        match self {
+            LengthType::Body => "Length",
+            LengthType::Height => "Height",
+            LengthType::Wingspan => "Wingspan",
+            LengthType::Shell => "Shell length",
+            LengthType::Diameter => "Diameter",
+        }
+    }
+}
+
+/// The kind of eyes an animal has.
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EyeKind {
+    /// A single lens focusing an image on a retina, like ours.
+    Lens,
+    /// Many tiny units (ommatidia), each with its own lens.
+    Compound,
+    /// Compound eyes plus small simple eyes (ocelli), common in insects.
+    CompoundAndSimple,
+    /// Simple eyes with one small lens that see light, shapes and movement.
+    Simple,
+    /// Patches of light-sensing cells that tell light from dark.
+    EyeSpots,
+    /// Tiny eyes that no longer form images, often hidden under skin.
+    Vestigial,
+    NoEyes,
+}
+
+impl EyeKind {
+    pub fn label(&self) -> &'static str {
+        match self {
+            EyeKind::Lens => "Lens eyes, like ours",
+            EyeKind::Compound => "Compound eyes made of many tiny lenses",
+            EyeKind::CompoundAndSimple => "Compound eyes plus simple eyes (ocelli)",
+            EyeKind::Simple => "Simple eyes",
+            EyeKind::EyeSpots => "Light-sensing eye spots",
+            EyeKind::Vestigial => "Tiny eyes hidden under the skin",
+            EyeKind::NoEyes => "No eyes",
+        }
+    }
+}
+
+/// How an animal sees.
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq)]
+pub struct Eyes {
+    pub count: u8,
+    pub kind: EyeKind,
+    /// A short note on how well, or how, it sees.
+    pub vision: &'static str,
+}
+
+/// Short constructor for `Eyes`, handy in the data tables.
+pub const fn eyes(count: u8, kind: EyeKind, vision: &'static str) -> Eyes {
+    Eyes { count, kind, vision }
 }
