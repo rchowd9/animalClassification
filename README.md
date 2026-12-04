@@ -4,7 +4,7 @@ A Rust command-line program about animal classification. It has two parts:
 
 - **The six everyday groups**: mammal, reptile, bird, amphibian, fish, invertebrate.
 - **Scientific taxonomy**: kingdom > phylum > class > order > family > genus > species,
-  with a profile of physical features and traits for 35 animals (5 or more per group).
+  with a profile of physical features and traits for 54 animals (8 or more per group, plus 5 dinosaurs).
 
 ## Run
 
@@ -16,11 +16,40 @@ cargo run -- tree              # the whole database as a taxonomy tree
 cargo run -- find Squamata     # every animal at a given rank (any rank works)
 cargo run -- list              # the six groups and their defining traits
 cargo run -- demo              # check physical features against taxonomy
+cargo run -- serve             # the website, on http://localhost:8080
 cargo test                     # run the tests
 ```
 
 In interactive mode, an animal from the database gets its full profile.
 Any other animal is placed in a group by yes/no questions, asked one at a time.
+
+## Website
+
+`cargo run -- serve` starts a website (port from `$PORT`, default 8080) with:
+
+| Path | Page |
+|------|------|
+| `/` | every animal by group, with search |
+| `/animal/<slug>` | full profile, e.g. `/animal/red-tailed-hawk` |
+| `/rank/<value>` | every animal at a rank, e.g. `/rank/Carnivora` |
+| `/classify` | the yes/no questions, one per page |
+| `/groups` | the six groups and their traits |
+| `/tree` | the taxonomy tree |
+| `/api/animals`, `/api/animals/<slug>` | the same data as JSON |
+| `/healthz` | health check |
+
+## Deploy to Fly.io
+
+The `Dockerfile` builds the program, runs the tests, and packages a small Debian image.
+The build fails if any test fails, so a broken database can't be deployed.
+
+```sh
+fly auth login
+fly apps create <app-name>     # then put the same name in fly.toml
+fly deploy
+```
+
+`fly.toml` stops the machine when it's idle and starts it on the next request.
 
 ## What each profile includes
 
@@ -69,6 +98,7 @@ src/
   taxonomy.rs        the seven ranks, and mapping to the six groups
   physical.rs        size, covering, skeleton, breathing...
   traits.rs          diet, habitat, reproduction, movement
+  web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
   features.rs        the yes/no answers the classifier uses
   classifier.rs      classify by features or by asking questions
