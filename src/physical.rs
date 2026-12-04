@@ -77,6 +77,7 @@ pub enum Covering {
     MoistSkin,
     Exoskeleton,
     SoftSkin,
+    SpinySkin,
     Gelatinous,
 }
 
@@ -93,6 +94,7 @@ impl Covering {
             Covering::MoistSkin => "Moist skin without scales",
             Covering::Exoskeleton => "Hard outer shell (exoskeleton)",
             Covering::SoftSkin => "Soft skin",
+            Covering::SpinySkin => "Tough skin studded with spines",
             Covering::Gelatinous => "Jelly-like body",
         }
     }
@@ -104,6 +106,7 @@ pub enum Skeleton {
     Cartilage,
     Exoskeleton,
     Hydrostatic,
+    Ossicles,
     NoSkeleton,
 }
 
@@ -119,6 +122,7 @@ impl Skeleton {
             Skeleton::Cartilage => "Internal skeleton of cartilage, with a backbone",
             Skeleton::Exoskeleton => "No bones; hard outer exoskeleton",
             Skeleton::Hydrostatic => "No bones; fluid-filled body holds its shape",
+            Skeleton::Ossicles => "No bones; small chalky plates under the skin",
             Skeleton::NoSkeleton => "No skeleton at all",
         }
     }
