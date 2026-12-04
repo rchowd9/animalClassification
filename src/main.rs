@@ -296,9 +296,9 @@ mod tests {
     #[test]
     fn find_at_rank() {
         let squamata = database::at_rank("squamata");
-        assert_eq!(squamata.len(), 3);
+        assert_eq!(squamata.len(), 4);
         assert!(squamata.iter().all(|(rank, _)| *rank == "Order"));
-        assert_eq!(database::at_rank("Arthropoda").len(), 2);
+        assert_eq!(database::at_rank("Arthropoda").len(), 3);
     }
 
     #[test]
