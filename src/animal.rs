@@ -6,7 +6,7 @@ use crate::taxonomy::{Taxonomy, RANKS};
 use crate::traits::Traits;
 
 /// One species with its full taxonomy, body and way of life.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq)]
 pub struct Animal {
     pub common_name: &'static str,
     /// Other lowercase names it can be looked up by, e.g. "hawk".

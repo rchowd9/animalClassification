@@ -1,5 +1,5 @@
 /// A range of typical adult values (approximate).
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq)]
 pub struct Range {
     pub min: f32,
     pub max: f32,
@@ -65,7 +65,7 @@ fn num(x: f32) -> String {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Covering {
     Fur,
     Hair,
@@ -100,7 +100,7 @@ impl Covering {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Skeleton {
     Bony,
     Cartilage,
@@ -128,7 +128,7 @@ impl Skeleton {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BodyTemp {
     WarmBlooded,
     ColdBlooded,
@@ -146,7 +146,7 @@ impl BodyTemp {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Breathing {
     Lungs,
     Gills,
@@ -176,7 +176,7 @@ impl Breathing {
 }
 
 /// What an animal's body is like.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq)]
 pub struct Physical {
     pub length_cm: Range,
     /// `None` where weight isn't well measured.

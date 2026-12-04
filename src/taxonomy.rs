@@ -2,7 +2,7 @@
 pub const RANKS: [&str; 7] = ["Kingdom", "Phylum", "Class", "Order", "Family", "Genus", "Species"];
 
 /// Where an animal sits in the tree of life.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Taxonomy {
     pub kingdom: &'static str,
     pub phylum: &'static str,

@@ -1,4 +1,4 @@
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Diet {
     Carnivore,
     Herbivore,
@@ -21,7 +21,7 @@ impl Diet {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Reproduction {
     LiveBirth,
     HardShelledEggs,
@@ -44,7 +44,7 @@ impl Reproduction {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Movement {
     Walk,
     Run,
@@ -78,7 +78,7 @@ impl Movement {
 }
 
 /// How an animal lives.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(serde::Serialize, Debug, Clone, Copy, PartialEq)]
 pub struct Traits {
     pub diet: Diet,
     pub habitat: &'static str,
