@@ -407,16 +407,18 @@ fn search_form(value: &str) -> String {
 
 fn card(a: &Animal) -> String {
     let p = &a.physical;
+    let weight = p.weight_kg.map_or("Not well measured".to_string(), |w| w.as_weight());
     format!(
         "<a class=\"card {gc}\" href=\"/animal/{slug}\"><span class=\"emoji\" aria-hidden=\"true\">{icon}</span>\
          <span><strong>{name}</strong><span class=\"sci\">{sci}</span>\
-         <span class=\"meta\">📏 {len}<br>⏳ {life}<br>👁 {eyes}</span></span></a>",
+         <span class=\"meta\">📏 {len}<br>⚖️ {weight}<br>⏳ {life}<br>👁 {eyes}</span></span></a>",
         gc = group_class(group_of(a)),
         slug = url(&slug(a)),
         icon = icon(a),
         name = esc(a.common_name),
         sci = esc(a.taxonomy.species),
         len = esc(&length_with_kind(a)),
+        weight = esc(&weight),
         life = esc(&p.lifespan_years.as_lifespan()),
         eyes = esc(&a.eyes_summary()),
     )
@@ -583,6 +585,11 @@ fn animal_html(a: &Animal) -> String {
     // Body
     b.push_str("<section class=\"panel\"><h2>Physical features</h2><dl class=\"facts\">");
     fact(&mut b, p.length_type.label(), &esc(&p.length_cm.as_length()));
+    fact(
+        &mut b,
+        "Weight",
+        &esc(&p.weight_kg.map_or("Not well measured".to_string(), |w| w.as_weight())),
+    );
     fact(&mut b, "Body covering", &esc(p.covering.label()));
     fact(&mut b, "Skeleton", &esc(p.skeleton.label()));
     fact(&mut b, "Legs", &p.legs.to_string());

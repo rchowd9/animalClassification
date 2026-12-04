@@ -140,14 +140,16 @@ fn show(query: &str) {
 }
 
 fn list_animals() {
-    println!("{:<26} {:<26} {:<16} {:<42} {}", "Animal", "Scientific name", "Class", "Region", "Group");
-    println!("{}", "-".repeat(125));
+    println!("{:<26} {:<26} {:<16} {:<18} {:<42} {}", "Animal", "Scientific name", "Class", "Weight", "Region", "Group");
+    println!("{}", "-".repeat(143));
     for a in database::all() {
+        let weight = a.physical.weight_kg.map_or("Not well measured".to_string(), |w| w.as_weight());
         println!(
-            "{:<26} {:<26} {:<16} {:<42} {}",
+            "{:<26} {:<26} {:<16} {:<18} {:<42} {}",
             a.common_name,
             a.taxonomy.species,
             a.taxonomy.class,
+            weight,
             a.region(),
             a.taxonomy.group()
         );
