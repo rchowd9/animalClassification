@@ -349,7 +349,7 @@ mod tests {
         assert_eq!(database::find("HAWK").map(|a| a.common_name), Some("Red-tailed hawk"));
         assert_eq!(database::find("buteo jamaicensis").map(|a| a.common_name), Some("Red-tailed hawk"));
         assert_eq!(database::find(" Blue whale ").map(|a| a.common_name), Some("Blue whale"));
-        assert!(database::find("dragonfly").is_none());
+        assert!(database::find("unicorn").is_none());
     }
 
     #[test]
