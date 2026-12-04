@@ -7,6 +7,7 @@ mod features;
 mod physical;
 mod taxonomy;
 mod traits;
+mod web;
 
 use std::env;
 use std::io::{self, Write};
@@ -24,7 +25,8 @@ Usage: animal_classification [mode]
   tree           all animals arranged as a kingdom > ... > species tree
   find <name>    animals at a given rank, e.g. `find Squamata` or `find Mammalia`
   list           the six groups with their defining traits
-  demo           check every animal's physical features against its taxonomy";
+  demo           check every animal's physical features against its taxonomy
+  serve          run the website on $PORT (default 8080)";
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -39,10 +41,21 @@ fn main() {
         "find" if !rest.is_empty() => find_rank(&rest),
         "list" => list_classes(),
         "demo" => demo(),
+        "serve" => serve(),
         _ => {
             eprintln!("{USAGE}");
             std::process::exit(2);
         }
+    }
+}
+
+/// Run the web server until stopped. The port comes from $PORT (default 8080).
+fn serve() {
+    let port = env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8080);
+    let runtime = tokio::runtime::Runtime::new().expect("failed to start the async runtime");
+    if let Err(e) = runtime.block_on(web::run(port)) {
+        eprintln!("Server error: {e}");
+        std::process::exit(1);
     }
 }
 
