@@ -38,7 +38,9 @@ impl Range {
 
     /// Format a lifespan given in years, switching to months for short lives.
     pub fn as_lifespan(&self) -> String {
-        if self.max <= 1.0 {
+        if self.max < 2.0 / 12.0 {
+            span(self.min * 365.0, self.max * 365.0, "days")
+        } else if self.max <= 1.0 {
             span(self.min * 12.0, self.max * 12.0, "months")
         } else {
             span(self.min, self.max, "years")

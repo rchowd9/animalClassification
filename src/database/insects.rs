@@ -238,7 +238,7 @@ pub static ANIMALS: &[Animal] = &[
             length_cm: r(0.6, 0.7),
             length_type: LengthType::Body,
             weight_kg: None,
-            lifespan_years: r(0.04, 0.08),
+            lifespan_years: r(15.0 / 365.0, 30.0 / 365.0),
             covering: Covering::Exoskeleton,
             skeleton: Skeleton::Exoskeleton,
             legs: 6,

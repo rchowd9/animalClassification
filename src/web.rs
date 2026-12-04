@@ -154,9 +154,30 @@ fn order_icon(order: &str) -> &'static str {
     }
 }
 
+/// An emoji for one animal: a specific one where it exists, else its group's.
 fn icon(a: &Animal) -> &'static str {
-    if a.taxonomy.family == "Formicidae" {
-        return "🐜";
+    const BY_NAME: &[(&str, &str)] = &[
+        ("dog", "🐕"), ("human", "🧑"), ("whale shark", "🦈"), ("whale", "🐋"), ("elephant", "🐘"),
+        ("bat", "🦇"), ("platypus", "🦫"), ("lion", "🦁"), ("giraffe", "🦒"), ("kangaroo", "🦘"),
+        ("cobra", "🐍"), ("anaconda", "🐍"), ("turtle", "🐢"), ("tortoise", "🐢"), ("crocodile", "🐊"),
+        ("komodo", "🦎"), ("iguana", "🦎"), ("tyrannosaurus", "🦖"), ("velociraptor", "🦖"),
+        ("triceratops", "🦕"), ("stegosaurus", "🦕"), ("brachiosaurus", "🦕"),
+        ("hawk", "🦅"), ("eagle", "🦅"), ("falcon", "🦅"), ("penguin", "🐧"), ("ostrich", "🐦"),
+        ("macaw", "🦜"), ("owl", "🦉"), ("hummingbird", "🐦"),
+        ("frog", "🐸"), ("toad", "🐸"), ("shark", "🦈"), ("goldfish", "🐠"), ("seahorse", "🐠"),
+        ("piranha", "🐟"), ("octopus", "🐙"), ("birdeater", "🕷️"), ("jellyfish", "🪼"),
+        ("earthworm", "🪱"), ("crab", "🦀"), ("snail", "🐌"), ("sea star", "⭐"),
+        ("ant", "🐜"), ("bee", "🐝"), ("butterfly", "🦋"), ("fly", "🪰"), ("ladybird", "🐞"),
+        ("locust", "🦗"), ("cockroach", "🪳"), ("cicada", "🦗"),
+    ];
+    let name = a.common_name.to_lowercase();
+    // Match whole words so "ant" doesn't match "giant".
+    let words: Vec<&str> = name.split(|c: char| !c.is_alphanumeric()).collect();
+    for (key, emoji) in BY_NAME {
+        let hit = if key.contains(' ') { name.contains(key) } else { words.contains(key) };
+        if hit {
+            return emoji;
+        }
     }
     if a.taxonomy.class == "Insecta" {
         return order_icon(a.taxonomy.order);
@@ -171,6 +192,13 @@ fn chip(group: &str) -> String {
         group_class(group),
         esc(group)
     )
+}
+
+/// "a mammal", "an invertebrate".
+fn with_article(name: &str) -> String {
+    let n = name.to_lowercase();
+    let article = if n.starts_with(['a', 'e', 'i', 'o', 'u']) { "an" } else { "a" };
+    format!("{article} {n}")
 }
 
 /// Length label with what it measures when that isn't body length.
@@ -262,7 +290,8 @@ form.search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; 
 .card:hover { transform: translateY(-2px); border-color: var(--gc); }
 .card .emoji { font-size: 1.8rem; line-height: 1; }
 .card strong { display: block; }
-.card .meta { font-size: .8rem; color: var(--text-2); margin-top: .35rem; line-height: 1.45; }
+.card .sci { display: block; font-size: .9rem; }
+.card .meta { display: block; font-size: .8rem; color: var(--text-2); margin-top: .35rem; line-height: 1.45; }
 
 /* Profile */
 .profile-head { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--gc); border-radius: 18px; padding: 1.5rem 1.8rem; box-shadow: var(--shadow); }
@@ -273,6 +302,7 @@ form.search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; 
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; align-items: start; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: var(--shadow); }
 .panel h2 { margin: 0 0 .7rem; font-size: 1.1rem; }
+.panel.wide { grid-column: 1 / -1; }
 dl.facts { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1rem; margin: 0; }
 dl.facts dt { color: var(--text-2); font-size: .9rem; }
 dl.facts dd { margin: 0; }
@@ -280,7 +310,6 @@ dl.facts dd { margin: 0; }
 .ladder li { display: grid; grid-template-columns: 5.5rem 1fr; gap: .6rem; padding: .3rem 0; border-bottom: 1px dashed var(--line); }
 .ladder li:last-child { border-bottom: none; }
 .ladder .rk { color: var(--text-2); font-size: .85rem; }
-.ladder li:nth-child(n) a { padding-left: calc(var(--depth) * .55rem); }
 ul.facts-list { margin: 0; padding-left: 1.2rem; }
 ul.facts-list li { margin: .3rem 0; }
 
@@ -298,7 +327,7 @@ ul.facts-list li { margin: .3rem 0; }
 .bar-row .nm { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-row .nm .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--gc); margin-right: .4rem; }
 .bar-row .track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; }
-.bar-row .fill { height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.bar-row .fill { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
 .bar-row .val { font-size: .85rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .bar-row .tip { display: none; position: absolute; left: 17rem; top: -2.6rem; z-index: 5; background: var(--text); color: var(--bg); padding: .4rem .7rem; border-radius: 8px; font-size: .82rem; white-space: nowrap; pointer-events: none; }
 .bar-row:hover .tip, .bar-row:focus .tip { display: block; }
@@ -475,9 +504,14 @@ fn stat_tile(a: &Animal, m: Measure, label: &str) -> String {
     let value = m.value(a).map_or("Not well measured".to_string(), |r| m.format(&r));
     let rank = match compare::position(m, a) {
         Some((i, n)) => format!(
-            "<a href=\"/compare?by={}#{}\">#{i} of {n}</a>",
+            "<a href=\"/compare?by={}#{}\">#{i} of {n} {}</a>",
             m.key(),
-            url(&slug(a))
+            url(&slug(a)),
+            match m {
+                Measure::Length => "longest",
+                Measure::Weight => "heaviest",
+                Measure::Lifespan => "longest-lived",
+            }
         ),
         None => "<span class=\"s\">Not ranked</span>".to_string(),
     };
@@ -513,8 +547,8 @@ fn animal_html(a: &Animal) -> String {
     if let Some(c) = classifier::classify(&a.features()) {
         let _ = write!(
             b,
-            "<p class=\"why\">Why it's a {}: <em>“{}”</em> Yes.</p>",
-            esc(&c.name().to_lowercase()),
+            "<p class=\"why\">Why it's {}: <em>“{}”</em> Yes.</p>",
+            esc(&with_article(c.name())),
             esc(c.question())
         );
     }
@@ -540,7 +574,7 @@ fn animal_html(a: &Animal) -> String {
         let shown = if i >= 5 { format!("<i>{}</i>", esc(value)) } else { esc(value) };
         let _ = write!(
             b,
-            "<li style=\"--depth:{i}\"><span class=\"rk\">{rank}</span><a href=\"/rank/{}\">{shown}</a></li>",
+            "<li><span class=\"rk\">{rank}</span><a href=\"/rank/{}\">{shown}</a></li>",
             url(value)
         );
     }
@@ -571,7 +605,7 @@ fn animal_html(a: &Animal) -> String {
     fact(&mut b, "Moves by", &esc(&moves.join(", ")));
     b.push_str("</dl></section>");
 
-    b.push_str("<section class=\"panel\"><h2>Did you know?</h2><ul class=\"facts-list\">");
+    b.push_str("<section class=\"panel wide\"><h2>Did you know?</h2><ul class=\"facts-list\">");
     for f in t.notable {
         let _ = write!(b, "<li>{}</li>", esc(f));
     }
@@ -678,9 +712,9 @@ async fn classify_page(Query(p): Query<ClassifyParams>) -> Html<String> {
         let c = all[i];
         let _ = write!(
             b,
-            "<div style=\"font-size:3rem\" aria-hidden=\"true\">{}</div><h2 style=\"margin-top:.3rem\">It's a {}!</h2>{}",
+            "<div style=\"font-size:3rem\" aria-hidden=\"true\">{}</div><h2 style=\"margin-top:.3rem\">It's {}!</h2>{}",
             group_icon(c.name()),
-            esc(&c.name().to_lowercase()),
+            esc(&with_article(c.name())),
             chip(c.name())
         );
         b.push_str(&class_html(c));

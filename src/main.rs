@@ -410,6 +410,8 @@ mod tests {
         assert_eq!(r(0.7, 1.5).as_weight(), "0.7 to 1.5 kg");
         assert_eq!(r(0.1, 0.5).as_lifespan(), "1.2 to 6 months");
         assert_eq!(r(10.0, 10.0).as_lifespan(), "10 years");
+        assert_eq!(r(0.5, 1.0).as_lifespan(), "6 to 12 months");
+        assert_eq!(r(15.0 / 365.0, 30.0 / 365.0).as_lifespan(), "15 to 30 days");
     }
 
     #[test]
