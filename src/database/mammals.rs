@@ -10,6 +10,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Carnivora", "Canidae", "Canis", "Canis familiaris"),
         physical: Physical {
             length_cm: r(30.0, 110.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(2.0, 90.0)),
             lifespan_years: r(10.0, 13.0),
             covering: Covering::Fur,
@@ -17,6 +18,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sees two main colours (blue and yellow) and spots movement well, even in dim light"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -37,6 +39,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Primates", "Hominidae", "Homo", "Homo sapiens"),
         physical: Physical {
             length_cm: r(150.0, 190.0),
+            length_type: LengthType::Height,
             weight_kg: Some(r(50.0, 90.0)),
             lifespan_years: r(65.0, 85.0),
             covering: Covering::Hair,
@@ -44,6 +47,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sharp, three-colour vision with forward-facing eyes for judging depth"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -64,6 +68,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Artiodactyla", "Balaenopteridae", "Balaenoptera", "Balaenoptera musculus"),
         physical: Physical {
             length_cm: r(2400.0, 3000.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(100_000.0, 150_000.0)),
             lifespan_years: r(70.0, 90.0),
             covering: Covering::SmoothSkin,
@@ -71,6 +76,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Small eyes for its size; it relies far more on hearing than sight"),
         },
         traits: Traits {
             diet: Diet::FilterFeeder,
@@ -92,6 +98,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Proboscidea", "Elephantidae", "Loxodonta", "Loxodonta africana"),
         physical: Physical {
             length_cm: r(600.0, 750.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(3000.0, 6000.0)),
             lifespan_years: r(60.0, 70.0),
             covering: Covering::Hair,
@@ -99,6 +106,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Fairly poor eyesight; it relies mainly on smell and hearing"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -119,6 +127,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Chiroptera", "Vespertilionidae", "Myotis", "Myotis lucifugus"),
         physical: Physical {
             length_cm: r(6.0, 10.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.005, 0.014)),
             lifespan_years: r(6.0, 30.0),
             covering: Covering::Fur,
@@ -126,6 +135,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Small eyes that work in dim light, but it hunts mainly by echolocation"),
         },
         traits: Traits {
             diet: Diet::Insectivore,
@@ -146,6 +156,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Monotremata", "Ornithorhynchidae", "Ornithorhynchus", "Ornithorhynchus anatinus"),
         physical: Physical {
             length_cm: r(40.0, 60.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.7, 2.4)),
             lifespan_years: r(12.0, 21.0),
             covering: Covering::Fur,
@@ -153,6 +164,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Shuts its eyes underwater and hunts with electric sensors in its bill"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -174,6 +186,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Carnivora", "Felidae", "Panthera", "Panthera leo"),
         physical: Physical {
             length_cm: r(170.0, 250.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(120.0, 250.0)),
             lifespan_years: r(10.0, 14.0),
             covering: Covering::Fur,
@@ -181,6 +194,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Excellent night vision, helped by a mirror-like layer behind the retina"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -201,6 +215,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Artiodactyla", "Giraffidae", "Giraffa", "Giraffa camelopardalis"),
         physical: Physical {
             length_cm: r(430.0, 570.0),
+            length_type: LengthType::Height,
             weight_kg: Some(r(700.0, 1600.0)),
             lifespan_years: r(20.0, 25.0),
             covering: Covering::Fur,
@@ -208,6 +223,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Keen eyesight from a high viewpoint lets it spot predators far away"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -228,6 +244,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Mammalia", "Diprotodontia", "Macropodidae", "Osphranter", "Osphranter rufus"),
         physical: Physical {
             length_cm: r(100.0, 160.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(18.0, 90.0)),
             lifespan_years: r(12.0, 22.0),
             covering: Covering::Fur,
@@ -235,6 +252,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Eyes set to the sides of its head give a wide field of view"),
         },
         traits: Traits {
             diet: Diet::Herbivore,

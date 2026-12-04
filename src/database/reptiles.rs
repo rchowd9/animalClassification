@@ -10,6 +10,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Elapidae", "Ophiophagus", "Ophiophagus hannah"),
         physical: Physical {
             length_cm: r(300.0, 400.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(5.0, 10.0)),
             lifespan_years: r(15.0, 20.0),
             covering: Covering::Scales,
@@ -17,6 +18,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Good at spotting movement; its lidless eyes are covered by a clear scale"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -37,6 +39,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Testudines", "Cheloniidae", "Chelonia", "Chelonia mydas"),
         physical: Physical {
             length_cm: r(78.0, 112.0),
+            length_type: LengthType::Shell,
             weight_kg: Some(r(68.0, 190.0)),
             lifespan_years: r(60.0, 80.0),
             covering: Covering::Scutes,
@@ -44,6 +47,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sees well underwater but is short-sighted on land"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -64,6 +68,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Crocodylia", "Crocodylidae", "Crocodylus", "Crocodylus niloticus"),
         physical: Physical {
             length_cm: r(350.0, 500.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(225.0, 750.0)),
             lifespan_years: r(50.0, 80.0),
             covering: Covering::Scutes,
@@ -71,6 +76,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Eyes on top of its head watch the bank while its body stays hidden; good night vision"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -91,6 +97,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Varanidae", "Varanus", "Varanus komodoensis"),
         physical: Physical {
             length_cm: r(200.0, 300.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(70.0, 90.0)),
             lifespan_years: r(20.0, 30.0),
             covering: Covering::Scales,
@@ -98,6 +105,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Can see objects up to about 300 m away, but sees poorly at night"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -118,6 +126,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Iguanidae", "Iguana", "Iguana iguana"),
         physical: Physical {
             length_cm: r(120.0, 170.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(4.0, 8.0)),
             lifespan_years: r(10.0, 20.0),
             covering: Covering::Scales,
@@ -125,6 +134,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Good colour vision, plus a light-sensing parietal 'third eye' on top of its head"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -145,6 +155,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Crocodylia", "Crocodylidae", "Crocodylus", "Crocodylus porosus"),
         physical: Physical {
             length_cm: r(400.0, 600.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(400.0, 1000.0)),
             lifespan_years: r(50.0, 70.0),
             covering: Covering::Scutes,
@@ -152,6 +163,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "A clear third eyelid shields its eyes underwater"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -172,6 +184,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Testudines", "Testudinidae", "Chelonoidis", "Chelonoidis niger"),
         physical: Physical {
             length_cm: r(120.0, 150.0),
+            length_type: LengthType::Shell,
             weight_kg: Some(r(150.0, 400.0)),
             lifespan_years: r(100.0, 150.0),
             covering: Covering::Scutes,
@@ -179,6 +192,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sees in colour and uses sight and smell to find plants to eat"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -199,6 +213,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Reptilia", "Squamata", "Boidae", "Eunectes", "Eunectes murinus"),
         physical: Physical {
             length_cm: r(300.0, 500.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(30.0, 100.0)),
             lifespan_years: r(10.0, 30.0),
             covering: Covering::Scales,
@@ -206,6 +221,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Eyes sit high on its head so it can watch while almost fully submerged"),
         },
         traits: Traits {
             diet: Diet::Carnivore,

@@ -10,6 +10,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Chondrichthyes", "Lamniformes", "Lamnidae", "Carcharodon", "Carcharodon carcharias"),
         physical: Physical {
             length_cm: r(400.0, 600.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(680.0, 1100.0)),
             lifespan_years: r(60.0, 70.0),
             covering: Covering::Denticles,
@@ -17,6 +18,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::PartlyWarm,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Sees well in dim water and rolls its eyes back for protection as it bites"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -37,6 +39,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Actinopterygii", "Salmoniformes", "Salmonidae", "Salmo", "Salmo salar"),
         physical: Physical {
             length_cm: r(60.0, 90.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(3.0, 6.0)),
             lifespan_years: r(4.0, 8.0),
             covering: Covering::Scales,
@@ -44,6 +47,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Young salmon can see ultraviolet light, which helps them spot plankton"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -64,6 +68,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Actinopterygii", "Cypriniformes", "Cyprinidae", "Carassius", "Carassius auratus"),
         physical: Physical {
             length_cm: r(10.0, 20.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.1, 0.3)),
             lifespan_years: r(10.0, 15.0),
             covering: Covering::Scales,
@@ -71,6 +76,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Sees ultraviolet as well as the colours we see"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -91,6 +97,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Actinopterygii", "Anguilliformes", "Anguillidae", "Anguilla", "Anguilla anguilla"),
         physical: Physical {
             length_cm: r(60.0, 80.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(5.0, 20.0),
             covering: Covering::Scales,
@@ -98,6 +105,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Its eyes grow much larger as it gets ready to migrate to the deep ocean"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -118,6 +126,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Actinopterygii", "Scombriformes", "Scombridae", "Thunnus", "Thunnus thynnus"),
         physical: Physical {
             length_cm: r(200.0, 300.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(225.0, 650.0)),
             lifespan_years: r(20.0, 40.0),
             covering: Covering::Scales,
@@ -125,6 +134,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::PartlyWarm,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Large eyes and sharp vision for hunting fast fish in open water"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -145,6 +155,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Chondrichthyes", "Orectolobiformes", "Rhincodontidae", "Rhincodon", "Rhincodon typus"),
         physical: Physical {
             length_cm: r(800.0, 1200.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(10_000.0, 20_000.0)),
             lifespan_years: r(70.0, 100.0),
             covering: Covering::Denticles,
@@ -152,6 +163,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Small eyes armoured with tiny tooth-like scales, and it can pull them into its head"),
         },
         traits: Traits {
             diet: Diet::FilterFeeder,
@@ -172,6 +184,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Actinopterygii", "Syngnathiformes", "Syngnathidae", "Hippocampus", "Hippocampus comes"),
         physical: Physical {
             length_cm: r(12.0, 18.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(1.0, 4.0),
             covering: Covering::Scutes,
@@ -179,6 +192,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Each eye moves on its own, so it can look two ways at once"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -199,6 +213,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Actinopterygii", "Characiformes", "Serrasalmidae", "Pygocentrus", "Pygocentrus nattereri"),
         physical: Physical {
             length_cm: r(15.0, 33.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(10.0, 15.0),
             covering: Covering::Scales,
@@ -206,6 +221,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Sees well in murky water, helped by a strong sense of smell"),
         },
         traits: Traits {
             diet: Diet::Carnivore,

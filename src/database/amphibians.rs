@@ -10,6 +10,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Anura", "Ranidae", "Lithobates", "Lithobates catesbeianus"),
         physical: Physical {
             length_cm: r(9.0, 15.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.3, 0.8)),
             lifespan_years: r(7.0, 10.0),
             covering: Covering::MoistSkin,
@@ -17,6 +18,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsThenLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Bulging eyes see almost all the way around; it pulls them in to help swallow"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -37,6 +39,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Anura", "Bufonidae", "Rhinella", "Rhinella marina"),
         physical: Physical {
             length_cm: r(10.0, 15.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(10.0, 15.0),
             covering: Covering::MoistSkin,
@@ -44,6 +47,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsThenLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Spots prey mainly by its movement"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -64,6 +68,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Ambystomatidae", "Ambystoma", "Ambystoma mexicanum"),
         physical: Physical {
             length_cm: r(15.0, 30.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.06, 0.23)),
             lifespan_years: r(10.0, 15.0),
             covering: Covering::MoistSkin,
@@ -71,6 +76,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Small, lidless eyes and poor eyesight; it hunts mostly by smell"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -91,6 +97,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Salamandridae", "Salamandra", "Salamandra salamandra"),
         physical: Physical {
             length_cm: r(15.0, 25.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.02, 0.05)),
             lifespan_years: r(10.0, 20.0),
             covering: Covering::MoistSkin,
@@ -98,6 +105,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsThenLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Good vision in low light for hunting on damp nights"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -118,6 +126,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Cryptobranchidae", "Andrias", "Andrias davidianus"),
         physical: Physical {
             length_cm: r(100.0, 180.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(20.0, 50.0)),
             lifespan_years: r(50.0, 60.0),
             covering: Covering::MoistSkin,
@@ -125,6 +134,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsThenLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Tiny eyes and very poor sight; it senses prey by vibrations in the water"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -145,6 +155,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Anura", "Dendrobatidae", "Phyllobates", "Phyllobates terribilis"),
         physical: Physical {
             length_cm: r(4.0, 5.5),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(5.0, 10.0),
             covering: Covering::MoistSkin,
@@ -152,6 +163,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsThenLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Good daytime vision; like most poison frogs it is active by day"),
         },
         traits: Traits {
             diet: Diet::Insectivore,
@@ -172,6 +184,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Proteidae", "Proteus", "Proteus anguinus"),
         physical: Physical {
             length_cm: r(20.0, 30.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(50.0, 100.0),
             covering: Covering::MoistSkin,
@@ -179,6 +192,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsLungsAndSkin,
+            eyes: eyes(2, EyeKind::Vestigial, "Blind: its tiny eyes are covered by skin, though its skin can still sense light"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -199,6 +213,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Amphibia", "Caudata", "Salamandridae", "Triturus", "Triturus cristatus"),
         physical: Physical {
             length_cm: r(10.0, 16.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(10.0, 15.0),
             covering: Covering::MoistSkin,
@@ -206,6 +221,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::GillsThenLungsAndSkin,
+            eyes: eyes(2, EyeKind::Lens, "Sees well both underwater and on land"),
         },
         traits: Traits {
             diet: Diet::Carnivore,

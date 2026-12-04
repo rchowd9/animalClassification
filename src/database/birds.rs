@@ -10,6 +10,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Accipitriformes", "Accipitridae", "Buteo", "Buteo jamaicensis"),
         physical: Physical {
             length_cm: r(45.0, 65.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.7, 1.5)),
             lifespan_years: r(10.0, 25.0),
             covering: Covering::Feathers,
@@ -17,6 +18,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sharp, detailed vision for spotting rodents from high in the air"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -37,6 +39,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Accipitriformes", "Accipitridae", "Haliaeetus", "Haliaeetus leucocephalus"),
         physical: Physical {
             length_cm: r(70.0, 102.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(3.0, 6.3)),
             lifespan_years: r(20.0, 30.0),
             covering: Covering::Feathers,
@@ -44,6 +47,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Two focus points (foveae) in each eye let it look forward and sideways at once"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -64,6 +68,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Sphenisciformes", "Spheniscidae", "Aptenodytes", "Aptenodytes forsteri"),
         physical: Physical {
             length_cm: r(100.0, 130.0),
+            length_type: LengthType::Height,
             weight_kg: Some(r(22.0, 45.0)),
             lifespan_years: r(15.0, 20.0),
             covering: Covering::Feathers,
@@ -71,6 +76,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Flat corneas let it see clearly underwater while hunting"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -91,6 +97,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Struthioniformes", "Struthionidae", "Struthio", "Struthio camelus"),
         physical: Physical {
             length_cm: r(210.0, 275.0),
+            length_type: LengthType::Height,
             weight_kg: Some(r(63.0, 145.0)),
             lifespan_years: r(30.0, 45.0),
             covering: Covering::Feathers,
@@ -98,6 +105,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Has the largest eyes of any land animal, about 5 cm across"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -118,6 +126,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Psittaciformes", "Psittacidae", "Ara", "Ara macao"),
         physical: Physical {
             length_cm: r(81.0, 96.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.9, 1.1)),
             lifespan_years: r(40.0, 50.0),
             covering: Covering::Feathers,
@@ -125,6 +134,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sees ultraviolet light as well as the colours we see"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -145,6 +155,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Strigiformes", "Tytonidae", "Tyto", "Tyto alba"),
         physical: Physical {
             length_cm: r(33.0, 39.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.25, 0.7)),
             lifespan_years: r(2.0, 15.0),
             covering: Covering::Feathers,
@@ -152,6 +163,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Its tube-shaped eyes can't move, so it turns its whole head to look around"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -172,6 +184,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Apodiformes", "Trochilidae", "Archilochus", "Archilochus colubris"),
         physical: Physical {
             length_cm: r(7.0, 9.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.002, 0.006)),
             lifespan_years: r(3.0, 5.0),
             covering: Covering::Feathers,
@@ -179,6 +192,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Sees ultraviolet and colour mixes that humans can't"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -199,6 +213,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Chordata", "Aves", "Falconiformes", "Falconidae", "Falco", "Falco peregrinus"),
         physical: Physical {
             length_cm: r(34.0, 58.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.33, 1.5)),
             lifespan_years: r(10.0, 17.0),
             covering: Covering::Feathers,
@@ -206,6 +221,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Extremely sharp vision; a third eyelid protects its eyes during high-speed dives"),
         },
         traits: Traits {
             diet: Diet::Carnivore,

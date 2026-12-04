@@ -17,6 +17,7 @@ pub static ANIMALS: &[Animal] = &[
         ),
         physical: Physical {
             length_cm: r(1200.0, 1300.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(6_000.0, 9_000.0)),
             lifespan_years: r(28.0, 30.0),
             covering: Covering::Scales,
@@ -24,6 +25,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Forward-facing eyes likely gave it good depth perception"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -51,6 +53,7 @@ pub static ANIMALS: &[Animal] = &[
         ),
         physical: Physical {
             length_cm: r(800.0, 900.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(6_000.0, 12_000.0)),
             lifespan_years: r(30.0, 40.0),
             covering: Covering::Scales,
@@ -58,6 +61,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Eyes on the sides of its head probably gave a wide view for spotting danger"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -85,6 +89,7 @@ pub static ANIMALS: &[Animal] = &[
         ),
         physical: Physical {
             length_cm: r(700.0, 900.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(3_000.0, 5_000.0)),
             lifespan_years: r(30.0, 40.0),
             covering: Covering::Scutes,
@@ -92,6 +97,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Small eyes on the sides of a very small head"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -119,6 +125,7 @@ pub static ANIMALS: &[Animal] = &[
         ),
         physical: Physical {
             length_cm: r(200.0, 220.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(15.0, 20.0)),
             lifespan_years: r(20.0, 30.0),
             covering: Covering::Scales,
@@ -126,6 +133,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 2,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Large eyes; the bones around them suggest it may have hunted in dim light"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -153,6 +161,7 @@ pub static ANIMALS: &[Animal] = &[
         ),
         physical: Physical {
             length_cm: r(1800.0, 2200.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(28_000.0, 45_000.0)),
             lifespan_years: r(70.0, 100.0),
             covering: Covering::Scales,
@@ -160,6 +169,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 4,
             body_temp: BodyTemp::WarmBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Its head, held high, gave a view over the treetops"),
         },
         traits: Traits {
             diet: Diet::Herbivore,

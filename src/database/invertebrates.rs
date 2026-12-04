@@ -5,38 +5,12 @@ use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
     Animal {
-        common_name: "Western honey bee",
-        aliases: &["bee", "honey bee", "honeybee"],
-        taxonomy: animalia("Arthropoda", "Insecta", "Hymenoptera", "Apidae", "Apis", "Apis mellifera"),
-        physical: Physical {
-            length_cm: r(1.2, 1.5),
-            weight_kg: Some(r(0.00008, 0.00012)),
-            lifespan_years: r(0.1, 0.5),
-            covering: Covering::Exoskeleton,
-            skeleton: Skeleton::Exoskeleton,
-            legs: 6,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::Tracheae,
-        },
-        traits: Traits {
-            diet: Diet::Herbivore,
-            habitat: "Meadows, gardens and farmland worldwide; kept in hives",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Fly, Movement::Walk],
-            notable: &[
-                "Lives in colonies of tens of thousands with a single egg-laying queen",
-                "Workers tell each other where flowers are with a 'waggle dance'",
-                "Workers live a few weeks to a few months; a queen can live several years",
-            ],
-        },
-    },
-    Animal {
         common_name: "Common octopus",
         aliases: &["octopus"],
         taxonomy: animalia("Mollusca", "Cephalopoda", "Octopoda", "Octopodidae", "Octopus", "Octopus vulgaris"),
         physical: Physical {
             length_cm: r(30.0, 100.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(3.0, 10.0)),
             lifespan_years: r(1.0, 2.0),
             covering: Covering::SoftSkin,
@@ -44,6 +18,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Gills,
+            eyes: eyes(2, EyeKind::Lens, "Large lens eyes that evolved separately from ours; sees polarised light but is likely colour-blind"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -64,6 +39,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Arthropoda", "Arachnida", "Araneae", "Theraphosidae", "Theraphosa", "Theraphosa blondi"),
         physical: Physical {
             length_cm: r(10.0, 13.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(0.15, 0.175)),
             lifespan_years: r(15.0, 25.0),
             covering: Covering::Exoskeleton,
@@ -71,6 +47,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 8,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::BookLungs,
+            eyes: eyes(8, EyeKind::Simple, "Eight eyes but very poor sight; it senses the world mainly through vibrations"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -92,6 +69,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Cnidaria", "Scyphozoa", "Semaeostomeae", "Ulmaridae", "Aurelia", "Aurelia aurita"),
         physical: Physical {
             length_cm: r(25.0, 40.0),
+            length_type: LengthType::Diameter,
             weight_kg: None,
             lifespan_years: r(0.5, 1.0),
             covering: Covering::Gelatinous,
@@ -99,6 +77,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Diffusion,
+            eyes: eyes(8, EyeKind::EyeSpots, "Light-sensing spots around the edge of its bell; no image vision"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
@@ -119,6 +98,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Annelida", "Clitellata", "Crassiclitellata", "Lumbricidae", "Lumbricus", "Lumbricus terrestris"),
         physical: Physical {
             length_cm: r(15.0, 30.0),
+            length_type: LengthType::Body,
             weight_kg: None,
             lifespan_years: r(2.0, 6.0),
             covering: Covering::MoistSkin,
@@ -126,6 +106,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Skin,
+            eyes: eyes(0, EyeKind::NoEyes, "No eyes, but light-sensitive cells in its skin tell it to stay out of the light"),
         },
         traits: Traits {
             diet: Diet::Detritivore,
@@ -146,6 +127,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Arthropoda", "Malacostraca", "Decapoda", "Coenobitidae", "Birgus", "Birgus latro"),
         physical: Physical {
             length_cm: r(25.0, 40.0),
+            length_type: LengthType::Body,
             weight_kg: Some(r(1.0, 4.0)),
             lifespan_years: r(40.0, 60.0),
             covering: Covering::Exoskeleton,
@@ -153,6 +135,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 8,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Compound, "Compound eyes on movable stalks"),
         },
         traits: Traits {
             diet: Diet::Omnivore,
@@ -173,6 +156,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Mollusca", "Gastropoda", "Stylommatophora", "Helicidae", "Cornu", "Cornu aspersum"),
         physical: Physical {
             length_cm: r(2.5, 4.5),
+            length_type: LengthType::Shell,
             weight_kg: None,
             lifespan_years: r(2.0, 5.0),
             covering: Covering::SoftSkin,
@@ -180,6 +164,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Simple, "Simple eyes on the tips of its long tentacles; sees little more than light, dark and blurry shapes"),
         },
         traits: Traits {
             diet: Diet::Herbivore,
@@ -200,6 +185,7 @@ pub static ANIMALS: &[Animal] = &[
         taxonomy: animalia("Echinodermata", "Asteroidea", "Forcipulatida", "Asteriidae", "Pisaster", "Pisaster ochraceus"),
         physical: Physical {
             length_cm: r(15.0, 50.0),
+            length_type: LengthType::Diameter,
             weight_kg: None,
             lifespan_years: r(5.0, 20.0),
             covering: Covering::SpinySkin,
@@ -207,6 +193,7 @@ pub static ANIMALS: &[Animal] = &[
             legs: 0,
             body_temp: BodyTemp::ColdBlooded,
             breathing: Breathing::Skin,
+            eyes: eyes(5, EyeKind::EyeSpots, "A simple eye at the tip of each arm, enough to make out rough shapes"),
         },
         traits: Traits {
             diet: Diet::Carnivore,
