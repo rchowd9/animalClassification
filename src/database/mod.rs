@@ -2,13 +2,14 @@ mod amphibians;
 mod birds;
 mod dinosaurs;
 mod fish;
+pub mod insects;
 mod invertebrates;
 mod mammals;
 mod reptiles;
 
 use crate::animal::Animal;
 
-/// Every animal in the database, grouped mammals, reptiles, dinosaurs, birds, amphibians, fish, invertebrates.
+/// Every animal in the database, grouped mammals, reptiles, dinosaurs, birds, amphibians, fish, invertebrates, insects.
 pub fn all() -> impl Iterator<Item = &'static Animal> {
     mammals::ANIMALS
         .iter()
@@ -18,6 +19,7 @@ pub fn all() -> impl Iterator<Item = &'static Animal> {
         .chain(amphibians::ANIMALS)
         .chain(fish::ANIMALS)
         .chain(invertebrates::ANIMALS)
+        .chain(insects::ANIMALS)
 }
 
 /// Find an animal by common name, scientific name or alias (case-insensitive).
