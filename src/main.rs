@@ -2,6 +2,7 @@ mod animal;
 mod class;
 mod classes;
 mod classifier;
+mod compare;
 mod database;
 mod features;
 mod physical;
@@ -26,6 +27,8 @@ Usage: animal_classification [mode]
   find <name>    animals at a given rank, e.g. `find Squamata` or `find Mammalia`
   list           the six groups with their defining traits
   demo           check every animal's physical features against its taxonomy
+  insects        the different types (orders) of insect, with examples
+  compare <by>   rank every animal by length, weight or lifespan
   serve          run the website on $PORT (default 8080)";
 
 fn main() {
@@ -42,10 +45,53 @@ fn main() {
         "list" => list_classes(),
         "demo" => demo(),
         "serve" => serve(),
+        "insects" => list_insects(),
+        "compare" => match compare::Measure::parse(&rest) {
+            Some(m) => compare_by(m),
+            None => {
+                eprintln!("Compare by what? Use `compare length`, `compare weight` or `compare lifespan`.");
+                std::process::exit(2);
+            }
+        },
         _ => {
             eprintln!("{USAGE}");
             std::process::exit(2);
         }
+    }
+}
+
+fn list_insects() {
+    use database::insects::{ORDERS, ANIMALS};
+    println!("Insects: phylum Arthropoda, class Insecta.");
+    println!("Every adult has six legs, a three-part body and one pair of antennae.
+");
+    for o in ORDERS {
+        println!("== {} (order {}) ==", o.name, o.order);
+        println!("  Species:       {}", o.species);
+        println!("  Metamorphosis: {}", o.metamorphosis.label());
+        for f in o.features {
+            println!("  - {f}");
+        }
+        let examples: Vec<String> = ANIMALS
+            .iter()
+            .filter(|a| a.taxonomy.order == o.order)
+            .map(|a| format!("{} ({})", a.common_name, a.taxonomy.species))
+            .collect();
+        println!("  Examples:      {}
+", examples.join(", "));
+    }
+}
+
+/// Print every animal ranked by a measurement, with a log-scale bar.
+fn compare_by(m: compare::Measure) {
+    let rows = compare::ranked(m);
+    let min = rows.iter().map(|(_, r)| r.mid()).fold(f32::MAX, f32::min);
+    let max = rows.iter().map(|(_, r)| r.mid()).fold(0.0, f32::max);
+    println!("{} of {} animals, largest first (bars use a log scale)
+", m.title(), rows.len());
+    for (i, (a, r)) in rows.iter().enumerate() {
+        let bar = "#".repeat((compare::log_fraction(r.mid(), min, max) * 30.0).round() as usize);
+        println!("{:>3}. {:<26} {:<30} {}", i + 1, a.common_name, bar, m.format(r));
     }
 }
 
@@ -311,7 +357,47 @@ mod tests {
         let squamata = database::at_rank("squamata");
         assert_eq!(squamata.len(), 4);
         assert!(squamata.iter().all(|(rank, _)| *rank == "Order"));
-        assert_eq!(database::at_rank("Arthropoda").len(), 3);
+        assert_eq!(database::at_rank("Arthropoda").len(), 14);
+        assert_eq!(database::at_rank("Insecta").len(), 12);
+    }
+
+    #[test]
+    fn every_insect_order_has_an_example_and_every_insect_has_an_order() {
+        use database::insects::{order_of, ANIMALS, ORDERS};
+        for o in ORDERS {
+            assert!(ANIMALS.iter().any(|a| a.taxonomy.order == o.order), "no example of {}", o.name);
+        }
+        for a in database::all().filter(|a| a.taxonomy.class == "Insecta") {
+            assert!(order_of(a).is_some(), "{} has no insect order", a.common_name);
+            assert_eq!(a.taxonomy.group(), "Invertebrate");
+        }
+    }
+
+    #[test]
+    fn eyes_are_consistent() {
+        use crate::physical::EyeKind;
+        for a in database::all() {
+            let e = a.physical.eyes;
+            assert_eq!(e.count == 0, e.kind == EyeKind::NoEyes, "{}", a.common_name);
+            assert!(!e.vision.trim().is_empty(), "{}: no vision note", a.common_name);
+            if a.taxonomy.phylum == "Chordata" {
+                assert_eq!(e.count, 2, "{}: vertebrates have two eyes", a.common_name);
+            }
+        }
+    }
+
+    #[test]
+    fn compare_ranks_largest_first() {
+        use compare::Measure;
+        let by_length = compare::ranked(Measure::Length);
+        assert_eq!(by_length.first().map(|(a, _)| a.common_name), Some("Blue whale"));
+        assert_eq!(by_length.last().map(|(a, _)| a.common_name), Some("Cat flea"));
+        let by_life = compare::ranked(Measure::Lifespan);
+        assert_eq!(by_life.first().map(|(a, _)| a.common_name), Some("Galápagos giant tortoise"));
+        // Animals without a recorded weight are left out, not ranked as zero.
+        assert!(compare::ranked(Measure::Weight).len() < database::all().count());
+        let f = compare::log_fraction(1.0, 1.0, 100.0);
+        assert!((0.0..0.05).contains(&f));
     }
 
     #[test]
