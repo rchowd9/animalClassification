@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🕰 The history of animal life</h1>
+  <p class="lead">From the first soft-bodied sea creatures to the first dog, here's when each group of animals
+    in this database appeared. Dates are approximate and come from the fossil record.</p>
+</section>
+
+<div class="timeline">
+  {% for e in eras %}
+  <section class="era{% if let Some(g) = e.group %} has-group {{ g.gc }}{% endif %}">
+    <div class="when">{{ e.when }}</div>
+    <h3>{{ e.title }}</h3>
+    <p>{{ e.detail }}</p>
+    {% if let Some(g) = e.group %}<a class="chip {{ g.gc }}" href="/#{{ g.anchor }}"><span class="dot"></span>First {{ g.plural }}</a>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+
+<h2>Dinosaurs in this database</h2>
+<p class="muted">All are extinct, except their living descendants: the birds.</p>
+<div class="grid">{% for c in dinosaurs %}{% include "card.html" %}{% endfor %}</div>
+
+<h2>When scientists named them</h2>
+<p class="muted">The year each species got its scientific name. Carl Linnaeus named many of them in 1758,
+  in the book that started modern scientific naming.</p>
+<table class="named">
+  <thead><tr><th>Year</th><th>Animal</th><th>Named by</th></tr></thead>
+  <tbody>
+    {% for n in named %}
+    <tr><td class="y">{{ n.year }}</td><td><a href="/animal/{{ n.slug }}">{{ n.name }}</a> <span class="sci">{{ n.sci }}</span></td><td>{{ n.by }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

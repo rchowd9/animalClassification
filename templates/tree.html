@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Taxonomy tree{% endblock %}
+{% block content %}
+<h1>Taxonomy tree</h1>
+<p class="muted">Kingdom → phylum → class → order → family → genus → species. Click any rank to see its animals.</p>
+<div class="tree">
+  {% for l in lines %}
+  <div style="margin-left:{{ l.indent }}rem"><span class="rank">{{ l.rank }}</span>{% if let Some(sp) = l.species %}<a href="/animal/{{ sp.slug }}"><i>{{ l.value }}</i></a> <span class="muted">{{ sp.icon }} {{ sp.name }}</span>{% else %}<a href="/rank/{{ l.href }}">{{ l.value }}</a>{% endif %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

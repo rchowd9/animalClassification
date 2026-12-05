@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Classify{% endblock %}
+{% block content %}
+<h1>Classify an animal</h1>
+<p class="muted">Think of any animal and answer one question at a time.</p>
+<div class="quiz">
+  {% if let Some(r) = result %}
+    <div style="font-size:3rem" aria-hidden="true">{{ r.icon }}</div>
+    <h2 style="margin-top:.3rem">It's {{ r.with_article }}!</h2>
+    <span class="chip {{ r.gc }}"><span class="dot"></span>{{ r.name }}</span>
+    <ul class="facts-list" style="margin:1rem 0">{% for t in r.traits %}<li>{{ t }}</li>{% endfor %}</ul>
+    <p class="muted">Examples: {{ r.examples }}</p>
+    <p><a class="btn" href="/classify">Classify another</a></p>
+  {% else if let Some(q) = next %}
+    <div class="muted">Question {{ q.number }} of up to {{ q.total }}</div>
+    <div class="progress" role="progressbar" aria-valuenow="{{ q.percent }}" aria-valuemin="0" aria-valuemax="100">
+      <span style="width:{{ q.percent }}%"></span>
+    </div>
+    <p class="question">{{ q.question }}</p>
+    <div class="answers">
+      <a class="btn big" href="/classify?a={{ answers }}y">Yes</a>
+      <a class="btn big ghost" href="/classify?a={{ answers }}n">No</a>
+    </div>
+    {% if !answers.is_empty() %}<p style="margin-top:1.4rem"><a href="/classify">Start again</a></p>{% endif %}
+  {% else %}
+    <h2 style="margin-top:0">I couldn't place it</h2>
+    <p>It has a backbone but none of the traits I check for. Double-check the answers and try again.</p>
+    <p><a class="btn" href="/classify">Start again</a></p>
+  {% endif %}
+
+  {% if !recap.is_empty() %}
+  <h3 style="margin-top:1.6rem">Your answers</h3>
+  <ol class="recap">{% for (q, yes) in recap %}<li>{{ q }} <strong>{% if *yes %}Yes{% else %}No{% endif %}</strong></li>{% endfor %}</ol>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Compare{% endblock %}
+{% block content %}
+<h1>Compare by {{ title|lower }}</h1>
+<p class="muted">Largest first, by the middle of each animal's typical range.
+  Bars use a <strong>log scale</strong> so a flea and a blue whale fit on one chart; hover a row for details.</p>
+
+<div class="tabs">
+  {% for t in tabs %}<a href="{{ t.href }}"{% if t.on %} class="on"{% endif %}>{{ t.label }}</a>{% endfor %}
+</div>
+<div class="filters">
+  {% for f in filters %}
+  <a href="{{ f.href }}"{% if f.on %} class="on"{% endif %}><span class="chip {{ f.gc }}">{% if !f.gc.is_empty() %}<span class="dot"></span>{% endif %}{{ f.label }}</span></a>
+  {% endfor %}
+</div>
+
+{% if rows.is_empty() %}
+<p>No animals to show.</p>
+{% else %}
+<div class="bars" role="list">
+  {% for r in rows %}
+  <a class="bar-row {{ r.gc }}" role="listitem" id="{{ r.slug }}" href="/animal/{{ r.slug }}">
+    <span class="pos">{{ loop.index }}</span>
+    <span class="nm"><span class="dot" aria-hidden="true"></span>{{ r.name }}</span>
+    <span class="track" aria-hidden="true"><span class="fill" style="width:{{ r.width }}%"></span></span>
+    <span class="val">{{ r.value }}</span>
+    <span class="tip">{{ r.name }} · {{ r.group }} · {{ title }}: {{ r.value }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% if left_out > 0 %}<p class="muted">{{ left_out }} animals without a well-measured weight are left out.</p>{% endif %}
+{% endblock %}

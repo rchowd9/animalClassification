@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Insects{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🐞 Types of insect</h1>
+  <p class="lead">Insects are the most diverse animals on Earth: over a million species have been described.
+    They are invertebrates in phylum Arthropoda, class Insecta, and scientists sort them into orders.</p>
+  <div class="callout"><strong>What makes an insect?</strong> Six legs, a body in three parts
+    (head, thorax, abdomen), one pair of antennae and a hard exoskeleton. Most adults have wings.
+    Spiders (8 legs) and crabs (10 legs) are arthropods too, but not insects.</div>
+  <p class="muted" style="margin:0">Insects grow in one of two ways. In <strong>complete metamorphosis</strong>
+    the young (larvae) look nothing like the adult and change inside a pupa. In <strong>incomplete metamorphosis</strong>
+    the young (nymphs) look like small wingless adults.</p>
+</section>
+<div class="orders">
+  {% for o in orders %}
+  <section class="order" id="{{ o.order }}">
+    <div class="order-head">
+      <span class="emoji" aria-hidden="true">{{ o.icon }}</span>
+      <div><h3>{{ o.name }}</h3><div class="sci">Order {{ o.order }} · {{ o.species }} species</div></div>
+    </div>
+    <span class="chip">{{ o.metamorphosis }}</span>
+    <ul>{% for f in o.features %}<li>{{ f }}</li>{% endfor %}</ul>
+    <div class="examples">
+      {% for c in o.examples %}<a href="/animal/{{ c.slug }}">{{ c.icon }} {{ c.name }} <span class="sci">{{ c.sci }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

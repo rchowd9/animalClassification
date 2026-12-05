@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Groups{% endblock %}
+{% block content %}
+<h1>The six groups</h1>
+<p class="muted">The classifier asks these questions in this order; the first “yes” decides the group.</p>
+<div class="cols">
+  {% for g in groups %}
+  <section class="panel">
+    <div style="font-size:2rem" aria-hidden="true">{{ g.icon }}</div>
+    <h2>{{ loop.index }}. {{ g.name }}</h2>
+    <span class="chip {{ g.gc }}"><span class="dot"></span>{{ g.name }}</span>
+    <span class="muted">· <a href="/#{{ g.anchor }}">{{ g.count }} in database</a></span>
+    <p><em>“{{ g.question }}”</em></p>
+    {% if let Some(origin) = g.origin %}<p class="muted">🕰 {{ origin }}</p>{% endif %}
+    <ul class="facts-list" style="margin:1rem 0">{% for t in g.traits %}<li>{{ t }}</li>{% endfor %}</ul>
+    <p class="muted">Examples: {{ g.examples }}</p>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

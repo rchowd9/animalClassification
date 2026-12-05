@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ value }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="muted">{{ rank }}</div>
+  <h1>{{ value }}</h1>
+  <p class="lead">{{ cards.len() }} animal(s) in this {{ rank|lower }}.</p>
+</section>
+<div class="grid">{% for c in cards %}{% include "card.html" %}{% endfor %}</div>
+{% endblock %}
