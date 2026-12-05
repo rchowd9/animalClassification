@@ -148,8 +148,14 @@ fn compare_by(m: compare::Measure) {
 }
 
 /// Run the web server until stopped. The port comes from $PORT (default 8080).
-fn serve() {
-    let port = env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8080);
+fn serve(port: u16) {
+    // Log requests; set RUST_LOG (e.g. RUST_LOG=debug) to change how much is logged.
+    tracing_subscriber::fmt()
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| "info,tower_http=info".into()),
+        )
+        .init();
     let runtime = tokio::runtime::Runtime::new().expect("failed to start the async runtime");
     if let Err(e) = runtime.block_on(web::run(port)) {
         eprintln!("Server error: {e}");
@@ -185,7 +191,13 @@ fn show(query: &str) {
     match database::find(query) {
         Some(a) => print_animal(a),
         None => {
-            eprintln!("No animal called \"{query}\". Try `animals` to see the list.");
+            eprintln!("No animal called \"{query}\".");
+            let guesses: Vec<&str> = database::suggest(query).iter().map(|a| a.common_name).collect();
+            if !guesses.is_empty() {
+                eprintln!("Did you mean: {}?", guesses.join(", "));
+            } else {
+                eprintln!("Try `animals` to see the list.");
+            }
             std::process::exit(1);
         }
     }
