@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Search: {{ query }}</h1>
+  <form class="search" action="/search" method="get" role="search">
+    <input type="search" name="q" value="{{ query }}" aria-label="Search animals">
+    <button class="btn" type="submit">Search</button>
+  </form>
+</section>
+{% if cards.is_empty() %}
+  {% if !suggestions.is_empty() %}
+  <div class="suggest"><strong>Did you mean:</strong>
+    {% for c in suggestions %}<a href="/animal/{{ c.slug }}">{{ c.name }}</a>{% if !loop.last %}, {% endif %}{% endfor %}?</div>
+  {% endif %}
+  <p>No matching animals in the database.</p>
+  <p><a class="btn" href="/classify">Classify it with yes/no questions instead</a></p>
+{% else %}
+  <p class="muted">{{ cards.len() }} match(es)</p>
+  <div class="grid">{% for c in cards %}{% include "card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

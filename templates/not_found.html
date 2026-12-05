@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Not found{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Not found</h1>
+  <p class="lead">{{ message }}</p>
+  {% if !suggestions.is_empty() %}
+  <p>Did you mean {% for c in suggestions %}<a href="/animal/{{ c.slug }}">{{ c.name }}</a>{% if !loop.last %}, {% endif %}{% endfor %}?</p>
+  {% endif %}
+  <a class="btn" href="/">Back to all animals</a>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}All animals{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Every animal, classified</h1>
+  <p class="lead">Mammals, reptiles, birds, amphibians, fish and invertebrates, each with its full taxonomy
+    from kingdom to species, its body, its eyes, how it lives and its history.</p>
+  <form class="search" action="/search" method="get" role="search">
+    <input type="search" name="q" placeholder="Search: hawk, Panthera leo, Squamata, beetle…" aria-label="Search animals"
+           autocomplete="off"
+           hx-get="/search/live" hx-trigger="input changed delay:250ms, search"
+           hx-target="#live-results" hx-indicator=".search-status">
+    <button class="btn" type="submit">Search</button>
+  </form>
+  <div class="search-status searching" aria-hidden="true"></div>
+  <div id="live-results" aria-live="polite"></div>
+  <div class="tiles">
+    <div class="tile"><div class="k">Animals</div><div class="v">{{ total }}</div><div class="s">across {{ phyla }} phyla</div></div>
+    <div class="tile"><div class="k">Insects</div><div class="v">{{ insect_count }}</div><a href="/insects">{{ order_count }} types of insect →</a></div>
+    <div class="tile"><div class="k">Dinosaurs</div><div class="v">{{ dinosaur_count }}</div><a href="/history">Their place in history →</a></div>
+    <div class="tile"><div class="k">Longest</div><div class="v small">{{ longest }}</div><a href="/compare?by=length">Compare lengths →</a></div>
+    <div class="tile"><div class="k">Longest-lived</div><div class="v small">{{ oldest }}</div><a href="/compare?by=lifespan">Compare lifespans →</a></div>
+  </div>
+</section>
+<p>Thinking of an animal that isn't here? <a href="/classify">Classify it with a few yes/no questions →</a></p>
+
+{% for s in sections %}
+<h2 class="sec" id="{{ s.id }}">{{ s.icon }} {{ s.title }} <span class="count">{{ s.count }}</span></h2>
+<div class="grid">{% for c in s.cards %}{% include "card.html" %}{% endfor %}</div>
+{% for sub in s.subsections %}
+<h3 class="subsec">{{ sub.title }} <span class="count muted">{{ sub.cards.len() }}</span>{% if let Some(link) = sub.link %} · <a href="{{ link.0 }}">{{ link.1 }}</a>{% endif %}</h3>
+<div class="grid">{% for c in sub.cards %}{% include "card.html" %}{% endfor %}</div>
+{% endfor %}
+{% endfor %}
+{% endblock %}

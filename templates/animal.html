@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ a.name }}{% endblock %}
+{% block content %}
+<section class="profile-head {{ a.gc }}">
+  <span class="emoji" aria-hidden="true">{{ a.icon }}</span>
+  <div>
+    <h1>{{ a.name }}</h1>
+    <div class="sci">{{ a.sci }}</div>
+    <div class="chips">
+      <span class="chip {{ a.gc }}"><span class="dot"></span>{{ a.group }}</span>
+      {% if let Some(o) = a.insect_order %}<a class="chip" href="/insects#{{ o.order }}">{{ o.icon }} {{ o.name }}</a>{% endif %}
+      {% if let Some(lived) = a.lived %}<span class="chip extinct"><span class="dot"></span>Extinct · {{ lived }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+{% if let Some(q) = a.why %}<p class="why">Why it's {{ a.group_with_article }}: <em>“{{ q }}”</em> Yes.</p>{% endif %}
+
+<div class="tiles">
+  {% for t in a.stats %}
+  <div class="tile">
+    <div class="k">{{ t.label }}</div>
+    <div class="v small">{{ t.value }}</div>
+    {% if let Some(rank) = t.rank %}<a href="{{ rank.0 }}">{{ rank.1 }}</a>{% else %}<span class="s">{{ t.note }}</span>{% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="cols" style="margin-top:1.2rem">
+  <section class="panel">
+    <h2>Taxonomy</h2>
+    <ol class="ladder">
+      {% for r in a.taxonomy %}
+      <li><span class="rk">{{ r.rank }}</span><a href="/rank/{{ r.href }}">{% if r.italic %}<i>{{ r.value }}</i>{% else %}{{ r.value }}{% endif %}</a></li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Physical features</h2>
+    <dl class="facts">
+      {% for f in a.physical %}<dt>{{ f.0 }}</dt><dd>{{ f.1 }}</dd>{% endfor %}
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>Traits</h2>
+    <dl class="facts">
+      {% for f in a.traits %}<dt>{{ f.0 }}</dt><dd>{{ f.1 }}</dd>{% endfor %}
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2>History</h2>
+    <div class="history-meta">
+      <span class="chip">Named by {{ a.named }}</span>
+      {% if let Some(origin) = a.group_origin %}<a class="chip" href="/history">{{ origin }}</a>{% endif %}
+    </div>
+    <ol class="events">
+      {% for e in a.events %}<li>{{ e }}</li>{% endfor %}
+    </ol>
+  </section>
+
+  <section class="panel wide">
+    <h2>Did you know?</h2>
+    <ul class="facts-list">
+      {% for f in a.notable %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+{% if let Some(rel) = a.relatives %}
+<h2>Relatives in the same {{ rel.rank }} <span class="muted">({{ rel.value }})</span></h2>
+<div class="grid">{% for c in rel.cards %}{% include "card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}
