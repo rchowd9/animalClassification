@@ -5,58 +5,110 @@ mod classifier;
 mod compare;
 mod database;
 mod features;
+mod history;
 mod physical;
 mod taxonomy;
 mod traits;
 mod web;
 
-use std::env;
 use std::io::{self, Write};
+
+use clap::{Parser, Subcommand, ValueEnum};
 
 use animal::Animal;
 use class::AnimalClass;
 use taxonomy::RANKS;
 
-const USAGE: &str = "\
-Usage: animal_classification [mode]
+/// Classify animals as mammals, reptiles, birds, amphibians, fish or invertebrates,
+/// and explore their taxonomy, bodies, eyes and history.
+#[derive(Parser)]
+#[command(name = "animal_classification", version, about)]
+struct Cli {
+    #[command(subcommand)]
+    command: Option<Command>,
+}
 
-  play           (default) name an animal; unknown ones are classified by yes/no questions
-  show <name>    full profile: taxonomy, physical features and traits
-  animals        table of every animal in the database
-  tree           all animals arranged as a kingdom > ... > species tree
-  find <name>    animals at a given rank, e.g. `find Squamata` or `find Mammalia`
-  list           the six groups with their defining traits
-  demo           check every animal's physical features against its taxonomy
-  insects        the different types (orders) of insect, with examples
-  compare <by>   rank every animal by length, weight or lifespan
-  serve          run the website on $PORT (default 8080)";
+#[derive(Subcommand)]
+enum Command {
+    /// Name animals one at a time; unknown ones are classified by yes/no questions (the default)
+    Play,
+    /// Full profile of one animal: taxonomy, physical features, traits and history
+    Show {
+        /// Common name, scientific name or nickname, e.g. "hawk" or "Panthera leo"
+        #[arg(required = true, num_args = 1..)]
+        name: Vec<String>,
+    },
+    /// Table of every animal in the database
+    Animals,
+    /// All animals arranged as a kingdom > ... > species tree
+    Tree,
+    /// Every animal at a given rank, e.g. `find Squamata` or `find Mammalia`
+    Find {
+        #[arg(required = true, num_args = 1..)]
+        value: Vec<String>,
+    },
+    /// The six groups with their defining traits
+    List,
+    /// Check every animal's physical features against its taxonomy
+    Demo,
+    /// The different types (orders) of insect, with examples
+    Insects,
+    /// Rank every animal by a measurement
+    Compare {
+        #[arg(value_enum, default_value_t = By::Length)]
+        by: By,
+    },
+    /// The history of animal life, from the first animals to today
+    History,
+    /// Run the website
+    Serve {
+        /// Port to listen on
+        #[arg(long, env = "PORT", default_value_t = 8080)]
+        port: u16,
+    },
+}
+
+#[derive(Clone, Copy, ValueEnum)]
+enum By {
+    Length,
+    Weight,
+    Lifespan,
+}
+
+impl From<By> for compare::Measure {
+    fn from(b: By) -> Self {
+        match b {
+            By::Length => compare::Measure::Length,
+            By::Weight => compare::Measure::Weight,
+            By::Lifespan => compare::Measure::Lifespan,
+        }
+    }
+}
 
 fn main() {
-    let args: Vec<String> = env::args().skip(1).collect();
-    let mode = args.first().map(String::as_str).unwrap_or("");
-    let rest = args.iter().skip(1).cloned().collect::<Vec<_>>().join(" ");
+    match Cli::parse().command.unwrap_or(Command::Play) {
+        Command::Play => interactive(),
+        Command::Show { name } => show(&name.join(" ")),
+        Command::Animals => list_animals(),
+        Command::Tree => tree(),
+        Command::Find { value } => find_rank(&value.join(" ")),
+        Command::List => list_classes(),
+        Command::Demo => demo(),
+        Command::Insects => list_insects(),
+        Command::Compare { by } => compare_by(by.into()),
+        Command::History => print_timeline(),
+        Command::Serve { port } => serve(port),
+    }
+}
 
-    match mode {
-        "" | "play" => interactive(),
-        "show" if !rest.is_empty() => show(&rest),
-        "animals" => list_animals(),
-        "tree" => tree(),
-        "find" if !rest.is_empty() => find_rank(&rest),
-        "list" => list_classes(),
-        "demo" => demo(),
-        "serve" => serve(),
-        "insects" => list_insects(),
-        "compare" => match compare::Measure::parse(&rest) {
-            Some(m) => compare_by(m),
-            None => {
-                eprintln!("Compare by what? Use `compare length`, `compare weight` or `compare lifespan`.");
-                std::process::exit(2);
-            }
-        },
-        _ => {
-            eprintln!("{USAGE}");
-            std::process::exit(2);
-        }
+fn print_timeline() {
+    println!("The history of animal life (dates are approximate)
+");
+    for e in history::TIMELINE {
+        let marks = e.group.map_or(String::new(), |g| format!("  [first {}s]", g.to_lowercase()));
+        println!("{:>24}  {}{marks}", history::format_mya(e.mya), e.title);
+        println!("{:>24}  {}
+", "", e.detail);
     }
 }
 

@@ -14,6 +14,7 @@ pub struct Animal {
     pub taxonomy: Taxonomy,
     pub physical: Physical,
     pub traits: Traits,
+    pub history: crate::history::History,
 }
 
 impl Animal {
