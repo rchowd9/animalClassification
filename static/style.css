@@ -176,3 +176,6 @@ table.named { width: 100%; border-collapse: collapse; background: var(--surface)
 table.named th, table.named td { text-align: left; padding: .45rem .9rem; border-bottom: 1px solid var(--line); font-size: .92rem; }
 table.named th { color: var(--text-2); font-weight: 600; background: var(--surface-2); }
 table.named td.y { font-variant-numeric: tabular-nums; width: 5rem; }
+
+.tile .v.small { font-size: 1.15rem; }
+h3.subsec { margin-top: 1.6rem; }

@@ -7,6 +7,9 @@ COPY Cargo.toml Cargo.lock ./
 RUN mkdir src && echo "fn main() {}" > src/main.rs && cargo build --release && rm -rf src
 
 COPY src ./src
+# askama compiles the HTML templates in; the CSS and htmx are embedded with include_str!.
+COPY templates ./templates
+COPY static ./static
 # Touch main.rs so cargo rebuilds the real program, not the cached stub.
 RUN touch src/main.rs && cargo test --release && cargo build --release
 
