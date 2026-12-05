@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -32,6 +33,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Soars on rising warm air for hours with barely a wingbeat",
             ],
         },
+        history: living(
+            "(Gmelin, 1788)",
+            &[
+                "One of the most common hawks used in falconry in North America",
+                "Its tail feathers are used in Native American ceremonies and are protected under US wildlife law",
+            ],
+        ),
     },
     Animal {
         common_name: "Bald eagle",
@@ -61,6 +69,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Feeds mostly on fish snatched from the water surface",
             ],
         },
+        history: living(
+            "(Linnaeus, 1766)",
+            &[
+                "Chosen as the national emblem of the United States in 1782",
+                "DDT poisoning cut it to about 400 nesting pairs in the lower 48 states by 1963",
+                "After DDT was banned in 1972 it recovered, and it left the US endangered species list in 2007",
+            ],
+        ),
     },
     Animal {
         common_name: "Emperor penguin",
@@ -90,6 +106,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Males keep the egg warm on their feet through the Antarctic winter",
             ],
         },
+        history: living(
+            "Gray, 1844",
+            &[
+                "Penguins lost the ability to fly over 60 million years ago",
+                "Three men from Scott's 1910 to 1913 expedition trekked through the Antarctic winter to collect its eggs, the story told in 'The Worst Journey in the World'",
+            ],
+        ),
     },
     Animal {
         common_name: "Ostrich",
@@ -119,6 +142,13 @@ pub static ANIMALS: &[Animal] = &[
                 "The only bird with just two toes on each foot",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Farmed for its plumes in the 1800s, when ostrich feathers were a fashion craze",
+                "Its relatives, the ratites, once included the giant moas of New Zealand and elephant birds of Madagascar",
+            ],
+        ),
     },
     Animal {
         common_name: "Scarlet macaw",
@@ -148,6 +178,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Pairs often stay together for life",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Ancestral Puebloan people traded scarlet macaws from Mexico to the US Southwest about 1,000 years ago for their feathers",
+                "It is the national bird of Honduras",
+            ],
+        ),
     },
     Animal {
         common_name: "Barn owl",
@@ -177,6 +214,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Its ears sit at different heights, helping it pinpoint where a sound comes from",
             ],
         },
+        history: living(
+            "(Scopoli, 1769)",
+            &[
+                "Has nested in barns and church towers, alongside farmers, for centuries",
+                "Farmers in many countries put up nest boxes so barn owls will hunt the rodents in their fields",
+            ],
+        ),
     },
     Animal {
         common_name: "Ruby-throated hummingbird",
@@ -206,6 +250,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Flies non-stop across the Gulf of Mexico on migration",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Hummingbirds live only in the Americas today, but fossils show their ancestors lived in Europe about 30 million years ago",
+            ],
+        ),
     },
     Animal {
         common_name: "Peregrine falcon",
@@ -235,5 +285,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Falcons are more closely related to parrots than to hawks",
             ],
         },
+        history: living(
+            "Tunstall, 1771",
+            &[
+                "Prized in falconry for thousands of years",
+                "DDT nearly wiped it out in North America by the 1970s; after the ban and captive breeding it left the US endangered list in 1999",
+            ],
+        ),
     },
 ];

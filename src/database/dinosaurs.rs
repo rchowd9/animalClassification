@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -39,6 +40,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Used its tiny forelimbs for close-range grasping rather than walking",
             ],
         },
+        history: extinct(
+            "Osborn, 1905",
+            "68 to 66 million years ago (Late Cretaceous)",
+            &[
+                "Barnum Brown found the first partial skeleton in Montana in 1902; Henry Fairfield Osborn named it in 1905",
+                "'Sue', one of the most complete skeletons ever found, was discovered in South Dakota in 1990",
+            ],
+        ),
     },
     Animal {
         common_name: "Triceratops",
@@ -75,6 +84,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Lived alongside Tyrannosaurus in the late Cretaceous",
             ],
         },
+        history: extinct(
+            "Marsh, 1889",
+            "68 to 66 million years ago (Late Cretaceous)",
+            &[
+                "Othniel Marsh first mistook its horns for those of a giant bison in 1887",
+                "One of the last non-bird dinosaurs, alive right up to the asteroid impact",
+            ],
+        ),
     },
     Animal {
         common_name: "Stegosaurus",
@@ -111,6 +128,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Lived about 150 million years ago, earlier than Tyrannosaurus",
             ],
         },
+        history: extinct(
+            "Marsh, 1887",
+            "155 to 145 million years ago (Late Jurassic)",
+            &[
+                "Named during the 'Bone Wars', a bitter fossil-hunting race between Othniel Marsh and Edward Cope",
+                "Its tail spikes are nicknamed the 'thagomizer' after a 1982 Far Side cartoon",
+            ],
+        ),
     },
     Animal {
         common_name: "Velociraptor",
@@ -147,6 +172,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Fossils show it had a feathered covering",
             ],
         },
+        history: extinct(
+            "Osborn, 1924",
+            "75 to 71 million years ago (Late Cretaceous)",
+            &[
+                "Found in Mongolia's Gobi Desert by an American Museum of Natural History expedition in 1923",
+                "The 'Fighting Dinosaurs' fossil, found in 1971, shows one locked in combat with a Protoceratops",
+            ],
+        ),
     },
     Animal {
         common_name: "Brachiosaurus",
@@ -183,5 +216,13 @@ pub static ANIMALS: &[Animal] = &[
                 "One of the largest known sauropod dinosaurs",
             ],
         },
+        history: extinct(
+            "Riggs, 1903",
+            "154 to 150 million years ago (Late Jurassic)",
+            &[
+                "Discovered in western Colorado in 1900 by a team led by Elmer Riggs",
+                "The famous mounted skeleton in Berlin was later moved to its own genus, Giraffatitan",
+            ],
+        ),
     },
 ];

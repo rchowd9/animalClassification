@@ -7,6 +7,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 /// How an insect grows from egg to adult.
@@ -199,6 +200,13 @@ pub static ANIMALS: &[Animal] = &[
                 "When threatened it oozes bitter yellow fluid from its leg joints ('reflex bleeding')",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "The 'lady' is the Virgin Mary: medieval farmers credited the beetles with saving their crops from pests",
+                "Deliberately released in North America from the 1950s onward to control aphids",
+            ],
+        ),
     },
     Animal {
         common_name: "Monarch butterfly",
@@ -229,6 +237,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Summer adults live a few weeks; the migrating generation lives up to about nine months",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Scientists only found its winter forests in Mexico in 1975, after decades of searching by Fred Urquhart's team",
+                "Its numbers have fallen sharply since the 1990s",
+            ],
+        ),
     },
     Animal {
         common_name: "House fly",
@@ -258,6 +273,12 @@ pub static ANIMALS: &[Animal] = &[
                 "In warm weather it can grow from egg to adult in about a week",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Has lived alongside people since the first farming villages, spreading around the world with them",
+            ],
+        ),
     },
     Animal {
         common_name: "Western honey bee",
@@ -287,6 +308,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Workers live a few weeks to a few months; a queen can live several years",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Cave paintings in Spain show people collecting wild honey about 8,000 years ago",
+                "Ancient Egyptians kept bees in clay hives more than 4,000 years ago",
+            ],
+        ),
     },
     Animal {
         common_name: "Leafcutter ant",
@@ -317,6 +345,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Workers live for months, but a queen can live for over ten years",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Ants began farming fungus around 50 to 60 million years ago, long before humans farmed",
+            ],
+        ),
     },
     Animal {
         common_name: "Periodical cicada",
@@ -346,6 +380,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Males sing using drum-like organs (tymbals) on their abdomen",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Early European settlers in America mistook mass emergences for biblical locust plagues, which is why cicadas are often called 'locusts'",
+                "Each brood is numbered; Brood X, which includes this species, last emerged in 2021",
+            ],
+        ),
     },
     Animal {
         common_name: "Desert locust",
@@ -375,6 +416,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Each one eats about its own weight in plants every day",
             ],
         },
+        history: living(
+            "(Forsskål, 1775)",
+            &[
+                "Locust plagues are recorded in ancient Egyptian writings and in the Bible",
+                "An outbreak from 2019 to 2021 was the worst in Kenya for 70 years",
+            ],
+        ),
     },
     Animal {
         common_name: "American cockroach",
@@ -404,6 +452,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Termites are in the same order: they are social cockroaches",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Cockroach-like insects lived in the coal forests more than 300 million years ago",
+                "Despite its name it came from Africa, probably reaching the Americas on ships in the 1600s",
+            ],
+        ),
     },
     Animal {
         common_name: "Emperor dragonfly",
@@ -433,6 +488,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Spends one to two years underwater as a nymph, then lives only weeks as a flying adult",
             ],
         },
+        history: living(
+            "Leach, 1815",
+            &[
+                "Dragonfly relatives 300 million years ago, such as Meganeura, had wingspans of about 70 cm",
+            ],
+        ),
     },
     Animal {
         common_name: "Indian stick insect",
@@ -462,6 +523,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Young can regrow a lost leg the next time they moult",
             ],
         },
+        history: living(
+            "(Sinéty, 1901)",
+            &[
+                "Has been kept in schools and as a pet for more than a century, because it is easy to look after",
+            ],
+        ),
     },
     Animal {
         common_name: "Cat flea",
@@ -491,6 +558,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Its flat body and backward-pointing spines let it slip between hairs and grip on",
             ],
         },
+        history: living(
+            "(Bouché, 1835)",
+            &[
+                "A different flea, carried by rats, spread the plague bacteria behind the Black Death in the 1300s",
+            ],
+        ),
     },
     Animal {
         common_name: "European mantis",
@@ -520,5 +593,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Females sometimes eat the male during or after mating",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "'Mantis' is Greek for 'prophet', and 'religiosa' refers to its prayer-like pose",
+                "It inspired the Praying Mantis style of Chinese kung fu",
+            ],
+        ),
     },
 ];

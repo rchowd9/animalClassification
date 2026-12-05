@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -32,6 +33,13 @@ pub static ANIMALS: &[Animal] = &[
                 "The only snake known to build a nest for its eggs",
             ],
         },
+        history: living(
+            "(Cantor, 1836)",
+            &[
+                "Revered in parts of India and Southeast Asia, where cobras appear in Hindu and Buddhist art",
+                "In 2024 scientists split the king cobra into four separate species",
+            ],
+        ),
     },
     Animal {
         common_name: "Green sea turtle",
@@ -61,6 +69,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Females return to the beach where they hatched to lay their eggs",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Sea turtles have swum the oceans for over 100 million years",
+                "Hunted heavily for meat and turtle soup in the 1800s and 1900s; now protected by international law",
+            ],
+        ),
     },
     Animal {
         common_name: "Nile crocodile",
@@ -90,6 +105,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Can go months between meals",
             ],
         },
+        history: living(
+            "Laurenti, 1768",
+            &[
+                "Ancient Egyptians worshipped Sobek, a crocodile-headed god, and mummified thousands of crocodiles",
+                "Hunted for skins in the 1900s until protection let numbers recover across much of Africa",
+            ],
+        ),
     },
     Animal {
         common_name: "Komodo dragon",
@@ -119,6 +141,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Females can lay fertile eggs without a male (parthenogenesis)",
             ],
         },
+        history: living(
+            "Ouwens, 1912",
+            &[
+                "Unknown to Western science until about 1910, when Dutch officials heard reports of 'land crocodiles' on Komodo",
+                "Komodo National Park was created in 1980 to protect it",
+            ],
+        ),
     },
     Animal {
         common_name: "Green iguana",
@@ -148,6 +177,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Dives from branches into water to escape danger",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Eaten in Central America for thousands of years, where it is nicknamed 'chicken of the trees'",
+                "Escaped and released pets have made it an invasive species in Florida and Puerto Rico",
+            ],
+        ),
     },
     Animal {
         common_name: "Saltwater crocodile",
@@ -177,6 +213,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Ambushes prey at the water's edge and drags it under",
             ],
         },
+        history: living(
+            "Schneider, 1801",
+            &[
+                "Hunting for its skin almost wiped it out in Australia by the 1970s",
+                "Protected in Australia since the early 1970s, it has since made a strong comeback",
+            ],
+        ),
     },
     Animal {
         common_name: "Galápagos giant tortoise",
@@ -206,6 +249,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Its shell shape differs from island to island, which helped inspire Darwin",
             ],
         },
+        history: living(
+            "(Quoy & Gaimard, 1824)",
+            &[
+                "Charles Darwin studied the tortoises on his 1835 visit to the Galápagos",
+                "Whalers and sailors took well over 100,000 tortoises for food in the 1700s and 1800s",
+                "Lonesome George, the last known tortoise from Pinta Island, died in 2012",
+            ],
+        ),
     },
     Animal {
         common_name: "Green anaconda",
@@ -235,5 +286,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Gives birth to live young: proof that not every reptile lays eggs",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "An extinct relative, Titanoboa, grew about 13 m long some 60 million years ago",
+                "In 2024 scientists described the northern green anaconda as a separate species",
+            ],
+        ),
     },
 ];

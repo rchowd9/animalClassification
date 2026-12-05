@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -32,6 +33,12 @@ pub static ANIMALS: &[Animal] = &[
                 "The male's deep call sounds like a cow mooing",
             ],
         },
+        history: living(
+            "(Shaw, 1802)",
+            &[
+                "Introduced to dozens of countries for frog-leg farming, where it now harms native wildlife",
+            ],
+        ),
     },
     Animal {
         common_name: "Cane toad",
@@ -61,6 +68,13 @@ pub static ANIMALS: &[Animal] = &[
                 "A female can lay tens of thousands of eggs at once",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "About 100 toads were brought from Hawaii to Queensland in 1935 to control cane beetles",
+                "Today there are estimated to be over 200 million cane toads in Australia",
+            ],
+        ),
     },
     Animal {
         common_name: "Axolotl",
@@ -90,6 +104,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Lives in water and has gills, yet it is an amphibian, not a fish",
             ],
         },
+        history: living(
+            "(Shaw & Nodder, 1798)",
+            &[
+                "The Aztecs named it after Xolotl, their god of fire and lightning",
+                "Laboratory colonies kept since the 1860s have made it one of the most studied animals for regrowing body parts",
+            ],
+        ),
     },
     Animal {
         common_name: "Fire salamander",
@@ -119,6 +140,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Named after an old myth that salamanders could survive fire",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Since 2013 a newly found chytrid fungus, Bsal, has wiped out fire salamanders in parts of the Netherlands, Belgium and Germany",
+            ],
+        ),
     },
     Animal {
         common_name: "Chinese giant salamander",
@@ -148,6 +175,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Its call is said to sound like a crying baby",
             ],
         },
+        history: living(
+            "(Blanchard, 1871)",
+            &[
+                "Its family, the giant salamanders, dates back more than 160 million years",
+                "Farmed widely for food; a 2019 genetic study found it is really several distinct species",
+            ],
+        ),
     },
     Animal {
         common_name: "Golden poison frog",
@@ -177,6 +211,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Fathers carry newly hatched tadpoles on their backs to water",
             ],
         },
+        history: living(
+            "Myers, Daly & Malkin, 1978",
+            &[
+                "The Emberá people of Colombia have long tipped blowgun darts with its poison",
+                "Only described by scientists in 1978; its toxin, batrachotoxin, is studied in medical research",
+            ],
+        ),
     },
     Animal {
         common_name: "Olm",
@@ -206,6 +247,13 @@ pub static ANIMALS: &[Animal] = &[
                 "May live for around 100 years, remarkable for an animal its size",
             ],
         },
+        history: living(
+            "Laurenti, 1768",
+            &[
+                "Slovenians once believed olms washed out of caves by floods were baby dragons",
+                "It appeared on a Slovenian coin in the 1990s",
+            ],
+        ),
     },
     Animal {
         common_name: "Great crested newt",
@@ -235,5 +283,11 @@ pub static ANIMALS: &[Animal] = &[
                 "Strictly protected by law in the UK and across the EU",
             ],
         },
+        history: living(
+            "(Laurenti, 1768)",
+            &[
+                "The word 'newt' comes from Old English 'an ewt', which over time became 'a newt'",
+            ],
+        ),
     },
 ];

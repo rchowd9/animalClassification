@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -32,6 +33,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Grows and replaces thousands of teeth over its life",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Sharks have existed for over 400 million years, longer than trees",
+                "The 1975 film Jaws made it world-famous and fuelled shark hunting; the book's author later campaigned to protect sharks",
+            ],
+        ),
     },
     Animal {
         common_name: "Atlantic salmon",
@@ -61,6 +69,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Unlike Pacific salmon, many survive spawning and return to spawn again",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Once so common in European rivers that it was everyday food",
+                "Most Atlantic salmon eaten today are farmed, mainly in Norway, Chile and Scotland",
+            ],
+        ),
     },
     Animal {
         common_name: "Goldfish",
@@ -90,6 +105,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Has no stomach; food passes straight into its intestine",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "First bred for colour in China during the Song dynasty, about 1,000 years ago",
+                "Reached Japan in the 1500s and Europe in the 1600s",
+            ],
+        ),
     },
     Animal {
         common_name: "European eel",
@@ -119,6 +141,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Migrates thousands of kilometres across the Atlantic to spawn; critically endangered",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Where eels bred was a mystery for over 2,000 years; Aristotle thought they arose from mud",
+                "Danish scientist Johannes Schmidt traced their spawning grounds to the Sargasso Sea in the early 1900s",
+            ],
+        ),
     },
     Animal {
         common_name: "Atlantic bluefin tuna",
@@ -148,6 +177,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Crosses the whole Atlantic on its migrations",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Fished in the Mediterranean since ancient times, when Greeks and Romans caught it in coastal traps",
+                "Overfishing caused a steep decline; strict catch limits since 2007 have helped it recover",
+            ],
+        ),
     },
     Animal {
         common_name: "Whale shark",
@@ -177,6 +213,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Each one's pattern of spots is unique, like a fingerprint",
             ],
         },
+        history: living(
+            "Smith, 1828",
+            &[
+                "First described from a specimen speared in Table Bay, South Africa, in 1828",
+                "Swimming with whale sharks now brings tourism and income to places like Ningaloo Reef in Australia",
+            ],
+        ),
     },
     Animal {
         common_name: "Tiger tail seahorse",
@@ -206,6 +249,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Swims upright and anchors itself to seagrass with its curling tail",
             ],
         },
+        history: living(
+            "Cantor, 1849",
+            &[
+                "Millions of seahorses are dried every year for traditional medicine, a major threat to wild populations",
+            ],
+        ),
     },
     Animal {
         common_name: "Red-bellied piranha",
@@ -235,5 +284,11 @@ pub static ANIMALS: &[Animal] = &[
                 "Lives in schools, mainly for protection from its own predators",
             ],
         },
+        history: living(
+            "Kner, 1858",
+            &[
+                "Theodore Roosevelt's 1914 book about his Brazilian expedition spread the myth of man-eating piranhas",
+            ],
+        ),
     },
 ];

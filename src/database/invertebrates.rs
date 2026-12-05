@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -32,6 +33,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Breathes with gills but has no backbone, so it is an invertebrate, not a fish",
             ],
         },
+        history: living(
+            "Cuvier, 1797",
+            &[
+                "Aristotle described octopuses in detail more than 2,300 years ago",
+                "In 2010 the European Union gave octopuses and other cephalopods the same protection in research as vertebrates",
+            ],
+        ),
     },
     Animal {
         common_name: "Goliath birdeater",
@@ -62,6 +70,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Females live for decades; males usually only a few years",
             ],
         },
+        history: living(
+            "(Latreille, 1804)",
+            &[
+                "Named after an engraving from 1705 by Maria Sibylla Merian showing a tarantula eating a hummingbird",
+            ],
+        ),
     },
     Animal {
         common_name: "Moon jellyfish",
@@ -91,6 +105,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Its sting is mild and usually harmless to people",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Jellyfish-like animals are among the oldest animals, with fossils over 500 million years old",
+                "Moon jellyfish flew aboard the Space Shuttle Columbia in 1991 to study how they develop in zero gravity",
+            ],
+        ),
     },
     Animal {
         common_name: "Common earthworm",
@@ -120,6 +141,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Has moist skin like a frog, but no backbone, so it is an invertebrate",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Charles Darwin's last book, published in 1881, was about earthworms and how they build soil",
+                "Spread to North America with European settlers, in soil and plant roots",
+            ],
+        ),
     },
     Animal {
         common_name: "Coconut crab",
@@ -149,6 +177,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Breathes air with lung-like organs and would drown if kept underwater",
             ],
         },
+        history: living(
+            "(Linnaeus, 1767)",
+            &[
+                "Charles Darwin doubted reports that it could open coconuts",
+                "Hunted for food, it has disappeared from many inhabited islands",
+            ],
+        ),
     },
     Animal {
         common_name: "Garden snail",
@@ -178,6 +213,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Every snail is both male and female (a hermaphrodite)",
             ],
         },
+        history: living(
+            "(Müller, 1774)",
+            &[
+                "People have eaten snails since prehistoric times; the Romans farmed them in special enclosures",
+                "Spread around the world with European settlers, sometimes on purpose as food",
+            ],
+        ),
     },
     Animal {
         common_name: "Purple sea star",
@@ -207,5 +249,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Can regrow a lost arm, and moves on hundreds of tiny tube feet",
             ],
         },
+        history: living(
+            "(Brandt, 1835)",
+            &[
+                "In the 1960s Robert Paine removed it from rocky shores and showed the whole community changed, founding the idea of a 'keystone species'",
+                "A wasting disease that began in 2013 killed millions of sea stars along the Pacific coast",
+            ],
+        ),
     },
 ];

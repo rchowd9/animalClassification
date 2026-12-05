@@ -1,6 +1,7 @@
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
+use crate::history::*;
 use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
@@ -32,6 +33,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Cools down mainly by panting, sweating only through its paw pads",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Domesticated from an ancient wolf population at least 15,000 years ago, the first animal people tamed",
+                "Bred over thousands of years for hunting, herding, guarding and company, giving hundreds of breeds today",
+            ],
+        ),
     },
     Animal {
         common_name: "Human",
@@ -61,6 +69,14 @@ pub static ANIMALS: &[Animal] = &[
                 "Uses spoken and written language to pass knowledge between generations",
             ],
         },
+        history: living(
+            "Linnaeus, 1758",
+            &[
+                "Homo sapiens appeared in Africa about 300,000 years ago",
+                "Spread out of Africa from roughly 70,000 to 60,000 years ago and reached every continent but Antarctica",
+                "Began farming about 12,000 years ago",
+            ],
+        ),
     },
     Animal {
         common_name: "Blue whale",
@@ -91,6 +107,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Its order, Artiodactyla, makes hippos its closest living land relatives",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Whales evolved from four-legged land mammals that took to the water about 50 million years ago",
+                "Whaling killed hundreds of thousands of blue whales in the 1900s; they were protected worldwide in 1966",
+            ],
+        ),
     },
     Animal {
         common_name: "African bush elephant",
@@ -120,6 +143,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Pregnancy lasts about 22 months, the longest of any mammal",
             ],
         },
+        history: living(
+            "(Blumenbach, 1797)",
+            &[
+                "Its family once included woolly mammoths and other elephants that roamed every continent but Australia and Antarctica",
+                "Ivory poaching halved African elephant numbers in the 1980s; the international ivory trade was banned in 1989",
+            ],
+        ),
     },
     Animal {
         common_name: "Little brown bat",
@@ -149,6 +179,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Hibernates through winter in caves and mines",
             ],
         },
+        history: living(
+            "(Le Conte, 1831)",
+            &[
+                "The oldest bat fossils, about 52 million years old, already had wings for flight",
+                "Since 2006 white-nose syndrome, a fungal disease, has killed millions of North American bats, including this species",
+            ],
+        ),
     },
     Animal {
         common_name: "Platypus",
@@ -179,6 +216,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Finds prey underwater by sensing their electric fields with its bill",
             ],
         },
+        history: living(
+            "(Shaw, 1799)",
+            &[
+                "When the first specimen reached Britain in 1799, scientists suspected a hoax: a duck's bill sewn onto a mammal",
+                "Monotremes like it split from all other mammals more than 160 million years ago",
+            ],
+        ),
     },
     Animal {
         common_name: "Lion",
@@ -208,6 +252,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Lionesses do most of the hunting, often working as a team",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Lions once lived across Africa, southern Europe, the Middle East and India",
+                "In Asia they survive only in India's Gir Forest, where conservation has grown the population from a few dozen in the early 1900s to several hundred",
+            ],
+        ),
     },
     Animal {
         common_name: "Giraffe",
@@ -237,6 +288,13 @@ pub static ANIMALS: &[Animal] = &[
                 "Its dark tongue is around 45 cm long, for stripping leaves off thorny acacias",
             ],
         },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "Its name 'camelopardalis' comes from an ancient belief that it was a cross between a camel and a leopard",
+                "Zarafa, a giraffe sent from Egypt to France in 1827, started a craze for giraffe-patterned fashion in Paris",
+            ],
+        ),
     },
     Animal {
         common_name: "Red kangaroo",
@@ -266,5 +324,12 @@ pub static ANIMALS: &[Animal] = &[
                 "Can hop at over 50 km/h, using its tail as a fifth limb when moving slowly",
             ],
         },
+        history: living(
+            "(Desmarest, 1822)",
+            &[
+                "Moved from the genus Macropus to Osphranter in 2019 after DNA studies",
+                "Appears with the emu on Australia's coat of arms, adopted in 1908",
+            ],
+        ),
     },
 ];
