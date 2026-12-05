@@ -903,7 +903,7 @@ async fn history_page() -> Response {
             group: e.group.map(|g| GroupLink {
                 gc: group_class(g),
                 anchor: g.to_lowercase(),
-                plural: format!("{}s", g.to_lowercase()),
+                plural: if g == "Fish" { "fish".to_string() } else { format!("{}s", g.to_lowercase()) },
             }),
         })
         .collect();

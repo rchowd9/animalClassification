@@ -3,7 +3,7 @@
 <p class="live-note">No matches for “{{ query }}”.{% if !suggestions.is_empty() %} Did you mean
 {% for c in suggestions %}<a href="/animal/{{ c.slug }}">{{ c.name }}</a>{% if !loop.last %}, {% endif %}{% endfor %}?{% endif %}</p>
 {% else %}
-<p class="live-note">{{ cards.len() }} match(es) for “{{ query }}”{% if more %}, showing the first {{ cards.len() }}{% endif %}</p>
+<p class="live-note">{{ cards.len() }} {% if cards.len() == 1 %}match{% else %}matches{% endif %} for “{{ query }}”{% if more %}, showing the first {{ cards.len() }}{% endif %}</p>
 <div class="grid">{% for c in cards %}{% include "card.html" %}{% endfor %}</div>
 {% endif %}
 {% endif %}

@@ -16,7 +16,7 @@
   <p>No matching animals in the database.</p>
   <p><a class="btn" href="/classify">Classify it with yes/no questions instead</a></p>
 {% else %}
-  <p class="muted">{{ cards.len() }} match(es)</p>
+  <p class="muted">{{ cards.len() }} {% if cards.len() == 1 %}match{% else %}matches{% endif %}</p>
   <div class="grid">{% for c in cards %}{% include "card.html" %}{% endfor %}</div>
 {% endif %}
 {% endblock %}

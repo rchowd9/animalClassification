@@ -1,10 +1,12 @@
 # animalClassification
 
-A Rust command-line program about animal classification. It has two parts:
+A Rust program about animal classification, with a command-line mode and a website. It has three parts:
 
 - **The six everyday groups**: mammal, reptile, bird, amphibian, fish, invertebrate.
 - **Scientific taxonomy**: kingdom > phylum > class > order > family > genus > species,
-  with a profile of physical features and traits for 65 animals, including 12 insects from 11 insect orders and 5 dinosaurs.
+  with a profile of physical features and traits for 71 animals, including 12 insects from 11 insect orders and 11 dinosaurs.
+- **History**: who named each species and when, events in its history, when extinct animals lived,
+  and a timeline of when each group first appeared, from the first animals 575 million years ago.
 
 ## Run
 
@@ -17,7 +19,9 @@ cargo run -- find Squamata     # every animal at a given rank (any rank works)
 cargo run -- list              # the six groups and their defining traits
 cargo run -- demo              # check physical features against taxonomy
 cargo run -- insects           # the types (orders) of insect, with examples
-cargo run -- compare length    # rank every animal by length, weight or lifespan
+cargo run -- compare weight    # rank every animal by length, weight or lifespan
+cargo run -- history           # timeline of animal life
+cargo run -- --help            # every command
 cargo run -- serve             # the website, on http://localhost:8080
 cargo test                     # run the tests
 ```
@@ -35,12 +39,30 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/animal/<slug>` | full profile, e.g. `/animal/red-tailed-hawk` |
 | `/rank/<value>` | every animal at a rank, e.g. `/rank/Carnivora` |
 | `/insects` | the types of insect: features, metamorphosis, examples |
+| `/history` | timeline of animal life, the dinosaurs, and when each species was named |
 | `/compare?by=length` | every animal ranked by length, weight or lifespan |
 | `/classify` | the yes/no questions, one per page |
 | `/groups` | the six groups and their traits |
 | `/tree` | the taxonomy tree |
-| `/api/animals`, `/api/animals/<slug>` | the same data as JSON |
+| `/api/animals`, `/api/animals/<slug>`, `/api/insect-orders`, `/api/timeline` | the same data as JSON |
 | `/healthz` | health check |
+
+The search box searches as you type. A misspelled name ("girafe") gets "Did you mean" suggestions.
+
+## Libraries
+
+| Library | Used for |
+|---------|----------|
+| [axum](https://docs.rs/axum) + [tokio](https://tokio.rs) | web server and routing |
+| [askama](https://docs.rs/askama) | HTML templates in `templates/`, checked at compile time and HTML-escaped automatically |
+| [tower-http](https://docs.rs/tower-http) | gzip/brotli compression, request logging, security headers (CSP, nosniff) |
+| [htmx](https://htmx.org) | live search and fast page changes without writing JavaScript (served from `static/`) |
+| [clap](https://docs.rs/clap) | command-line subcommands, `--help`, and `$PORT` |
+| [serde](https://serde.rs) | the JSON API |
+| [strsim](https://docs.rs/strsim) | "Did you mean" suggestions for misspelled names |
+| [tracing](https://docs.rs/tracing) | server logs; set `RUST_LOG=debug` for more detail |
+
+The tests also check every web page, the search, HTML escaping and the security headers.
 
 ## Deploy to Fly.io
 
@@ -63,6 +85,7 @@ fly deploy
 | Physical features | length (and what it measures: body, height, wingspan, shell or diameter), weight, lifespan, body covering, skeleton, legs, body heat, breathing |
 | Eyes | how many, what kind (lens, compound, simple, eye spots...), and how it sees |
 | Traits | diet, region/habitat, reproduction, feeds milk, how it moves, notable facts |
+| History | who named it and when, when it lived (if extinct), when its group first appeared, and key events |
 
 Sizes, weights and lifespans are approximate ranges for typical adults.
 Where weight isn't well measured (jellyfish, earthworm) it says so instead of guessing.
@@ -104,6 +127,7 @@ src/
   physical.rs        size, covering, skeleton, breathing...
   traits.rs          diet, habitat, reproduction, movement
   compare.rs         rank animals by length, weight or lifespan
+  history.rs         naming and events for each animal, and the timeline of animal life
   web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
   features.rs        the yes/no answers the classifier uses
@@ -113,4 +137,6 @@ src/
   database/          the animals, one file per group
     insects.rs         types of insect (orders) and an example of each
     mammals.rs  reptiles.rs  dinosaurs.rs  birds.rs  amphibians.rs  fish.rs  invertebrates.rs
+templates/           askama HTML templates for the website
+static/              style.css and htmx
 ```
