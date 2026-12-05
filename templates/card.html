@@ -1,0 +1,8 @@
+<a class="card {{ c.gc }}" href="/animal/{{ c.slug }}">
+  <span class="emoji" aria-hidden="true">{{ c.icon }}</span>
+  <span>
+    <strong>{{ c.name }}</strong>
+    <span class="sci">{{ c.sci }}</span>
+    <span class="meta">📏 {{ c.length }}<br>⏳ {{ c.lifespan }}{% if c.extinct %} <em>(extinct)</em>{% endif %}<br>👁 {{ c.eyes }}</span>
+  </span>
+</a>
