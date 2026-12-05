@@ -12,9 +12,13 @@
   <div class="top-inner">
     <a class="brand" href="/">🐾 Animal Classifier</a>
     <nav class="nav">
-      {% for (href, key, label) in NAV %}
-      <a href="{{ href }}"{% if *key == active %} class="on" aria-current="page"{% endif %}>{{ label }}</a>
-      {% endfor %}
+      <a href="/"{% if active == "home" %} class="on" aria-current="page"{% endif %}>Animals</a>
+      <a href="/insects"{% if active == "insects" %} class="on" aria-current="page"{% endif %}>Insects</a>
+      <a href="/history"{% if active == "history" %} class="on" aria-current="page"{% endif %}>History</a>
+      <a href="/compare"{% if active == "compare" %} class="on" aria-current="page"{% endif %}>Compare</a>
+      <a href="/classify"{% if active == "classify" %} class="on" aria-current="page"{% endif %}>Classify</a>
+      <a href="/groups"{% if active == "groups" %} class="on" aria-current="page"{% endif %}>Groups</a>
+      <a href="/tree"{% if active == "tree" %} class="on" aria-current="page"{% endif %}>Tree</a>
     </nav>
   </div>
 </header>
