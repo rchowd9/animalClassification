@@ -394,6 +394,30 @@ mod tests {
     }
 
     #[test]
+    fn history_is_complete_and_in_order() {
+        for a in database::all() {
+            let year = a.history.year_named();
+            assert!(
+                matches!(year, Some(1700..=2026)),
+                "{} needs a 'named' with a year, got {:?}",
+                a.common_name,
+                a.history.named
+            );
+            assert!(!a.history.events.is_empty(), "{} has no history events", a.common_name);
+        }
+        let dinosaurs: Vec<_> = database::dinosaurs::ANIMALS.iter().collect();
+        assert!(dinosaurs.len() >= 10);
+        for d in dinosaurs {
+            assert!(d.history.lived.is_some(), "{} should say when it lived", d.common_name);
+        }
+        for pair in history::TIMELINE.windows(2) {
+            assert!(pair[0].mya > pair[1].mya, "timeline out of order at {}", pair[1].title);
+        }
+        assert_eq!(history::format_mya(538.0), "538 million years ago");
+        assert_eq!(history::format_mya(0.015), "15,000 years ago");
+    }
+
+    #[test]
     fn ranges_are_sensible() {
         for a in database::all() {
             let p = &a.physical;

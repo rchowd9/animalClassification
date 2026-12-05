@@ -15,7 +15,6 @@ use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
 
 use crate::animal::Animal;
-use crate::class::AnimalClass;
 use crate::compare::{self, Measure};
 use crate::database::insects::{self, InsectOrder};
 use crate::physical::LengthType;

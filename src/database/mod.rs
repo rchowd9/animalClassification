@@ -1,6 +1,6 @@
 mod amphibians;
 mod birds;
-mod dinosaurs;
+pub mod dinosaurs;
 mod fish;
 pub mod insects;
 mod invertebrates;
