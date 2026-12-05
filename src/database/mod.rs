@@ -22,6 +22,30 @@ pub fn all() -> impl Iterator<Item = &'static Animal> {
         .chain(insects::ANIMALS)
 }
 
+/// Animals whose names are close to `query`, best match first: for typos
+/// such as "girafe" or "pengiun". Uses Jaro-Winkler similarity from `strsim`.
+pub fn suggest(query: &str) -> Vec<&'static Animal> {
+    let q = query.trim().to_lowercase();
+    if q.is_empty() {
+        return Vec::new();
+    }
+    let mut scored: Vec<(f64, &'static Animal)> = all()
+        .map(|a| {
+            let names = [a.common_name.to_lowercase(), a.taxonomy.species.to_lowercase()];
+            let best = names
+                .iter()
+                .map(String::as_str)
+                .chain(a.aliases.iter().copied())
+                .map(|n| strsim::jaro_winkler(&q, n))
+                .fold(0.0, f64::max);
+            (best, a)
+        })
+        .filter(|(score, _)| *score >= 0.85)
+        .collect();
+    scored.sort_by(|x, y| y.0.total_cmp(&x.0));
+    scored.into_iter().take(3).map(|(_, a)| a).collect()
+}
+
 /// Find an animal by common name, scientific name or alias (case-insensitive).
 pub fn find(query: &str) -> Option<&'static Animal> {
     all().find(|a| a.is_called(query))

@@ -102,21 +102,18 @@ fn main() {
 }
 
 fn print_timeline() {
-    println!("The history of animal life (dates are approximate)
-");
+    println!("The history of animal life (dates are approximate)\n");
     for e in history::TIMELINE {
         let marks = e.group.map_or(String::new(), |g| format!("  [first {}s]", g.to_lowercase()));
         println!("{:>24}  {}{marks}", history::format_mya(e.mya), e.title);
-        println!("{:>24}  {}
-", "", e.detail);
+        println!("{:>24}  {}\n", "", e.detail);
     }
 }
 
 fn list_insects() {
     use database::insects::{ORDERS, ANIMALS};
     println!("Insects: phylum Arthropoda, class Insecta.");
-    println!("Every adult has six legs, a three-part body and one pair of antennae.
-");
+    println!("Every adult has six legs, a three-part body and one pair of antennae.\n");
     for o in ORDERS {
         println!("== {} (order {}) ==", o.name, o.order);
         println!("  Species:       {}", o.species);
@@ -129,8 +126,7 @@ fn list_insects() {
             .filter(|a| a.taxonomy.order == o.order)
             .map(|a| format!("{} ({})", a.common_name, a.taxonomy.species))
             .collect();
-        println!("  Examples:      {}
-", examples.join(", "));
+        println!("  Examples:      {}\n", examples.join(", "));
     }
 }
 
@@ -139,8 +135,7 @@ fn compare_by(m: compare::Measure) {
     let rows = compare::ranked(m);
     let min = rows.iter().map(|(_, r)| r.mid()).fold(f32::MAX, f32::min);
     let max = rows.iter().map(|(_, r)| r.mid()).fold(0.0, f32::max);
-    println!("{} of {} animals, largest first (bars use a log scale)
-", m.title(), rows.len());
+    println!("{} of {} animals, largest first (bars use a log scale)\n", m.title(), rows.len());
     for (i, (a, r)) in rows.iter().enumerate() {
         let bar = "#".repeat((compare::log_fraction(r.mid(), min, max) * 30.0).round() as usize);
         println!("{:>3}. {:<26} {:<30} {}", i + 1, a.common_name, bar, m.format(r));
@@ -176,7 +171,7 @@ fn print_class(c: &dyn AnimalClass) {
 fn print_animal(a: &Animal) {
     print!("{}", a.profile());
     if let Some(c) = classifier::classify(&a.features()) {
-        println!("\nWhy it's a {}: \"{}\" Yes.", c.name().to_lowercase(), c.question());
+        println!("\nWhy it's in this group: \"{}\" Yes.", c.question());
     }
 }
 

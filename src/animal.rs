@@ -93,6 +93,30 @@ impl Animal {
         let _ = writeln!(s, "  {:<14} {}", "Feeds milk", if t.feeds_milk { "Yes" } else { "No" });
         let _ = writeln!(s, "  {:<14} {}", "Moves by", moves.join(", "));
 
+        let h = &self.history;
+        let _ = writeln!(s, "\nHistory");
+        let _ = writeln!(s, "  {:<14} {}", "Named by", h.named);
+        match h.lived {
+            Some(when) => {
+                let _ = writeln!(s, "  {:<14} Extinct; lived {}", "Status", when);
+            }
+            None => {
+                let _ = writeln!(s, "  {:<14} Alive today", "Status");
+            }
+        }
+        if let Some(era) = crate::history::group_origin(self.taxonomy.group()) {
+            let _ = writeln!(
+                s,
+                "  {:<14} {}s first appeared {}",
+                "Group origin",
+                self.taxonomy.group(),
+                crate::history::format_mya(era.mya)
+            );
+        }
+        for e in h.events {
+            let _ = writeln!(s, "  - {e}");
+        }
+
         let _ = writeln!(s, "\nDid you know?");
         for fact in t.notable {
             let _ = writeln!(s, "  - {fact}");
