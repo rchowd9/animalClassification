@@ -54,6 +54,15 @@ footer { max-width: 1100px; margin: 0 auto; padding: 0 1.2rem 2.5rem; color: var
 form.search { display: flex; gap: .5rem; flex-wrap: wrap; }
 form.search input { flex: 1 1 260px; padding: .75rem 1rem; font-size: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); }
 form.search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.explore-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .9rem; margin-top: 1.2rem; }
+.explore-filters label { display: grid; gap: .35rem; font-size: .9rem; font-weight: 650; }
+.explore-filters select, .explore-filters input { width: 100%; min-height: 2.8rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+.explore-filters select:focus, .explore-filters input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.filter-unavailable { display: grid; align-content: start; gap: .35rem; }
+.filter-unavailable label { font-size: .9rem; font-weight: 650; }
+.filter-unavailable select { color: var(--text-2); }
+.filter-unavailable small { color: var(--text-2); }
+.filter-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .btn { display: inline-block; padding: .7rem 1.2rem; font-size: 1rem; font-weight: 600; border: none; border-radius: 12px; background: var(--brand); color: var(--brand-ink) !important; text-decoration: none; cursor: pointer; }
 .btn:hover { filter: brightness(1.1); }
 .btn.ghost { background: var(--surface-2); color: var(--text) !important; }

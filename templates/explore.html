@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Explore animals{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Explore animals</h1>
+  <p class="lead">Combine filters to find animals by diet, habitat, range, reproduction, body covering, or movement.</p>
+  <form class="explore-filters" action="/explore" method="get">
+    <label>Diet
+      <select name="diet">
+        <option value="">Any diet</option>
+        {% for option in diets %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Habitat contains
+      <input type="search" name="habitat" value="{{ habitat }}" placeholder="e.g. forest, ocean">
+    </label>
+    <label>Region contains
+      <input type="search" name="region" value="{{ region }}" placeholder="e.g. Africa, worldwide">
+    </label>
+    <label>Reproduction
+      <select name="reproduction">
+        <option value="">Any type</option>
+        {% for option in reproductions %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Body covering
+      <select name="covering">
+        <option value="">Any covering</option>
+        {% for option in coverings %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Movement
+      <select name="movement">
+        <option value="">Any movement</option>
+        {% for option in movements %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="filter-unavailable">
+      <label for="conservation-status">Conservation status</label>
+      <select id="conservation-status" disabled aria-describedby="conservation-note">
+        <option>Not available in this dataset</option>
+      </select>
+      <small id="conservation-note">Conservation assessments aren’t currently recorded for these animals.</small>
+    </div>
+    <div class="filter-actions">
+      <button class="btn" type="submit">Apply filters</button>
+      <a class="btn ghost" href="/explore">Clear filters</a>
+    </div>
+  </form>
+</section>
+<p class="muted">{{ cards.len() }} {% if cards.len() == 1 %}animal{% else %}animals{% endif %} match{% if cards.len() != 1 %}es{% endif %}.</p>
+{% if cards.is_empty() %}
+<p>No animals match all these filters. Try removing one or more.</p>
+{% else %}
+<div class="grid">{% for c in cards %}{% include "card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

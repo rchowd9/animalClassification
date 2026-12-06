@@ -10,6 +10,7 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::get;
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use tower_http::compression::CompressionLayer;
 use tower_http::set_header::SetResponseHeaderLayer;
 use tower_http::trace::TraceLayer;
@@ -37,6 +38,7 @@ pub fn app() -> Router {
         .route("/rank/{value}", get(rank_page))
         .route("/search", get(search))
         .route("/search/live", get(live_search))
+        .route("/explore", get(explore_page))
         .route("/classify", get(classify_page))
         .route("/groups", get(groups_page))
         .route("/insects", get(insects_page))
@@ -635,6 +637,107 @@ async fn live_search(Query(p): Query<SearchParams>) -> Response {
         cards: cards(hits.into_iter().take(LIVE_LIMIT)),
         suggestions,
         query: q,
+    })
+}
+
+// ---------- explore ----------
+
+struct FilterOption {
+    value: String,
+    selected: bool,
+}
+
+#[derive(Template)]
+#[template(path = "explore.html")]
+struct ExploreTpl {
+    active: &'static str,
+    diet: String,
+    diets: Vec<FilterOption>,
+    habitat: String,
+    region: String,
+    reproduction: String,
+    reproductions: Vec<FilterOption>,
+    covering: String,
+    coverings: Vec<FilterOption>,
+    movement: String,
+    movements: Vec<FilterOption>,
+    cards: Vec<Card>,
+}
+
+#[derive(Deserialize, Default)]
+struct ExploreParams {
+    diet: Option<String>,
+    habitat: Option<String>,
+    region: Option<String>,
+    reproduction: Option<String>,
+    covering: Option<String>,
+    movement: Option<String>,
+}
+
+fn filter_options<'a>(
+    values: impl Iterator<Item = &'a str>,
+    selected: &str,
+) -> Vec<FilterOption> {
+    values
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(|value| FilterOption {
+            value: value.to_string(),
+            selected: value.eq_ignore_ascii_case(selected),
+        })
+        .collect()
+}
+
+async fn explore_page(Query(p): Query<ExploreParams>) -> Response {
+    let diet = p.diet.unwrap_or_default();
+    let habitat = p.habitat.unwrap_or_default();
+    let region = p.region.unwrap_or_default();
+    let reproduction = p.reproduction.unwrap_or_default();
+    let covering = p.covering.unwrap_or_default();
+    let movement = p.movement.unwrap_or_default();
+    let habitat_query = habitat.to_lowercase();
+    let region_query = region.to_lowercase();
+
+    let animals: Vec<&Animal> = database::all()
+        .filter(|a| {
+            (diet.is_empty() || a.traits.diet.label().eq_ignore_ascii_case(&diet))
+                && (habitat_query.is_empty()
+                    || a.traits.habitat.to_lowercase().contains(&habitat_query))
+                && (region_query.is_empty()
+                    || a.traits.habitat.to_lowercase().contains(&region_query))
+                && (reproduction.is_empty()
+                    || a.traits.reproduction.label().eq_ignore_ascii_case(&reproduction))
+                && (covering.is_empty()
+                    || a.physical.covering.label().eq_ignore_ascii_case(&covering))
+                && (movement.is_empty()
+                    || a.traits
+                        .movement
+                        .iter()
+                        .any(|m| m.label().eq_ignore_ascii_case(&movement)))
+        })
+        .collect();
+
+    let all: Vec<&Animal> = database::all().collect();
+    render(&ExploreTpl {
+        active: "explore",
+        diets: filter_options(all.iter().map(|a| a.traits.diet.label()), &diet),
+        reproductions: filter_options(
+            all.iter().map(|a| a.traits.reproduction.label()),
+            &reproduction,
+        ),
+        coverings: filter_options(all.iter().map(|a| a.physical.covering.label()), &covering),
+        movements: filter_options(
+            all.iter()
+                .flat_map(|a| a.traits.movement.iter().map(|m| m.label())),
+            &movement,
+        ),
+        diet,
+        habitat,
+        region,
+        reproduction,
+        covering,
+        movement,
+        cards: cards(animals),
     })
 }
 
