@@ -7,8 +7,9 @@ use askama::Template;
 use axum::extract::{Path, Query};
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
-use axum::routing::get;
-use axum::{Json, Router};
+use axum::routing::{get, post};
+use axum::{Form, Json, Router};
+use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 use tower_http::compression::CompressionLayer;
@@ -20,6 +21,7 @@ use crate::compare::{self, Measure};
 use crate::database::insects::{self, InsectOrder};
 use crate::physical::LengthType;
 use crate::taxonomy::RANKS;
+use crate::quiz::{self, Daily, DailyStatus, DailyStreak, GuessResult, Kind, Level, Stats};
 use crate::{classes, classifier, database, history};
 
 // ---------- server ----------
@@ -45,6 +47,11 @@ pub fn app() -> Router {
         .route("/compare", get(compare_page))
         .route("/history", get(history_page))
         .route("/tree", get(tree_page))
+        .route("/quiz", get(quiz_home))
+        .route("/quiz/play", get(quiz_play))
+        .route("/quiz/answer", post(quiz_answer))
+        .route("/quiz/reset", post(quiz_reset))
+        .route("/daily", get(daily_page).post(daily_post))
         .route("/static/style.css", get(style_css))
         .route("/static/htmx.min.js", get(htmx_js))
         .route("/api/animals", get(api_list))
@@ -201,7 +208,7 @@ fn order_icon(order: &str) -> &'static str {
 }
 
 /// An emoji for one animal: a specific one where it exists, else its group's.
-fn icon(a: &Animal) -> &'static str {
+pub(crate) fn icon(a: &Animal) -> &'static str {
     const BY_NAME: &[(&str, &str)] = &[
         ("dog", "🐕"), ("human", "🧑"), ("whale shark", "🦈"), ("whale", "🐋"), ("elephant", "🐘"),
         ("bat", "🦇"), ("platypus", "🦫"), ("lion", "🦁"), ("giraffe", "🦒"), ("kangaroo", "🦘"),
@@ -1111,6 +1118,300 @@ async fn api_insect_orders() -> Json<&'static [InsectOrder]> {
 
 async fn api_timeline() -> Json<&'static [history::Era]> {
     Json(history::TIMELINE)
+}
+
+// ---------- quiz ----------
+
+const QUIZ_COOKIE: &str = "quiz";
+const DAILY_COOKIE: &str = "daily";
+const DAILY_STREAK_COOKIE: &str = "daily_streak";
+
+/// A long-lived cookie, sent only to this site and hidden from scripts.
+fn keep(name: &'static str, value: String) -> Cookie<'static> {
+    Cookie::build((name, value)).path("/").same_site(SameSite::Lax).http_only(true).permanent().build()
+}
+
+fn stats_from(jar: &CookieJar) -> Stats {
+    jar.get(QUIZ_COOKIE).map_or_else(Stats::default, |c| Stats::parse(c.value()))
+}
+
+fn daily_from(jar: &CookieJar, today: u64) -> (Daily, DailyStreak) {
+    let daily = jar.get(DAILY_COOKIE).map_or_else(|| Daily::new(today), |c| Daily::parse(c.value(), today));
+    let streak = jar.get(DAILY_STREAK_COOKIE).map_or_else(DailyStreak::default, |c| DailyStreak::parse(c.value()));
+    (daily, streak)
+}
+
+struct LevelLink {
+    href: String,
+    label: &'static str,
+    detail: &'static str,
+}
+
+struct ModeView {
+    title: &'static str,
+    icon: &'static str,
+    blurb: &'static str,
+    levels: Vec<LevelLink>,
+}
+
+#[derive(Template)]
+#[template(path = "quiz.html")]
+struct QuizHomeTpl {
+    active: &'static str,
+    stats: Stats,
+    modes: Vec<ModeView>,
+    daily_status: DailyStatus,
+    daily_streak: u32,
+}
+
+async fn quiz_home(jar: CookieJar) -> Response {
+    let today = quiz::today();
+    let (daily, streak) = daily_from(&jar, today);
+    let modes = Kind::ALL
+        .into_iter()
+        .map(|k| ModeView {
+            title: k.label(),
+            icon: if k == Kind::Traits { "🔍" } else { "👤" },
+            blurb: match k {
+                Kind::Traits => "Read clues about an animal's body, diet and home, then pick which animal it is.",
+                Kind::Silhouette => "See only an animal's outline and pick which one it is.",
+            },
+            levels: Level::ALL
+                .into_iter()
+                .map(|l| LevelLink {
+                    href: format!("/quiz/play?mode={}&level={}", k.key(), l.key()),
+                    label: l.label(),
+                    detail: l.describe(),
+                })
+                .collect(),
+        })
+        .collect();
+    render(&QuizHomeTpl {
+        active: "quiz",
+        stats: stats_from(&jar),
+        modes,
+        daily_status: daily.status,
+        daily_streak: streak.current(today),
+    })
+}
+
+#[derive(Deserialize)]
+struct PlayParams {
+    mode: Option<String>,
+    level: Option<String>,
+}
+
+fn settings(mode: Option<&str>, level: Option<&str>) -> (Kind, Level) {
+    (mode.and_then(Kind::parse).unwrap_or(Kind::Traits), level.and_then(Level::parse).unwrap_or(Level::Easy))
+}
+
+struct Choice {
+    slug: String,
+    name: &'static str,
+}
+
+#[derive(Template)]
+#[template(path = "quiz_play.html")]
+struct QuizPlayTpl {
+    active: &'static str,
+    stats: Stats,
+    kind: Kind,
+    level: Level,
+    seed: u64,
+    silhouette: Option<&'static str>,
+    clues: Vec<quiz::Clue>,
+    choices: Vec<Choice>,
+}
+
+async fn quiz_play(jar: CookieJar, Query(p): Query<PlayParams>) -> Response {
+    let (kind, level) = settings(p.mode.as_deref(), p.level.as_deref());
+    let q = quiz::question(quiz::random_seed(), level, kind, icon);
+    render(&QuizPlayTpl {
+        active: "quiz",
+        stats: stats_from(&jar),
+        kind,
+        level,
+        seed: q.seed,
+        silhouette: (kind == Kind::Silhouette).then(|| icon(q.answer)),
+        clues: q.clues,
+        choices: q.options.iter().map(|a| Choice { slug: slug(a), name: a.common_name }).collect(),
+    })
+}
+
+/// The answer, explained: shown after a quiz question or the daily challenge.
+struct Reveal {
+    card: Card,
+    icon: &'static str,
+    name: &'static str,
+    sci: &'static str,
+    gc: &'static str,
+    group: &'static str,
+    group_with_article: String,
+    why: Option<&'static str>,
+    lived: Option<&'static str>,
+    named: &'static str,
+    facts: &'static [&'static str],
+}
+
+fn reveal(a: &'static Animal) -> Reveal {
+    let g = group_of(a);
+    Reveal {
+        card: card(a),
+        icon: icon(a),
+        name: a.common_name,
+        sci: a.taxonomy.species,
+        gc: group_class(g),
+        group: g,
+        group_with_article: with_article(g),
+        why: classifier::classify(&a.features()).map(|c| c.question()),
+        lived: a.history.lived,
+        named: a.history.named,
+        facts: a.traits.notable,
+    }
+}
+
+#[derive(Deserialize)]
+struct AnswerForm {
+    seed: String,
+    mode: String,
+    level: String,
+    pick: String,
+}
+
+#[derive(Template)]
+#[template(path = "quiz_result.html")]
+struct QuizResultTpl {
+    active: &'static str,
+    stats: Stats,
+    kind: Kind,
+    level: Level,
+    correct: bool,
+    earned: Option<u32>,
+    answer: Reveal,
+    picked: Option<Card>,
+    clues: Vec<quiz::Clue>,
+}
+
+async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
+    let Ok(seed) = f.seed.parse::<u64>() else {
+        return Redirect::to("/quiz").into_response();
+    };
+    let (kind, level) = settings(Some(&f.mode), Some(&f.level));
+    let q = quiz::question(seed, level, kind, icon);
+    let picked = by_slug(&f.pick).filter(|a| q.options.iter().any(|o| o.common_name == a.common_name));
+    let correct = picked.is_some_and(|a| a.common_name == q.answer.common_name);
+
+    let mut stats = stats_from(&jar);
+    let earned = stats.record(seed, correct, level);
+    let jar = jar.add(keep(QUIZ_COOKIE, stats.encode()));
+    let page = render(&QuizResultTpl {
+        active: "quiz",
+        stats,
+        kind,
+        level,
+        correct,
+        earned,
+        answer: reveal(q.answer),
+        picked: picked.filter(|_| !correct).map(card),
+        clues: q.clues,
+    });
+    (jar, page).into_response()
+}
+
+async fn quiz_reset(jar: CookieJar) -> impl IntoResponse {
+    (jar.add(keep(QUIZ_COOKIE, Stats::default().encode())), Redirect::to("/quiz"))
+}
+
+// ---------- daily challenge ----------
+
+#[derive(Template)]
+#[template(path = "daily.html")]
+struct DailyTpl {
+    active: &'static str,
+    date: String,
+    number: u64,
+    clues: Vec<quiz::Clue>,
+    hidden: usize,
+    status: DailyStatus,
+    points: u32,
+    guesses: Vec<&'static str>,
+    message: Option<String>,
+    suggestions: Vec<Card>,
+    answer: Option<Reveal>,
+    streak: DailyStreak,
+    current_streak: u32,
+}
+
+/// Day 1 of the challenge, for numbering ("Daily animal #12").
+const FIRST_DAY: u64 = 20_427; // 5 December 2025
+
+fn daily_view(daily: &Daily, streak: DailyStreak, today: u64, message: Option<String>, suggestions: Vec<Card>) -> DailyTpl {
+    let animal = quiz::daily_animal(daily.day);
+    let clues = quiz::daily_clues(animal);
+    let shown = if daily.status == DailyStatus::Playing { daily.shown } else { clues.len() };
+    DailyTpl {
+        active: "quiz",
+        date: quiz::date_label(daily.day),
+        number: daily.day.saturating_sub(FIRST_DAY) + 1,
+        hidden: clues.len() - shown,
+        clues: clues.into_iter().take(shown).collect(),
+        status: daily.status,
+        points: daily.points(),
+        guesses: daily.guesses.iter().filter_map(|g| by_slug(g)).map(|a| a.common_name).collect(),
+        message,
+        suggestions,
+        answer: (daily.status != DailyStatus::Playing).then(|| reveal(animal)),
+        streak,
+        current_streak: streak.current(today),
+    }
+}
+
+async fn daily_page(jar: CookieJar) -> Response {
+    let today = quiz::today();
+    let (daily, streak) = daily_from(&jar, today);
+    render(&daily_view(&daily, streak, today, None, Vec::new()))
+}
+
+#[derive(Deserialize)]
+struct DailyForm {
+    action: Option<String>,
+    guess: Option<String>,
+}
+
+async fn daily_post(jar: CookieJar, Form(f): Form<DailyForm>) -> Response {
+    let today = quiz::today();
+    let (mut daily, mut streak) = daily_from(&jar, today);
+    let mut message = None;
+    let mut suggestions = Vec::new();
+
+    if f.action.as_deref() == Some("reveal") {
+        daily.reveal();
+    } else {
+        let guess = f.guess.unwrap_or_default();
+        let guess = guess.trim();
+        match database::find(guess) {
+            _ if guess.is_empty() => message = Some("Type an animal's name to guess.".to_string()),
+            // An unknown name costs nothing: suggest close matches instead.
+            None => {
+                message = Some(format!("“{guess}” isn't in the database, so it didn't count."));
+                suggestions = cards(database::suggest(guess));
+            }
+            Some(a) => match daily.guess(a, &slug(a)) {
+                GuessResult::Correct { points } => {
+                    streak.win(today);
+                    message = Some(format!("Correct! +{points} points."));
+                }
+                GuessResult::Wrong => message = Some(format!("Not the {}. Here's another clue.", a.common_name)),
+                GuessResult::Lost => message = Some("Out of clues!".to_string()),
+                GuessResult::Finished => {}
+            },
+        }
+    }
+
+    let jar = jar
+        .add(keep(DAILY_COOKIE, daily.encode()))
+        .add(keep(DAILY_STREAK_COOKIE, streak.encode()));
+    (jar, render(&daily_view(&daily, streak, today, message, suggestions))).into_response()
 }
 
 // ---------- tests ----------
