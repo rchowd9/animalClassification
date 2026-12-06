@@ -1475,7 +1475,9 @@ mod tests {
             "/", "/explore", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
             "/classify", "/classify?a=nny", "/classify?a=nnnnnn", "/groups", "/tree", "/rank/Carnivora",
             "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/htmx.min.js",
-            "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz",
+            "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz", "/quiz", "/daily",
+            "/quiz/play", "/quiz/play?mode=silhouette&level=hard", "/quiz/play?mode=traits&level=medium",
+            "/quiz/play?mode=nonsense&level=nonsense",
         ]
         .iter()
         .map(|s| s.to_string())
@@ -1550,6 +1552,101 @@ mod tests {
         let (_, headers, _) = get("/").await;
         assert_eq!(headers[header::X_CONTENT_TYPE_OPTIONS], "nosniff");
         assert!(headers.contains_key(header::CONTENT_SECURITY_POLICY));
+    }
+
+    /// POST a form, optionally with a Cookie header. Returns the status, the
+    /// cookies set as "name=value" pairs, and the body.
+    async fn post(path: &str, cookie: &str, form: &str) -> (StatusCode, String, String) {
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri(path)
+                    .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                    .header(header::COOKIE, cookie)
+                    .body(Body::from(form.to_string()))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let status = response.status();
+        let cookies: Vec<String> = response
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|v| v.to_str().unwrap().split(';').next().unwrap().to_string())
+            .collect();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (status, cookies.join("; "), String::from_utf8(bytes.to_vec()).unwrap())
+    }
+
+    fn answer_form(seed: u64, right: bool) -> String {
+        let q = quiz::question(seed, Level::Medium, Kind::Traits, icon);
+        let pick = q.options.iter().find(|o| (o.common_name == q.answer.common_name) == right).unwrap();
+        format!("seed={seed}&mode=traits&level=medium&pick={}", slug(pick))
+    }
+
+    #[tokio::test]
+    async fn quiz_scores_answers_and_ignores_replays() {
+        let (status, cookie, body) = post("/quiz/answer", "", &answer_form(7, true)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains("Correct!"));
+        assert!(body.contains("Learn something"));
+        assert_eq!(cookie, format!("quiz={}", Stats { score: 2, streak: 1, best: 1, answered: 1, correct: 1, last_seed: 7 }.encode()));
+
+        // Sending the same answer again doesn't score twice.
+        let (_, again, body) = post("/quiz/answer", &cookie, &answer_form(7, true)).await;
+        assert_eq!(again, cookie);
+        assert!(body.contains("wasn't scored again"));
+
+        // A wrong answer resets the streak and names the right animal.
+        let (_, after, body) = post("/quiz/answer", &cookie, &answer_form(8, false)).await;
+        let answer = quiz::question(8, Level::Medium, Kind::Traits, icon).answer;
+        assert!(body.contains("Not quite"));
+        assert!(body.contains(answer.common_name));
+        let stats = Stats::parse(after.trim_start_matches("quiz="));
+        assert_eq!((stats.score, stats.streak, stats.best, stats.answered), (2, 0, 1, 2));
+
+        // A tampered or unknown pick counts as wrong rather than erroring.
+        let (status, _, _) = post("/quiz/answer", "", "seed=9&mode=traits&level=easy&pick=unicorn").await;
+        assert_eq!(status, StatusCode::OK);
+        let (status, _, _) = post("/quiz/answer", "", "seed=abc&mode=traits&level=easy&pick=dog").await;
+        assert_eq!(status, StatusCode::SEE_OTHER);
+    }
+
+    #[tokio::test]
+    async fn silhouette_question_hides_the_name() {
+        let (_, _, body) = get("/quiz/play?mode=silhouette&level=hard").await;
+        assert!(body.contains("class=\"silhouette\""));
+        assert_eq!(body.matches("class=\"choice\"").count(), 6);
+    }
+
+    #[tokio::test]
+    async fn daily_challenge_plays_to_the_end() {
+        let today = quiz::today();
+        let answer = quiz::daily_animal(today);
+        let wrong = database::all().find(|a| a.common_name != answer.common_name).unwrap();
+
+        let (_, _, body) = get("/daily").await;
+        assert!(body.contains("Clue 2"), "later clues start hidden");
+        assert!(!body.contains(&format!("<h2>{}</h2>", answer.common_name)), "answer shown too early");
+
+        // An unknown name costs nothing and gets suggestions.
+        let (_, cookie, body) = post("/daily", "", "action=guess&guess=girafe").await;
+        assert!(body.contains("isn't in the database"));
+        assert!(body.contains("value=\"Giraffe\""));
+        assert!(cookie.contains(&format!("daily={today}.1.p.")));
+
+        let (_, cookie, body) = post("/daily", "", &format!("action=guess&guess={}", url(wrong.common_name))).await;
+        assert!(body.contains("another clue"));
+        let daily = cookie.split("; ").find_map(|c| c.strip_prefix("daily=")).unwrap().to_string();
+        assert!(daily.starts_with(&format!("{today}.2.p.")));
+
+        let (_, cookie, body) =
+            post("/daily", &format!("daily={daily}"), &format!("action=guess&guess={}", url(answer.common_name))).await;
+        assert!(body.contains("You got it"));
+        assert!(body.contains(&format!("<h2>{}</h2>", answer.common_name)));
+        assert!(cookie.contains(&format!("daily_streak={today}.1.1")));
     }
 
     #[tokio::test]
