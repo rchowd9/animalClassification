@@ -306,12 +306,12 @@ pub fn question(seed: u64, level: Level, kind: Kind, icon: fn(&Animal) -> &'stat
         .filter(|a| a.common_name != answer.common_name)
         .filter(|a| kind == Kind::Silhouette || self::clues(a, level, kind, fact_pick) != clues)
         .collect();
-    let (preferred, rest): (Vec<_>, Vec<_>) = candidates.into_iter().partition(|a| match level {
+    let (mut preferred, mut rest): (Vec<&'static Animal>, Vec<&'static Animal>) =
+        candidates.into_iter().partition(|a| match level {
         Level::Easy => a.taxonomy.group() != group,
         Level::Medium => true,
         Level::Hard => a.taxonomy.group() == group,
-    });
-    let (mut preferred, mut rest) = (preferred, rest);
+        });
     rng.shuffle(&mut preferred);
     rng.shuffle(&mut rest);
 
