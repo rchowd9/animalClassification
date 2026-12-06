@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Quiz{% endblock %}
+{% block content %}
+{% include "quiz_bar.html" %}
+<div class="quiz {% if correct %}right{% else %}wrong{% endif %}">
+  <div class="verdict">{% if correct %}✅ Correct!{% else %}❌ Not quite. It was…{% endif %}</div>
+  {% if let Some(e) = earned_text %}<p class="earned">{{ e }}</p>{% endif %}
+  {% if replay %}<p class="muted">You already answered this question, so it wasn't scored again.</p>{% endif %}
+  {% include "reveal.html" %}
+  {% if let Some(p) = picked %}
+  <p class="muted">You picked the <a href="/animal/{{ p.slug }}">{{ p.name|lower }}</a> ({{ p.sci }}), {{ picked_group }}.</p>
+  {% endif %}
+  {% if !clues.is_empty() %}
+  <details><summary>The clues</summary><dl class="facts clues">{% for c in clues %}<dt>{{ c.label }}</dt><dd>{{ c.text }}</dd>{% endfor %}</dl></details>
+  {% endif %}
+  <div class="answers" style="margin-top:1.4rem">
+    <a class="btn big" href="/quiz/play?mode={{ kind.key() }}&amp;level={{ level.key() }}" autofocus>Next question</a>
+    <a class="btn big ghost" href="/quiz">Change mode</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Quiz{% endblock %}
+{% block content %}
+{% include "quiz_bar.html" %}
+<div class="quiz">
+  <div class="chips"><span class="chip">{{ kind.label() }}</span> <span class="chip">{{ level.label() }} · {{ level.points() }} point{% if level.points() != 1 %}s{% endif %}</span></div>
+  {% if let Some(s) = silhouette %}
+  <div class="silhouette" role="img" aria-label="Silhouette of the mystery animal">{{ s }}</div>
+  <p class="question">Whose silhouette is this?</p>
+  {% else %}
+  <p class="question">Which animal is this?</p>
+  {% endif %}
+  {% if !clues.is_empty() %}
+  <dl class="facts clues">{% for c in clues %}<dt>{{ c.label }}</dt><dd>{{ c.text }}</dd>{% endfor %}</dl>
+  {% endif %}
+  <form method="post" action="/quiz/answer" class="choices">
+    <input type="hidden" name="seed" value="{{ seed }}">
+    <input type="hidden" name="mode" value="{{ kind.key() }}">
+    <input type="hidden" name="level" value="{{ level.key() }}">
+    {% for c in choices %}<button class="choice" type="submit" name="pick" value="{{ c.slug }}">{{ c.name }}</button>{% endfor %}
+  </form>
+  <p class="muted" style="margin:1.2rem 0 0"><a href="/quiz/play?mode={{ kind.key() }}&amp;level={{ level.key() }}">Skip this one</a> (doesn't affect your streak)</p>
+</div>
+{% endblock %}

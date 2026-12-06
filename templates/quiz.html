@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Quiz{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🎯 Animal quiz</h1>
+  <p class="lead">Guess animals from clues or from their outline, and learn something from every answer.
+    Your score is saved in this browser.</p>
+  <div class="tiles">
+    <div class="tile"><div class="k">Score</div><div class="v">{{ stats.score }}</div><div class="s">points</div></div>
+    <div class="tile"><div class="k">Streak</div><div class="v">{% if stats.streak > 0 %}🔥 {% endif %}{{ stats.streak }}</div><div class="s">Best: {{ stats.best }}</div></div>
+    <div class="tile"><div class="k">Accuracy</div><div class="v">{% if stats.answered > 0 %}{{ stats.accuracy() }}%{% else %}–{% endif %}</div><div class="s">{{ stats.correct }} of {{ stats.answered }} right</div></div>
+  </div>
+</section>
+
+<a class="daily-banner" href="/daily">
+  <span class="emoji" aria-hidden="true">📅</span>
+  <span class="txt"><strong>Daily animal</strong>
+    <span class="muted">One mystery animal a day, the same for everyone. The fewer clues you need, the more points you get.</span></span>
+  <span class="chip">{% if daily_status == DailyStatus::Playing %}Play today's{% else %}Done today ✓{% endif %}{% if daily_streak > 0 %} · 🔥 {{ daily_streak }} day{% if daily_streak != 1 %}s{% endif %}{% endif %}</span>
+</a>
+
+<div class="modes">
+  {% for m in modes %}
+  <section class="panel">
+    <div class="mode-head"><span class="emoji" aria-hidden="true">{{ m.icon }}</span><h2>{{ m.title }}</h2></div>
+    <p class="muted">{{ m.blurb }}</p>
+    <div class="levels">
+      {% for l in m.levels %}<a class="level" href="{{ l.href }}"><strong>{{ l.label }}</strong><span>{{ l.detail }}</span></a>{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+
+<h2>Scoring</h2>
+<ul class="facts-list">
+  <li>A right answer is worth 1 point on easy, 2 on medium and 3 on hard.</li>
+  <li>Every 5 right answers in a row adds a bonus point to each answer after that.</li>
+  <li>A wrong answer resets your streak. Your best streak is kept.</li>
+</ul>
+{% if stats.answered > 0 %}
+<form method="post" action="/quiz/reset" style="margin-top:1.4rem"><button class="btn ghost" type="submit">Reset my score</button></form>
+{% endif %}
+{% endblock %}

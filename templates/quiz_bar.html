@@ -1,0 +1,7 @@
+<div class="scorebar" aria-label="Your score">
+  <span>Score <strong>{{ stats.score }}</strong></span>
+  <span>Streak <strong>{% if stats.streak > 0 %}🔥 {% endif %}{{ stats.streak }}</strong></span>
+  <span>Best streak <strong>{{ stats.best }}</strong></span>
+  <span>Accuracy <strong>{% if stats.answered > 0 %}{{ stats.accuracy() }}%{% else %}–{% endif %}</strong></span>
+  <a href="/quiz">Change mode</a>
+</div>

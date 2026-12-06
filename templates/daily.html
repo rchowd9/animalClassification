@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Daily animal{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>📅 Daily animal #{{ number }}</h1>
+  <p class="lead">{{ date }}. One mystery animal, the same for everyone today. Each clue you need costs a point,
+    and a wrong guess shows the next clue.</p>
+  <div class="tiles">
+    <div class="tile"><div class="k">{% if status == DailyStatus::Playing %}Worth now{% else %}You scored{% endif %}</div>
+      <div class="v">{% if status == DailyStatus::Lost %}0{% else %}{{ points }}{% endif %}</div><div class="s">points</div></div>
+    <div class="tile"><div class="k">Days in a row</div><div class="v">{% if current_streak > 0 %}🔥 {% endif %}{{ current_streak }}</div><div class="s">Best: {{ streak.best }}</div></div>
+  </div>
+</section>
+
+<div class="quiz">
+  {% if let Some(m) = message %}<p class="notice">{{ m }}</p>{% endif %}
+  {% if !suggestions.is_empty() %}
+  <form method="post" action="/daily" class="suggest">Did you mean:
+    {% for s in suggestions %}<button class="chip" type="submit" name="guess" value="{{ s }}">{{ s }}</button>{% endfor %}
+  </form>
+  {% endif %}
+
+  <ol class="clue-list">
+    {% for c in clues %}<li><span class="k">{{ c.label }}</span>{{ c.text }}</li>{% endfor %}
+    {% for i in 0..hidden %}<li class="locked"><span class="k">Clue {{ clues.len() + i + 1 }}</span>🔒 Hidden</li>{% endfor %}
+  </ol>
+  {% if !guesses.is_empty() %}<p class="muted">Wrong guesses: {{ guesses|join(", ") }}</p>{% endif %}
+
+  {% if status == DailyStatus::Playing %}
+  <form method="post" action="/daily" class="search">
+    <input name="guess" placeholder="Your guess, e.g. Giraffe" autocomplete="off" list="animal-names" aria-label="Your guess" autofocus>
+    <button class="btn" type="submit" name="action" value="guess">Guess</button>
+    {% if hidden > 0 %}<button class="btn ghost" type="submit" name="action" value="reveal">Show a clue (−1 point)</button>{% endif %}
+  </form>
+  <datalist id="animal-names">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
+  {% else %}
+  <div class="verdict">{% if status == DailyStatus::Won %}🎉 You got it!{% else %}Out of clues. The answer was…{% endif %}</div>
+  {% if let Some(answer) = answer %}{% include "reveal.html" %}{% endif %}
+  <p class="muted">A new animal arrives tomorrow. Meanwhile, try the <a href="/quiz">quiz</a>.</p>
+  {% endif %}
+</div>
+{% endblock %}
