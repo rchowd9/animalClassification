@@ -7,6 +7,7 @@ mod database;
 mod features;
 mod history;
 mod physical;
+mod quiz;
 mod taxonomy;
 mod traits;
 mod web;
@@ -60,6 +61,13 @@ enum Command {
     },
     /// The history of animal life, from the first animals to today
     History,
+    /// Guess the animal from clues; keeps score and counts your streak
+    Quiz {
+        #[arg(long, value_enum, default_value_t = quiz::Level::Easy)]
+        level: quiz::Level,
+    },
+    /// Today's mystery animal: one clue at a time, fewer clues = more points
+    Daily,
     /// Run the website
     Serve {
         /// Port to listen on
@@ -97,6 +105,8 @@ fn main() {
         Command::Insects => list_insects(),
         Command::Compare { by } => compare_by(by.into()),
         Command::History => print_timeline(),
+        Command::Quiz { level } => play_quiz(level),
+        Command::Daily => play_daily(),
         Command::Serve { port } => serve(port),
     }
 }
@@ -297,6 +307,90 @@ fn interactive() {
     }
 
     println!("Goodbye!");
+}
+
+/// Multiple-choice questions from clues, until the player types "q".
+fn play_quiz(level: quiz::Level) {
+    println!("Animal quiz ({}: {}). Type a number or name to answer, \"q\" to stop.", level.label(), level.describe());
+    let mut stats = quiz::Stats::default();
+    loop {
+        let q = quiz::question(quiz::random_seed(), level, quiz::Kind::Traits, |_| "");
+        println!("\nWhich animal is this?");
+        for c in &q.clues {
+            println!("  {:<9} {}", c.label, c.text);
+        }
+        for (i, o) in q.options.iter().enumerate() {
+            println!("  {}) {}", i + 1, o.common_name);
+        }
+        let Some(input) = prompt(">") else { break };
+        if input.eq_ignore_ascii_case("q") {
+            break;
+        }
+        let picked = input
+            .parse::<usize>()
+            .ok()
+            .and_then(|n| q.options.get(n.wrapping_sub(1)).copied())
+            .or_else(|| q.options.iter().copied().find(|o| o.is_called(&input)));
+        let correct = picked.is_some_and(|p| p.common_name == q.answer.common_name);
+        let points = stats.record(q.seed, correct, level).unwrap_or(0);
+        if correct {
+            println!("Correct! +{points}  (score {}, streak {})", stats.score, stats.streak);
+        } else {
+            println!("Not quite: it was the {} ({}).", q.answer.common_name, q.answer.taxonomy.species);
+        }
+        if let Some(fact) = q.answer.traits.notable.first() {
+            println!("Did you know? {fact}");
+        }
+    }
+    println!(
+        "\nFinal score {} · {} of {} right · best streak {}",
+        stats.score, stats.correct, stats.answered, stats.best
+    );
+}
+
+/// Today's mystery animal, one clue at a time.
+fn play_daily() {
+    let day = quiz::today();
+    let answer = quiz::daily_animal(day);
+    let clues = quiz::daily_clues(answer);
+    let mut game = quiz::Daily::new(day);
+    println!("Daily animal for {}. Type a guess, Enter for another clue, \"q\" to give up.", quiz::date_label(day));
+    let mut printed = 0;
+    loop {
+        for c in &clues[printed..game.shown] {
+            println!("  Clue {}: {:<9} {}", printed + 1, c.label, c.text);
+            printed += 1;
+        }
+        let Some(input) = prompt(&format!("Guess (worth {} points):", game.points())) else { break };
+        if input.eq_ignore_ascii_case("q") {
+            break;
+        }
+        if input.is_empty() {
+            if game.shown == quiz::DAILY_CLUES {
+                println!("That's every clue.");
+            }
+            game.reveal();
+            continue;
+        }
+        let Some(guessed) = database::find(&input) else {
+            let names: Vec<&str> = database::suggest(&input).iter().map(|a| a.common_name).collect();
+            if names.is_empty() {
+                println!("\"{input}\" isn't in the database, so it doesn't count.");
+            } else {
+                println!("\"{input}\" isn't in the database. Did you mean: {}?", names.join(", "));
+            }
+            continue;
+        };
+        match game.guess(guessed, guessed.common_name) {
+            quiz::GuessResult::Correct { points } => {
+                println!("Correct! It's the {}. +{points} points.", answer.common_name);
+                return;
+            }
+            quiz::GuessResult::Wrong => println!("Not the {}.", guessed.common_name),
+            quiz::GuessResult::Lost | quiz::GuessResult::Finished => break,
+        }
+    }
+    println!("It was the {} ({}).", answer.common_name, answer.taxonomy.species);
 }
 
 /// Print a message and read one trimmed line. Returns `None` at end of input.

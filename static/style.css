@@ -188,3 +188,46 @@ table.named td.y { font-variant-numeric: tabular-nums; width: 5rem; }
 
 .tile .v.small { font-size: 1.15rem; }
 h3.subsec { margin-top: 1.6rem; }
+
+/* ---------- quiz ---------- */
+.scorebar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .6rem 1.1rem; margin-bottom: 1rem; max-width: 44rem; font-size: .9rem; color: var(--text-2); }
+.scorebar strong { color: var(--text); font-size: 1.05rem; margin-left: .2rem; font-variant-numeric: tabular-nums; }
+.scorebar a { margin-left: auto; }
+.quiz .chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.silhouette { font-size: clamp(6rem, 22vw, 10rem); line-height: 1.1; text-align: center; margin: .5rem 0 1rem; filter: brightness(0); user-select: none; }
+@media (prefers-color-scheme: dark) { .silhouette { filter: brightness(0) invert(1); } }
+dl.clues { background: var(--surface-2); border-radius: 12px; padding: .9rem 1.1rem; margin: 0 0 1.3rem; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .6rem; }
+.choice { font: inherit; font-weight: 600; text-align: left; padding: .85rem 1.1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); cursor: pointer; transition: border-color .12s ease, transform .12s ease; }
+.choice:hover, .choice:focus-visible { border-color: var(--brand); transform: translateY(-1px); outline: none; box-shadow: 0 0 0 2px var(--brand); }
+.verdict { font-size: 1.5rem; font-weight: 750; margin-bottom: .3rem; }
+.quiz.right { border-top: 5px solid var(--g-invertebrate); }
+.quiz.wrong { border-top: 5px solid var(--g-reptile); }
+.earned { font-weight: 650; color: var(--brand); margin: 0 0 .6rem; }
+@media (prefers-color-scheme: dark) { .earned { color: #7cc4a5; } }
+.reveal { display: flex; gap: 1rem; align-items: center; border-left: 5px solid var(--gc); padding: .4rem 0 .4rem 1rem; margin: 1rem 0; }
+.reveal .emoji { font-size: 3.2rem; line-height: 1; }
+.reveal h2 { margin: 0; }
+.reveal .chips { margin: .4rem 0 0; }
+details { margin-top: 1rem; }
+details summary { cursor: pointer; color: var(--text-2); }
+details dl.clues { margin-top: .6rem; }
+.daily-banner { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--brand); border-radius: 16px; padding: 1rem 1.3rem; box-shadow: var(--shadow); text-decoration: none; color: var(--text) !important; margin-bottom: 1.2rem; }
+.daily-banner:hover { border-color: var(--brand); }
+.daily-banner .emoji { font-size: 2.2rem; }
+.daily-banner .txt { flex: 1 1 18rem; }
+.daily-banner .txt .muted { display: block; font-size: .92rem; }
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; }
+.mode-head { display: flex; align-items: center; gap: .6rem; }
+.mode-head .emoji { font-size: 1.8rem; }
+.mode-head h2 { margin: 0; }
+.levels { display: grid; gap: .5rem; }
+.level { display: grid; gap: .1rem; padding: .7rem 1rem; border-radius: 12px; background: var(--surface-2); color: var(--text) !important; text-decoration: none; border: 1px solid transparent; }
+.level:hover { border-color: var(--brand); }
+.level span { font-size: .88rem; color: var(--text-2); }
+ol.clue-list { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; gap: .45rem; }
+ol.clue-list li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .8rem; background: var(--surface-2); border-radius: 10px; padding: .6rem .9rem; }
+ol.clue-list .k { color: var(--text-2); font-size: .85rem; padding-top: .1rem; }
+ol.clue-list li.locked { color: var(--text-2); background: transparent; border: 1px dashed var(--line); }
+.notice { background: var(--surface-2); border-left: 4px solid var(--brand); border-radius: 8px; padding: .6rem .9rem; margin: 0 0 1rem; font-weight: 600; }
+form.suggest button.chip { border: none; cursor: pointer; font: inherit; font-weight: 600; margin-left: .3rem; }
