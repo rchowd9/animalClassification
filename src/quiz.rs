@@ -718,5 +718,6 @@ mod tests {
         assert_eq!(date_label(0), "1 January 1970");
         assert_eq!(date_label(20_428), "6 December 2025");
         assert_eq!(date_label(19_782), "29 February 2024");
+        assert_eq!(date_label(20_793), "6 December 2026");
     }
 }

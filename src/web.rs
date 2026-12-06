@@ -1240,7 +1240,7 @@ async fn quiz_play(jar: CookieJar, Query(p): Query<PlayParams>) -> Response {
 
 /// The answer, explained: shown after a quiz question or the daily challenge.
 struct Reveal {
-    card: Card,
+    slug: String,
     icon: &'static str,
     name: &'static str,
     sci: &'static str,
@@ -1256,7 +1256,7 @@ struct Reveal {
 fn reveal(a: &'static Animal) -> Reveal {
     let g = group_of(a);
     Reveal {
-        card: card(a),
+        slug: url(&slug(a)),
         icon: icon(a),
         name: a.common_name,
         sci: a.taxonomy.species,
@@ -1286,9 +1286,11 @@ struct QuizResultTpl {
     kind: Kind,
     level: Level,
     correct: bool,
-    earned: Option<u32>,
+    earned_text: Option<String>,
+    replay: bool,
     answer: Reveal,
     picked: Option<Card>,
+    picked_group: String,
     clues: Vec<quiz::Clue>,
 }
 
@@ -1303,6 +1305,11 @@ async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
 
     let mut stats = stats_from(&jar);
     let earned = stats.record(seed, correct, level);
+    let earned_text = earned.filter(|p| *p > 0).map(|p| {
+        let bonus = if p > level.points() { " (with streak bonus)" } else { "" };
+        format!("+{p} point{}{bonus}", if p == 1 { "" } else { "s" })
+    });
+    let wrong_pick = picked.filter(|_| !correct);
     let jar = jar.add(keep(QUIZ_COOKIE, stats.encode()));
     let page = render(&QuizResultTpl {
         active: "quiz",
@@ -1310,9 +1317,11 @@ async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
         kind,
         level,
         correct,
-        earned,
+        earned_text,
+        replay: earned.is_none(),
         answer: reveal(q.answer),
-        picked: picked.filter(|_| !correct).map(card),
+        picked: wrong_pick.map(card),
+        picked_group: wrong_pick.map(|a| with_article(group_of(a))).unwrap_or_default(),
         clues: q.clues,
     });
     (jar, page).into_response()
@@ -1336,16 +1345,23 @@ struct DailyTpl {
     points: u32,
     guesses: Vec<&'static str>,
     message: Option<String>,
-    suggestions: Vec<Card>,
+    suggestions: Vec<&'static str>,
+    names: Vec<&'static str>,
     answer: Option<Reveal>,
     streak: DailyStreak,
     current_streak: u32,
 }
 
 /// Day 1 of the challenge, for numbering ("Daily animal #12").
-const FIRST_DAY: u64 = 20_427; // 5 December 2025
+const FIRST_DAY: u64 = 20_793; // 6 December 2026
 
-fn daily_view(daily: &Daily, streak: DailyStreak, today: u64, message: Option<String>, suggestions: Vec<Card>) -> DailyTpl {
+fn daily_view(
+    daily: &Daily,
+    streak: DailyStreak,
+    today: u64,
+    message: Option<String>,
+    suggestions: Vec<&'static str>,
+) -> DailyTpl {
     let animal = quiz::daily_animal(daily.day);
     let clues = quiz::daily_clues(animal);
     let shown = if daily.status == DailyStatus::Playing { daily.shown } else { clues.len() };
@@ -1360,6 +1376,7 @@ fn daily_view(daily: &Daily, streak: DailyStreak, today: u64, message: Option<St
         guesses: daily.guesses.iter().filter_map(|g| by_slug(g)).map(|a| a.common_name).collect(),
         message,
         suggestions,
+        names: database::all().map(|a| a.common_name).collect(),
         answer: (daily.status != DailyStatus::Playing).then(|| reveal(animal)),
         streak,
         current_streak: streak.current(today),
@@ -1394,7 +1411,7 @@ async fn daily_post(jar: CookieJar, Form(f): Form<DailyForm>) -> Response {
             // An unknown name costs nothing: suggest close matches instead.
             None => {
                 message = Some(format!("“{guess}” isn't in the database, so it didn't count."));
-                suggestions = cards(database::suggest(guess));
+                suggestions = database::suggest(guess).into_iter().map(|a| a.common_name).collect();
             }
             Some(a) => match daily.guess(a, &slug(a)) {
                 GuessResult::Correct { points } => {
