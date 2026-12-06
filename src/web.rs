@@ -651,15 +651,11 @@ struct FilterOption {
 #[template(path = "explore.html")]
 struct ExploreTpl {
     active: &'static str,
-    diet: String,
     diets: Vec<FilterOption>,
     habitat: String,
     region: String,
-    reproduction: String,
     reproductions: Vec<FilterOption>,
-    covering: String,
     coverings: Vec<FilterOption>,
-    movement: String,
     movements: Vec<FilterOption>,
     cards: Vec<Card>,
 }
@@ -731,12 +727,8 @@ async fn explore_page(Query(p): Query<ExploreParams>) -> Response {
                 .flat_map(|a| a.traits.movement.iter().map(|m| m.label())),
             &movement,
         ),
-        diet,
         habitat,
         region,
-        reproduction,
-        covering,
-        movement,
         cards: cards(animals),
     })
 }

@@ -48,7 +48,7 @@
     </div>
   </form>
 </section>
-<p class="muted">{{ cards.len() }} {% if cards.len() == 1 %}animal{% else %}animals{% endif %} match{% if cards.len() != 1 %}es{% endif %}.</p>
+<p class="muted">{{ cards.len() }} {% if cards.len() == 1 %}animal matches{% else %}animals match{% endif %}.</p>
 {% if cards.is_empty() %}
 <p>No animals match all these filters. Try removing one or more.</p>
 {% else %}
