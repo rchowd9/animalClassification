@@ -21,6 +21,8 @@ cargo run -- demo              # check physical features against taxonomy
 cargo run -- insects           # the types (orders) of insect, with examples
 cargo run -- compare weight    # rank every animal by length, weight or lifespan
 cargo run -- history           # timeline of animal life
+cargo run -- quiz --level hard # guess the animal from clues (easy, medium or hard)
+cargo run -- daily             # today's mystery animal
 cargo run -- --help            # every command
 cargo run -- serve             # the website, on http://localhost:8080
 cargo test                     # run the tests
@@ -41,6 +43,8 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/rank/<value>` | every animal at a rank, e.g. `/rank/Carnivora` |
 | `/insects` | the types of insect: features, metamorphosis, examples |
 | `/history` | timeline of animal life, the dinosaurs, and when each species was named |
+| `/quiz` | the quiz: guess from clues or from a silhouette, with score and streaks |
+| `/daily` | the daily animal challenge |
 | `/compare?by=length` | every animal ranked by length, weight or lifespan |
 | `/classify` | the yes/no questions, one per page |
 | `/groups` | the six groups and their traits |
@@ -52,6 +56,20 @@ The search box searches as you type. A misspelled name ("girafe") gets "Did you 
 The explore page combines filters; habitat and region currently search the same descriptive location field.
 Conservation assessments are not yet in the dataset, so that filter is shown as unavailable.
 
+## Quiz
+
+- **Guess from clues**: clues about the animal's body, diet, home and a fact (with its name blanked out), then pick the animal.
+- **Guess the silhouette**: the animal's emoji drawn as a solid outline. Only animals whose emoji no other animal shares are used, so each outline has one right answer.
+- **Difficulty**: easy has 3 choices from different groups; medium has 4 choices and fewer clues; hard has 6 lookalikes from the same group.
+  Choices the clues can't tell apart from the answer are left out.
+- **Scoring**: 1, 2 or 3 points by difficulty, plus a bonus point for every 5 right answers in a row. Score, streak, best streak and accuracy are kept.
+- **Learning**: after each answer you see the animal, why it's in its group, facts about it, and a link to its full profile.
+- **Daily animal**: one animal a day, the same for everyone, every animal once before any repeats. Six clues go from vague to specific;
+  each clue you need costs a point, and a wrong guess shows the next clue. It counts how many days in a row you've solved it.
+
+Each question is built from a random seed sent with the form, so the server checks an answer by rebuilding the question: nothing is stored on the server.
+Scores and daily progress are kept in the player's browser cookies, and an answer sent twice is only scored once.
+
 ## Libraries
 
 | Library | Used for |
@@ -61,7 +79,8 @@ Conservation assessments are not yet in the dataset, so that filter is shown as 
 | [tower-http](https://docs.rs/tower-http) | gzip/brotli compression, request logging, security headers (CSP, nosniff) |
 | [htmx](https://htmx.org) | live search and fast page changes without writing JavaScript (served from `static/`) |
 | [clap](https://docs.rs/clap) | command-line subcommands, `--help`, and `$PORT` |
-| [serde](https://serde.rs) | the JSON API |
+| [axum-extra](https://docs.rs/axum-extra) | cookies that keep quiz scores, streaks and daily progress |
+| [serde](https://serde.rs) | the JSON API and form data |
 | [strsim](https://docs.rs/strsim) | "Did you mean" suggestions for misspelled names |
 | [tracing](https://docs.rs/tracing) | server logs; set `RUST_LOG=debug` for more detail |
 
@@ -131,6 +150,7 @@ src/
   traits.rs          diet, habitat, reproduction, movement
   compare.rs         rank animals by length, weight or lifespan
   history.rs         naming and events for each animal, and the timeline of animal life
+  quiz.rs            quiz questions, clues, scoring and the daily challenge
   web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
   features.rs        the yes/no answers the classifier uses
