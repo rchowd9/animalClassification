@@ -311,7 +311,7 @@ fn interactive() {
 
 /// Multiple-choice questions from clues, until the player types "q".
 fn play_quiz(level: quiz::Level) {
-    println!("Animal quiz ({}: {}). Type a number or name to answer, \"q\" to stop.", level.label(), level.describe());
+    println!("Animal quiz ({}: {}). Type a number or name to answer, \"q\" to stop.", level.label(), level.describe(quiz::Kind::Traits));
     let mut stats = quiz::Stats::default();
     loop {
         let q = quiz::question(quiz::random_seed(), level, quiz::Kind::Traits, |_| "");

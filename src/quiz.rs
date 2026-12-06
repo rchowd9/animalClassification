@@ -99,11 +99,14 @@ impl Level {
         }
     }
 
-    pub fn describe(self) -> &'static str {
-        match self {
-            Level::Easy => "3 choices from different groups, plenty of clues",
-            Level::Medium => "4 choices, fewer clues and no group given",
-            Level::Hard => "6 lookalikes from the same group, body clues only",
+    pub fn describe(self, kind: Kind) -> &'static str {
+        match (kind, self) {
+            (Kind::Traits, Level::Easy) => "3 choices from different groups, plenty of clues",
+            (Kind::Traits, Level::Medium) => "4 choices, fewer clues and no group given",
+            (Kind::Traits, Level::Hard) => "6 lookalikes from the same group, body clues only",
+            (Kind::Silhouette, Level::Easy) => "3 choices from different groups, plus where it lives",
+            (Kind::Silhouette, Level::Medium) => "4 choices, outline only",
+            (Kind::Silhouette, Level::Hard) => "6 lookalikes from the same group, outline only",
         }
     }
 }
@@ -242,9 +245,9 @@ pub fn clues(a: &Animal, level: Level, kind: Kind, fact_pick: usize) -> Vec<Clue
     let t = &a.traits;
     let group = clue("Group", article(a.taxonomy.group()));
     match (kind, level) {
-        (Kind::Silhouette, Level::Easy) => vec![group, lives_in(a)],
-        (Kind::Silhouette, Level::Medium) => vec![group],
-        (Kind::Silhouette, Level::Hard) => Vec::new(),
+        // The group would give the answer away when the choices are from different groups.
+        (Kind::Silhouette, Level::Easy) => vec![lives_in(a)],
+        (Kind::Silhouette, _) => Vec::new(),
         (Kind::Traits, Level::Easy) => {
             let mut c = vec![group, lives_in(a), clue("Diet", t.diet.label()), size(a), moves(a)];
             c.extend(status(a));
@@ -271,8 +274,6 @@ pub fn clues(a: &Animal, level: Level, kind: Kind, fact_pick: usize) -> Vec<Clue
 
 pub struct Question {
     pub seed: u64,
-    pub level: Level,
-    pub kind: Kind,
     pub answer: &'static Animal,
     /// The choices, shuffled; one of them is the answer.
     pub options: Vec<&'static Animal>,
@@ -328,7 +329,7 @@ pub fn question(seed: u64, level: Level, kind: Kind, icon: fn(&Animal) -> &'stat
         options.push(a);
     }
     rng.shuffle(&mut options);
-    Question { seed, level, kind, answer, options, clues }
+    Question { seed, answer, options, clues }
 }
 
 // ---------- scores ----------
@@ -580,11 +581,8 @@ mod tests {
     use super::*;
 
     fn test_icon(a: &Animal) -> &'static str {
-        // Give every animal its own picture except two that share one.
-        match a.common_name {
-            "Dog" | "Gray wolf" => "shared",
-            _ => a.common_name,
-        }
+        // Give every animal its own picture except the first two, which share one.
+        if database::all().take(2).any(|b| b.common_name == a.common_name) { "shared" } else { a.common_name }
     }
 
     #[test]
@@ -619,7 +617,7 @@ mod tests {
                         assert_eq!(groups.len(), 3, "easy choices should all be different groups");
                     }
                     if kind == Kind::Silhouette {
-                        assert!(!["Dog", "Gray wolf"].contains(&q.answer.common_name), "shared icon used");
+                        assert_ne!(test_icon(q.answer), "shared", "an animal with a shared icon was used");
                     }
                 }
             }
@@ -644,7 +642,7 @@ mod tests {
 
     #[test]
     fn redaction_hides_names_and_plurals_only() {
-        let wolf = database::find("Gray wolf").or_else(|| database::find("Dog")).unwrap();
+        let wolf = database::find("Dog").unwrap();
         let word = wolf.common_name.split(' ').next_back().unwrap().to_lowercase();
         let out = redact(&format!("Most {word}s live in packs; {word} pups"), wolf);
         assert!(!out.to_lowercase().contains(&word), "{out}");

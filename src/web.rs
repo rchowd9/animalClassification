@@ -1181,7 +1181,7 @@ async fn quiz_home(jar: CookieJar) -> Response {
                 .map(|l| LevelLink {
                     href: format!("/quiz/play?mode={}&level={}", k.key(), l.key()),
                     label: l.label(),
-                    detail: l.describe(),
+                    detail: l.describe(k),
                 })
                 .collect(),
         })
@@ -1633,7 +1633,7 @@ mod tests {
 
         // An unknown name costs nothing and gets suggestions.
         let (_, cookie, body) = post("/daily", "", "action=guess&guess=girafe").await;
-        assert!(body.contains("isn't in the database"));
+        assert!(body.contains("in the database, so it didn"));
         assert!(body.contains("value=\"Giraffe\""));
         assert!(cookie.contains(&format!("daily={today}.1.p.")));
 
