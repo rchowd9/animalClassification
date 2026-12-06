@@ -1162,7 +1162,7 @@ mod tests {
     #[tokio::test]
     async fn every_page_renders() {
         let mut paths: Vec<String> = [
-            "/", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
+            "/", "/explore", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
             "/classify", "/classify?a=nny", "/classify?a=nnnnnn", "/groups", "/tree", "/rank/Carnivora",
             "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/htmx.min.js",
             "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz",
@@ -1205,6 +1205,18 @@ mod tests {
         assert!(!body.contains("<html"), "live results should be a fragment, not a page");
         let (_, _, empty) = get("/search/live?q=").await;
         assert!(empty.trim().is_empty());
+    }
+
+    #[tokio::test]
+    async fn explore_combines_filters_and_keeps_selected_values() {
+        let (_, _, body) = get(
+            "/explore?diet=Omnivore%20(eats%20plants%20and%20animals)&habitat=alongside%20people&region=Worldwide&reproduction=Gives%20birth%20to%20live%20young&covering=Fur&movement=walking",
+        )
+        .await;
+        assert!(body.contains("Dog"));
+        assert!(!body.contains("Human"));
+        assert!(body.contains("value=\"Fur\" selected"));
+        assert!(body.contains("Conservation assessments aren’t currently recorded"));
     }
 
     #[tokio::test]

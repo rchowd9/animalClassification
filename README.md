@@ -36,6 +36,7 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | Path | Page |
 |------|------|
 | `/` | every animal by group, with search |
+| `/explore` | filter animals by diet, habitat, region text, reproduction, body covering and movement |
 | `/animal/<slug>` | full profile, e.g. `/animal/red-tailed-hawk` |
 | `/rank/<value>` | every animal at a rank, e.g. `/rank/Carnivora` |
 | `/insects` | the types of insect: features, metamorphosis, examples |
@@ -48,6 +49,8 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/healthz` | health check |
 
 The search box searches as you type. A misspelled name ("girafe") gets "Did you mean" suggestions.
+The explore page combines filters; habitat and region currently search the same descriptive location field.
+Conservation assessments are not yet in the dataset, so that filter is shown as unavailable.
 
 ## Libraries
 
