@@ -63,6 +63,7 @@ pub async fn lookup(animal: &Animal) -> Result<Option<Assessment>, String> {
             .expect("valid IUCN API client configuration")
     });
 
+    wait_for_request_slot().await;
     let summary = send_json(
         get_json(client, authorization.clone(), "taxa/scientific_name").query(&query),
     )
@@ -215,7 +216,8 @@ fn text_value(value: &Value) -> Option<String> {
 }
 
 fn category_code(category: &str) -> String {
-    match category.trim().to_ascii_lowercase().as_str() {
+    let normalized = category.trim().to_ascii_lowercase();
+    match normalized.as_str() {
         "least concern" => "LC".to_string(),
         "near threatened" => "NT".to_string(),
         "vulnerable" => "VU".to_string(),
@@ -225,7 +227,7 @@ fn category_code(category: &str) -> String {
         "extinct" => "EX".to_string(),
         "data deficient" => "DD".to_string(),
         "not evaluated" => "NE".to_string(),
-        other => other.to_ascii_uppercase(),
+        _ => category.trim().to_ascii_uppercase(),
     }
 }
 

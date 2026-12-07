@@ -43,7 +43,7 @@
       <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer">View assessment</a>.
     </p>
   {% else %}
-    <p>{{ a.conservation_notice.as_deref().unwrap_or("IUCN assessment unavailable.") }}</p>
+    {% if let Some(notice) = a.conservation_notice %}<p>{{ notice }}</p>{% endif %}
     <p class="muted">IUCN results are fetched live when an API token is configured; they are not cached.</p>
   {% endif %}
   <p><a href="{{ a.cites_url }}" target="_blank" rel="noopener noreferrer">Check this species in the CITES Checklist</a></p>
