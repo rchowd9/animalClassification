@@ -15,6 +15,7 @@ cargo run                      # interactive: name an animal
 cargo run -- show hawk         # full profile of one animal
 cargo run -- animals           # table of every animal
 cargo run -- tree              # the whole database as a taxonomy tree
+cargo run -- relate dog lion   # where two animals' family lines meet
 cargo run -- find Squamata     # every animal at a given rank (any rank works)
 cargo run -- list              # the six groups and their defining traits
 cargo run -- demo              # check physical features against taxonomy
@@ -48,7 +49,7 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/compare?by=length` | every animal ranked by length, weight or lifespan |
 | `/classify` | the yes/no questions, one per page |
 | `/groups` | the six groups and their traits |
-| `/tree` | the taxonomy tree |
+| `/tree` | the tree of life: open and close any rank, and compare two animals (`/tree?a=dog&b=lion`) |
 | `/api/animals`, `/api/animals/<slug>`, `/api/insect-orders`, `/api/timeline` | the same data as JSON |
 | `/healthz` | health check |
 
@@ -76,6 +77,20 @@ the current API citation is IUCN 2026, Red List version 2026-2.
 
 Each question is built from a random seed sent with the form, so the server checks an answer by rebuilding the question: nothing is stored on the server.
 Scores and daily progress are kept in the player's browser cookies, and an answer sent twice is only scored once.
+
+## Tree of life
+
+`/tree` shows every animal as a branching tree, kingdom down to species.
+
+- **Open and close**: click any group to open or close it, or use "Show down to" to open every group down to a chosen rank
+  (from "Collapse all" to "Expand all"). Groups with only one branch open on their own. It uses HTML `<details>`, so no JavaScript is needed.
+- **Compare two animals**: pick A and B (or use the "compare" link beside any species). The page shows how many ranks they share,
+  their closest shared group, and the rank where their lines split, as a cladogram and a rank-by-rank table.
+  In the tree, their shared ancestors are highlighted, the closest shared group is labelled, and both paths open automatically.
+- **Honest about its limits**: the tree is built from the seven traditional ranks, not measured evolutionary distances.
+  Comparisons point out where that misleads, e.g. birds are living dinosaurs and crocodiles are birds' closest living relatives.
+
+Each profile links to the tree to compare that animal with another.
 
 ## Libraries
 
@@ -158,6 +173,7 @@ src/
   compare.rs         rank animals by length, weight or lifespan
   history.rs         naming and events for each animal, and the timeline of animal life
   quiz.rs            quiz questions, clues, scoring and the daily challenge
+  phylo.rs           the taxonomy as a tree, and comparisons of two lineages
   web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
   features.rs        the yes/no answers the classifier uses
