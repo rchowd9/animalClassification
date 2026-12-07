@@ -2074,7 +2074,7 @@ mod tests {
         // Kingdom, phylum, class and order are shared; the families are each animal's own line.
         assert_eq!(body.matches("<li class=\"shared\">").count(), 4);
         assert_eq!(body.matches("<li class=\"path-a\">").count(), 2);
-        assert!(body.contains("href=\"/tree?a=lion&amp;b=dog\"") || body.contains("href=\"/tree?a=lion&b=dog\""), "swap link");
+        assert!(body.contains("class=\"swap\" href=\"/tree?a=lion&#38;b=dog\""), "swap link");
 
         let (_, _, body) = get("/tree?a=tyrannosaurus-rex&b=bald-eagle").await;
         assert!(body.contains("living dinosaurs"));
