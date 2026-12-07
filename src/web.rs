@@ -1088,52 +1088,399 @@ async fn history_page() -> Response {
 
 // ---------- tree ----------
 
-struct SpeciesLink {
-    slug: String,
-    icon: &'static str,
+/// One line of the tree page: the start of a group, a species, or the end of a group.
+/// The template turns these into nested `<details>` elements, which open and
+/// close without JavaScript.
+struct TreeItem {
+    kind: &'static str,
+    rank: &'static str,
     name: &'static str,
+    count: usize,
+    href: String,
+    open: bool,
+    /// "shared", "path-a" or "path-b" when comparing, else empty.
+    class: &'static str,
+    badge: &'static str,
+    icon: &'static str,
+    common: &'static str,
+    compare_href: String,
 }
 
-struct TreeLine {
-    indent: String,
-    rank: &'static str,
-    value: &'static str,
+/// "Show down to" choices: how many ranks start open.
+struct DepthLink {
+    label: &'static str,
     href: String,
-    species: Option<SpeciesLink>,
+    on: bool,
+}
+
+struct AnimalChoice {
+    slug: String,
+    name: &'static str,
+    sel_a: bool,
+    sel_b: bool,
+}
+
+struct LadderRow {
+    rank: &'static str,
+    a: &'static str,
+    b: &'static str,
+    href_a: String,
+    href_b: String,
+    shared: bool,
+    split: bool,
+    italic: bool,
+}
+
+struct CladeLine {
+    x1: i32,
+    y1: i32,
+    x2: i32,
+    y2: i32,
+    class: &'static str,
+}
+
+struct CladeNode {
+    x: i32,
+    y: i32,
+    class: &'static str,
+    label: &'static str,
+    lx: i32,
+    ly: i32,
+    anchor: &'static str,
+    italic: bool,
+}
+
+struct Side {
+    slug: String,
+    name: &'static str,
+    sci: &'static str,
+    icon: &'static str,
+    gc: &'static str,
+}
+
+struct CompareView {
+    a: Side,
+    b: Side,
+    shared: usize,
+    same: bool,
+    ancestor: Option<(&'static str, &'static str, String)>,
+    split: Option<(&'static str, &'static str, &'static str)>,
+    relatives: usize,
+    note: Option<&'static str>,
+    rows: Vec<LadderRow>,
+    axis: Vec<(i32, &'static str)>,
+    lines: Vec<CladeLine>,
+    nodes: Vec<CladeNode>,
+    leaf_a: (i32, i32),
+    leaf_b: (i32, i32),
+    swap_href: String,
+}
+
+struct ExamplePair {
+    href: String,
+    label: String,
 }
 
 #[derive(Template)]
 #[template(path = "tree.html")]
 struct TreeTpl {
     active: &'static str,
-    lines: Vec<TreeLine>,
+    items: Vec<TreeItem>,
+    depths: Vec<DepthLink>,
+    choices: Vec<AnimalChoice>,
+    open_key: &'static str,
+    compare: Option<CompareView>,
+    picking_b: Option<&'static str>,
+    missing: Vec<String>,
+    examples: Vec<ExamplePair>,
+    clear_href: String,
 }
 
-async fn tree_page() -> Response {
-    let mut animals: Vec<&Animal> = database::all().collect();
-    animals.sort_by_key(|a| a.taxonomy.ranks());
+#[derive(Deserialize)]
+struct TreeParams {
+    a: Option<String>,
+    b: Option<String>,
+    open: Option<String>,
+}
 
-    let mut lines = Vec::new();
-    let mut prev: Option<[&str; 7]> = None;
-    for a in animals {
-        let cur = a.taxonomy.ranks();
-        // Only print ranks from the first one that differs from the previous animal.
-        let start = match prev {
-            None => 0,
-            Some(p) => (0..7).find(|&i| p[i] != cur[i]).unwrap_or(7),
-        };
-        for (i, value) in cur.iter().enumerate().skip(start) {
-            lines.push(TreeLine {
-                indent: format!("{:.1}", i as f32 * 1.2),
-                rank: RANKS[i],
-                value,
-                href: url(value),
-                species: (i == 6).then(|| SpeciesLink { slug: url(&slug(a)), icon: icon(a), name: a.common_name }),
-            });
-        }
-        prev = Some(cur);
+/// A link to the tree page with these settings.
+fn tree_href(a: Option<&Animal>, b: Option<&Animal>, open: &str) -> String {
+    let mut q = vec![];
+    if let Some(a) = a {
+        q.push(format!("a={}", url(&slug(a))));
     }
-    render(&TreeTpl { active: "tree", lines })
+    if let Some(b) = b {
+        q.push(format!("b={}", url(&slug(b))));
+    }
+    if open != DEFAULT_OPEN {
+        q.push(format!("open={open}"));
+    }
+    if q.is_empty() { "/tree".to_string() } else { format!("/tree?{}", q.join("&")) }
+}
+
+const DEFAULT_OPEN: &str = "class";
+
+/// Flatten the tree into start/species/end items, marking each animal's path.
+fn tree_items(
+    nodes: &[crate::phylo::Node],
+    path: &mut Vec<&'static str>,
+    depth_open: usize,
+    a: Option<&'static Animal>,
+    b: Option<&'static Animal>,
+    open_key: &str,
+    out: &mut Vec<TreeItem>,
+) {
+    let compare = a.zip(b).map(|(a, b)| crate::phylo::Comparison::new(a, b));
+    for n in nodes {
+        path.push(n.name);
+        let on = |x: Option<&Animal>| x.is_some_and(|x| x.taxonomy.ranks()[..path.len()] == path[..]);
+        let (on_a, on_b) = (on(a), on(b));
+        let class = match (on_a, on_b && a.is_some()) {
+            (true, true) => "shared",
+            (true, false) => "path-a",
+            (false, true) => "path-b",
+            _ => "",
+        };
+        match n.animal {
+            Some(animal) => {
+                let badge = match (on_a, on_b) {
+                    (true, true) => "A and B",
+                    (true, false) => "A",
+                    (false, true) => "B",
+                    _ => "",
+                };
+                // Picking from the tree: the first pick sets A, the next sets B.
+                let compare_href = match (a, b) {
+                    (Some(x), _) if x.common_name == animal.common_name => String::new(),
+                    (Some(x), _) => tree_href(Some(x), Some(animal), open_key),
+                    (None, _) => tree_href(Some(animal), None, open_key),
+                };
+                out.push(TreeItem {
+                    kind: "leaf",
+                    rank: n.rank(),
+                    name: n.name,
+                    count: 1,
+                    href: url(&slug(animal)),
+                    open: false,
+                    class,
+                    badge,
+                    icon: icon(animal),
+                    common: animal.common_name,
+                    compare_href,
+                });
+            }
+            None => {
+                let is_ancestor = compare.as_ref().is_some_and(|c| on_a && on_b && path.len() == c.shared);
+                out.push(TreeItem {
+                    kind: "open",
+                    rank: n.rank(),
+                    name: n.name,
+                    count: n.count,
+                    href: url(n.name),
+                    // Open down to the chosen rank, along the compared animals'
+                    // paths, and wherever there's only one branch to show.
+                    open: n.depth < depth_open || on_a || on_b || n.children.len() == 1,
+                    class,
+                    badge: if is_ancestor { "Common ancestor" } else { "" },
+                    icon: "",
+                    common: "",
+                    compare_href: String::new(),
+                });
+                tree_items(&n.children, path, depth_open, a, b, open_key, out);
+                out.push(TreeItem {
+                    kind: "close",
+                    rank: "",
+                    name: "",
+                    count: 0,
+                    href: String::new(),
+                    open: false,
+                    class: "",
+                    badge: "",
+                    icon: "",
+                    common: "",
+                    compare_href: String::new(),
+                });
+            }
+        }
+        path.pop();
+    }
+}
+
+fn side(a: &Animal) -> Side {
+    Side { slug: url(&slug(a)), name: a.common_name, sci: a.taxonomy.species, icon: icon(a), gc: group_class(group_of(a)) }
+}
+
+/// The comparison panel: a rank-by-rank table and a two-branch cladogram.
+fn compare_view(a: &'static Animal, b: &'static Animal, open_key: &str) -> CompareView {
+    let c = crate::phylo::Comparison::new(a, b);
+    let (ra, rb) = (a.taxonomy.ranks(), b.taxonomy.ranks());
+    let rows = (0..RANKS.len())
+        .map(|i| LadderRow {
+            rank: RANKS[i],
+            a: ra[i],
+            b: rb[i],
+            href_a: url(ra[i]),
+            href_b: url(rb[i]),
+            shared: i < c.shared,
+            split: i == c.shared,
+            italic: i >= 5,
+        })
+        .collect();
+
+    // Cladogram geometry, in SVG units: one column per rank.
+    let x = |i: usize| 60 + 112 * i as i32;
+    let (y_trunk, y_a, y_b) = (130, 72, 188);
+    let last = RANKS.len() - 1;
+    let mut lines = Vec::new();
+    let mut nodes = Vec::new();
+    let shared_end = c.shared.min(RANKS.len()) - 1;
+    lines.push(CladeLine { x1: x(0), y1: y_trunk, x2: x(shared_end), y2: y_trunk, class: "shared" });
+    for i in 0..c.shared {
+        let tip = i == last;
+        nodes.push(CladeNode {
+            x: x(i),
+            y: y_trunk,
+            class: if i == shared_end && !tip { "mrca" } else { "shared" },
+            label: ra[i],
+            lx: if tip { x(i) + 14 } else { x(i) },
+            ly: if tip { y_trunk + 5 } else { y_trunk - 14 },
+            anchor: if tip { "start" } else { "middle" },
+            italic: i >= 5,
+        });
+    }
+    if !c.same() {
+        let fork = x(shared_end);
+        lines.push(CladeLine { x1: fork, y1: y_a, x2: fork, y2: y_b, class: "fork" });
+        for (y, ranks, class) in [(y_a, ra, "a"), (y_b, rb, "b")] {
+            lines.push(CladeLine { x1: fork, y1: y, x2: x(last), y2: y, class });
+            for i in c.shared..RANKS.len() {
+                let tip = i == last;
+                let above = class == "a";
+                nodes.push(CladeNode {
+                    x: x(i),
+                    y,
+                    class,
+                    label: ranks[i],
+                    lx: if tip { x(i) + 14 } else { x(i) },
+                    ly: if tip { y + 5 } else if above { y - 14 } else { y + 24 },
+                    anchor: if tip { "start" } else { "middle" },
+                    italic: i >= 5,
+                });
+            }
+        }
+    }
+    let (leaf_a, leaf_b) = if c.same() {
+        ((x(last) + 14, y_trunk + 24), (0, 0))
+    } else {
+        ((x(last) + 14, y_a - 12), (x(last) + 14, y_b + 22))
+    };
+
+    CompareView {
+        a: side(a),
+        b: side(b),
+        shared: c.shared,
+        same: c.same(),
+        ancestor: c.common_ancestor().map(|(rank, name)| (rank, name, url(name))),
+        split: c.split(),
+        relatives: c.relatives(),
+        note: c.note(),
+        rows,
+        axis: RANKS.iter().enumerate().map(|(i, r)| (x(i), *r)).collect(),
+        lines,
+        nodes,
+        leaf_a,
+        leaf_b,
+        swap_href: tree_href(Some(b), Some(a), open_key),
+    }
+}
+
+async fn tree_page(Query(p): Query<TreeParams>) -> Response {
+    let open_key = p
+        .open
+        .as_deref()
+        .map(str::to_lowercase)
+        .and_then(|o| RANKS.iter().find(|r| r.to_lowercase() == o).map(|r| r.to_lowercase()))
+        .unwrap_or_else(|| DEFAULT_OPEN.to_string());
+    let open_key: &'static str = match open_key.as_str() {
+        "kingdom" => "kingdom",
+        "phylum" => "phylum",
+        "order" => "order",
+        "family" => "family",
+        "genus" => "genus",
+        "species" => "species",
+        _ => "class",
+    };
+    let depth_open = RANKS.iter().position(|r| r.to_lowercase() == open_key).unwrap_or(2);
+
+    let mut missing = Vec::new();
+    let mut lookup = |s: &Option<String>| {
+        let s = s.as_deref().map(str::trim).filter(|s| !s.is_empty())?;
+        let found = by_slug(s);
+        if found.is_none() {
+            missing.push(s.to_string());
+        }
+        found
+    };
+    let (mut a, mut b) = (lookup(&p.a), lookup(&p.b));
+    if a.is_none() {
+        (a, b) = (b, None);
+    }
+
+    let mut items = Vec::new();
+    tree_items(&crate::phylo::tree(), &mut Vec::new(), depth_open, a, b, open_key, &mut items);
+
+    let depths = RANKS
+        .iter()
+        .map(|r| {
+            let key = r.to_lowercase();
+            let label = match *r {
+                "Kingdom" => "Collapse all",
+                "Phylum" => "Phyla",
+                "Class" => "Classes",
+                "Order" => "Orders",
+                "Family" => "Families",
+                "Genus" => "Genera",
+                _ => "Expand all",
+            };
+            DepthLink { label, href: tree_href(a, b, &key), on: key == open_key }
+        })
+        .collect();
+
+    let mut sorted: Vec<&Animal> = database::all().collect();
+    sorted.sort_by_key(|x| x.common_name);
+    let is = |x: &Animal, y: Option<&Animal>| y.is_some_and(|y| y.common_name == x.common_name);
+    let choices = sorted
+        .into_iter()
+        .map(|x| AnimalChoice { slug: slug(x), name: x.common_name, sel_a: is(x, a), sel_b: is(x, b) })
+        .collect();
+
+    let examples = [
+        ("dog", "lion"),
+        ("blue-whale", "whale-shark"),
+        ("tyrannosaurus-rex", "bald-eagle"),
+        ("nile-crocodile", "saltwater-crocodile"),
+        ("western-honey-bee", "leafcutter-ant"),
+        ("human", "common-octopus"),
+    ]
+    .into_iter()
+    .filter_map(|(x, y)| {
+        let (x, y) = (by_slug(x)?, by_slug(y)?);
+        Some(ExamplePair { href: tree_href(Some(x), Some(y), open_key), label: format!("{} vs {}", x.common_name, y.common_name) })
+    })
+    .collect();
+
+    render(&TreeTpl {
+        active: "tree",
+        items,
+        depths,
+        choices,
+        open_key,
+        compare: a.zip(b).map(|(a, b)| compare_view(a, b, open_key)),
+        picking_b: a.filter(|_| b.is_none()).map(|a| a.common_name),
+        missing,
+        examples,
+        clear_href: tree_href(None, None, open_key),
+    })
 }
 
 // ---------- JSON API ----------
@@ -1529,6 +1876,8 @@ mod tests {
         let mut paths: Vec<String> = [
             "/", "/explore", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
             "/classify", "/classify?a=nny", "/classify?a=nnnnnn", "/groups", "/tree", "/rank/Carnivora",
+            "/tree?open=species", "/tree?open=kingdom", "/tree?a=dog", "/tree?a=dog&b=lion", "/tree?a=lion&b=lion",
+            "/tree?a=nope&b=dog&open=nonsense",
             "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/htmx.min.js",
             "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz", "/quiz", "/daily",
             "/quiz/play", "/quiz/play?mode=silhouette&level=hard", "/quiz/play?mode=traits&level=medium",
