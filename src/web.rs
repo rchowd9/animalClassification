@@ -18,6 +18,7 @@ use tower_http::trace::TraceLayer;
 
 use crate::animal::Animal;
 use crate::compare::{self, Measure};
+use crate::conservation::{self, Assessment};
 use crate::database::insects::{self, InsectOrder};
 use crate::physical::LengthType;
 use crate::taxonomy::RANKS;
@@ -430,6 +431,19 @@ struct AnimalView {
     events: &'static [&'static str],
     notable: &'static [&'static str],
     relatives: Option<Relatives>,
+    conservation: Option<ConservationView>,
+    conservation_notice: Option<String>,
+    cites_url: String,
+}
+
+struct ConservationView {
+    category: String,
+    category_code: String,
+    population_trend: String,
+    assessment_date: String,
+    threats: Vec<String>,
+    source_url: String,
+    threatened: bool,
 }
 
 #[derive(Template)]
@@ -452,7 +466,11 @@ fn stat(a: &Animal, m: Measure, label: &'static str) -> Stat {
     Stat { label, value, rank, note: "Not ranked".to_string() }
 }
 
-fn animal_view(a: &'static Animal) -> AnimalView {
+fn animal_view(
+    a: &'static Animal,
+    conservation: Option<Assessment>,
+    conservation_notice: Option<String>,
+) -> AnimalView {
     let p = &a.physical;
     let t = &a.traits;
     let g = group_of(a);
@@ -523,12 +541,44 @@ fn animal_view(a: &'static Animal) -> AnimalView {
         events: a.history.events,
         notable: t.notable,
         relatives,
+        conservation: conservation.map(|c| ConservationView {
+            category: c.category,
+            category_code: c.category_code,
+            population_trend: c.population_trend.unwrap_or_else(|| "Not reported".to_string()),
+            assessment_date: c.assessment_date.unwrap_or_else(|| "Not reported".to_string()),
+            threats: c.threats,
+            source_url: c.source_url(),
+            threatened: c.is_threatened(),
+        }),
+        conservation_notice,
+        cites_url: format!(
+            "https://checklist.cites.org/#/en/search/output_layout=alphabetical&level_of_listing=0&show_synonyms=1&show_author=1&scientific_name={}",
+            url(a.taxonomy.species)
+        ),
     }
 }
 
 async fn animal_page(Path(s): Path<String>) -> Response {
     match by_slug(&s) {
-        Some(a) => render(&AnimalTpl { active: "", a: animal_view(a) }),
+        Some(a) => {
+            let (assessment, notice) = match conservation::lookup(a).await {
+                Ok(Some(assessment)) => (Some(assessment), None),
+                Ok(None) => (
+                    None,
+                    Some("No IUCN assessment was found for this scientific name.".to_string()),
+                ),
+                Err(error) => {
+                    if !error.starts_with("Live IUCN lookup is not configured") {
+                        tracing::warn!(species = a.taxonomy.species, %error, "IUCN lookup failed");
+                    }
+                    (None, Some(error))
+                }
+            };
+            render(&AnimalTpl {
+                active: "",
+                a: animal_view(a, assessment, notice),
+            })
+        }
         None => not_found(
             &format!("No animal called \"{s}\"."),
             cards(database::suggest(&s.replace('-', " "))),

@@ -63,25 +63,20 @@ pub async fn lookup(animal: &Animal) -> Result<Option<Assessment>, String> {
             .expect("valid IUCN API client configuration")
     });
 
-    let summary = get_json(client, authorization.clone(), "taxa/scientific_name")
-        .query(&query)
-        .send()
-        .await
-        .and_then(check_response)
-        .await?;
+    let summary = send_json(
+        get_json(client, authorization.clone(), "taxa/scientific_name").query(&query),
+    )
+    .await?;
     let Some((assessment_id, taxon_id)) = latest_assessment(&summary)? else {
         return Ok(None);
     };
 
     wait_for_request_slot().await;
-    let details = get_json(
+    let details = send_json(get_json(
         client,
         authorization,
         &format!("assessment/{assessment_id}"),
-    )
-    .send()
-    .await
-    .and_then(check_response)
+    ))
     .await?;
 
     parse_assessment(assessment_id, taxon_id, &details).map(Some)
@@ -97,9 +92,11 @@ fn get_json(
         .header(AUTHORIZATION, authorization)
 }
 
-async fn check_response(
-    response: reqwest::Response,
-) -> Result<Value, String> {
+async fn send_json(builder: reqwest::RequestBuilder) -> Result<Value, String> {
+    let response = builder
+        .send()
+        .await
+        .map_err(|e| format!("IUCN API request failed: {e}"))?;
     let status = response.status();
     if status == reqwest::StatusCode::UNAUTHORIZED || status == reqwest::StatusCode::FORBIDDEN {
         return Err("IUCN rejected the configured API token.".to_string());
