@@ -128,8 +128,10 @@ ul.facts-list li { margin: .3rem 0; }
 .bar-row .pos { color: var(--text-2); font-size: .85rem; text-align: right; font-variant-numeric: tabular-nums; }
 .bar-row .nm { font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar-row .nm .dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; background: var(--gc); margin-right: .4rem; }
-.bar-row .track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; }
-.bar-row .fill { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.bar-row .track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; overflow: hidden; }
+/* The bar is an SVG rect whose width is the value in percent (viewBox is 100 wide). */
+.bar-row .fill { display: block; width: 100%; height: 100%; }
+.bar-row .fill rect { fill: var(--bar); }
 .bar-row .val { font-size: .85rem; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .bar-row .tip { display: none; position: absolute; left: 17rem; top: -2.6rem; z-index: 5; background: var(--text); color: var(--bg); padding: .4rem .7rem; border-radius: 8px; font-size: .82rem; white-space: nowrap; pointer-events: none; }
 .bar-row:hover .tip, .bar-row:focus .tip { display: block; }
@@ -153,8 +155,10 @@ ul.facts-list li { margin: .3rem 0; }
 
 /* Classifier */
 .quiz { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 2rem; box-shadow: var(--shadow); max-width: 44rem; }
-.progress { height: 6px; background: var(--track); border-radius: 99px; overflow: hidden; margin: .4rem 0 1.4rem; }
-.progress span { display: block; height: 100%; background: var(--brand); }
+progress.progress { display: block; width: 100%; height: 6px; margin: .4rem 0 1.4rem; border: none; border-radius: 99px; overflow: hidden; background: var(--track); color: var(--brand); -webkit-appearance: none; appearance: none; }
+progress.progress::-webkit-progress-bar { background: var(--track); }
+progress.progress::-webkit-progress-value { background: var(--brand); }
+progress.progress::-moz-progress-bar { background: var(--brand); }
 .question { font-size: 1.4rem; font-weight: 600; margin: 0 0 1.4rem; }
 .answers { display: flex; gap: .8rem; flex-wrap: wrap; }
 ol.recap { color: var(--text-2); padding-left: 1.2rem; }

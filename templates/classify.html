@@ -13,9 +13,7 @@
     <p><a class="btn" href="/classify">Classify another</a></p>
   {% else if let Some(q) = next %}
     <div class="muted">Question {{ q.number }} of up to {{ q.total }}</div>
-    <div class="progress" role="progressbar" aria-valuenow="{{ q.percent }}" aria-valuemin="0" aria-valuemax="100">
-      <span style="width:{{ q.percent }}%"></span>
-    </div>
+    <progress class="progress" value="{{ q.percent }}" max="100" aria-label="Progress">{{ q.percent }}%</progress>
     <p class="question">{{ q.question }}</p>
     <div class="answers">
       <a class="btn big" href="/classify?a={{ answers }}y">Yes</a>
