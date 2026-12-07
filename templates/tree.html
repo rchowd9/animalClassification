@@ -1,11 +1,110 @@
 {% extends "base.html" %}
-{% block title %}Taxonomy tree{% endblock %}
+{% block title %}Tree of life{% endblock %}
 {% block content %}
-<h1>Taxonomy tree</h1>
-<p class="muted">Kingdom → phylum → class → order → family → genus → species. Click any rank to see its animals.</p>
-<div class="tree">
-  {% for l in lines %}
-  <div style="margin-left:{{ l.indent }}rem"><span class="rank">{{ l.rank }}</span>{% if let Some(sp) = l.species %}<a href="/animal/{{ sp.slug }}"><i>{{ l.value }}</i></a> <span class="muted">{{ sp.icon }} {{ sp.name }}</span>{% else %}<a href="/rank/{{ l.href }}">{{ l.value }}</a>{% endif %}</div>
-  {% endfor %}
+<h1>🌳 Tree of life</h1>
+<p class="muted">Every animal in the database, branching from kingdom down to species. Click a group to open or close it,
+  or pick two animals to see where their family lines meet.</p>
+
+<section class="panel compare-panel">
+  <h2>Compare two animals</h2>
+  <form method="get" action="/tree" class="pair-form">
+    <label>Animal A
+      <select name="a">
+        <option value="">Choose…</option>
+        {% for c in choices %}<option value="{{ c.slug }}"{% if c.sel_a %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Animal B
+      <select name="b">
+        <option value="">Choose…</option>
+        {% for c in choices %}<option value="{{ c.slug }}"{% if c.sel_b %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if open_key != "class" %}<input type="hidden" name="open" value="{{ open_key }}">{% endif %}
+    <button class="btn" type="submit">Compare</button>
+  </form>
+  {% for m in missing %}<p class="notice">“{{ m }}” isn't in the database.</p>{% endfor %}
+  {% if let Some(name) = picking_b %}
+  <p class="notice">Now pick a second animal to compare with the {{ name|lower }}, above or with a “compare” link in the tree.</p>
+  {% endif %}
+
+  {% if let Some(c) = compare %}
+  <div class="pair-head">
+    <a class="pair-side {{ c.a.gc }}" href="/animal/{{ c.a.slug }}"><span class="tag">A</span><span class="emoji" aria-hidden="true">{{ c.a.icon }}</span><span><strong>{{ c.a.name }}</strong><span class="sci">{{ c.a.sci }}</span></span></a>
+    <a class="swap" href="{{ c.swap_href }}" title="Swap A and B" aria-label="Swap A and B">⇄</a>
+    <a class="pair-side {{ c.b.gc }}" href="/animal/{{ c.b.slug }}"><span class="tag">B</span><span class="emoji" aria-hidden="true">{{ c.b.icon }}</span><span><strong>{{ c.b.name }}</strong><span class="sci">{{ c.b.sci }}</span></span></a>
+  </div>
+
+  <p class="pair-summary">
+    {% if c.same %}
+    That's the same animal twice: it shares all 7 ranks with itself.
+    {% else %}
+    They share <strong>{{ c.shared }} of 7</strong> ranks.
+    {% if let Some((rank, name, href)) = c.ancestor %}Their closest shared group is the {{ rank|lower }}
+    <a href="/rank/{{ href }}"><strong>{{ name }}</strong></a>, which has {{ c.relatives }} animals in this database.{% endif %}
+    {% if let Some((rank, x, y)) = c.split %}Their lines split at the <strong>{{ rank|lower }}</strong> level: {{ x }} (A) vs {{ y }} (B).{% endif %}
+    {% endif %}
+  </p>
+
+  <figure class="clade">
+    <svg viewBox="0 0 900 236" role="img" aria-label="Family tree of {{ c.a.name }} and {{ c.b.name }}">
+      {% for (x, r) in c.axis %}<text class="axis" x="{{ x }}" y="22" text-anchor="middle">{{ r }}</text><line class="grid" x1="{{ x }}" y1="32" x2="{{ x }}" y2="214"></line>{% endfor %}
+      {% for l in c.lines %}<line class="{{ l.class }}" x1="{{ l.x1 }}" y1="{{ l.y1 }}" x2="{{ l.x2 }}" y2="{{ l.y2 }}"></line>{% endfor %}
+      {% for n in c.nodes %}<circle class="{{ n.class }}" cx="{{ n.x }}" cy="{{ n.y }}" r="{% if n.class == "mrca" %}8{% else %}5{% endif %}"></circle><text class="lbl{% if n.italic %} it{% endif %}" x="{{ n.lx }}" y="{{ n.ly }}" text-anchor="{{ n.anchor }}">{{ n.label }}</text>{% endfor %}
+      {% if c.same %}
+      <text class="leaf" x="{{ c.leaf_a.0 }}" y="{{ c.leaf_a.1 }}">A and B · {{ c.a.name }}</text>
+      {% else %}
+      <text class="leaf" x="{{ c.leaf_a.0 }}" y="{{ c.leaf_a.1 }}">A · {{ c.a.name }}</text>
+      <text class="leaf" x="{{ c.leaf_b.0 }}" y="{{ c.leaf_b.1 }}">B · {{ c.b.name }}</text>
+      {% endif %}
+    </svg>
+    <figcaption><span class="key shared"></span> Shared ancestors <span class="key mrca"></span> Closest shared group <span class="key own"></span> Separate lines</figcaption>
+  </figure>
+
+  <table class="lineage">
+    <thead><tr><th>Rank</th><th>A · {{ c.a.name }}</th><th>B · {{ c.b.name }}</th></tr></thead>
+    <tbody>
+      {% for r in c.rows %}
+      {% if r.shared %}
+      <tr class="shared"><th>{{ r.rank }}</th><td colspan="2"><a href="/rank/{{ r.href_a }}">{% if r.italic %}<i>{{ r.a }}</i>{% else %}{{ r.a }}{% endif %}</a> <span class="both">✓ shared</span></td></tr>
+      {% else %}
+      <tr class="{% if r.split %}split{% endif %}"><th>{{ r.rank }}{% if r.split %} <span class="both">split</span>{% endif %}</th>
+        <td><a href="/rank/{{ r.href_a }}">{% if r.italic %}<i>{{ r.a }}</i>{% else %}{{ r.a }}{% endif %}</a></td>
+        <td><a href="/rank/{{ r.href_b }}">{% if r.italic %}<i>{{ r.b }}</i>{% else %}{{ r.b }}{% endif %}</a></td></tr>
+      {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if let Some(n) = c.note %}<p class="caveat"><strong>Evolution note:</strong> {{ n }}</p>{% endif %}
+  <p><a href="{{ clear_href }}">Clear comparison</a></p>
+  {% else %}
+  <p class="muted examples">Try:
+    {% for e in examples %}<a class="chip" href="{{ e.href }}">{{ e.label }}</a> {% endfor %}
+  </p>
+  {% endif %}
+</section>
+
+<div class="tree-controls">
+  <span class="muted">Show down to:</span>
+  <div class="tabs">{% for d in depths %}<a href="{{ d.href }}"{% if d.on %} class="on"{% endif %}>{{ d.label }}</a>{% endfor %}</div>
 </div>
+{% if compare.is_some() %}
+<p class="legend"><span class="key shared"></span> Shared ancestors of A and B <span class="key own"></span> A's or B's own line</p>
+{% endif %}
+
+<ul class="phylo">
+  {% for n in items %}
+  {% if n.kind == "open" %}
+  <li class="{{ n.class }}"><details{% if n.open %} open{% endif %}><summary><span class="rank">{{ n.rank }}</span><span class="nm">{{ n.name }}</span><span class="count" title="Species in this group">{{ n.count }}</span>{% if !n.badge.is_empty() %}<span class="badge">{{ n.badge }}</span>{% endif %}<a class="go" href="/rank/{{ n.href }}" aria-label="List every animal in {{ n.name }}">list</a></summary><ul>
+  {% else if n.kind == "leaf" %}
+  <li class="leaf {{ n.class }}"><a href="/animal/{{ n.href }}"><span class="emoji" aria-hidden="true">{{ n.icon }}</span><i>{{ n.name }}</i> <span class="common">{{ n.common }}</span></a>{% if !n.badge.is_empty() %}<span class="badge">{{ n.badge }}</span>{% endif %}{% if !n.compare_href.is_empty() %}<a class="go" href="{{ n.compare_href }}">{% if picking_b.is_some() || compare.is_some() %}compare with A{% else %}compare{% endif %}</a>{% endif %}</li>
+  {% else %}
+  </ul></details></li>
+  {% endif %}
+  {% endfor %}
+</ul>
+
+<p class="muted caveat-general">This tree is built from the seven traditional (Linnaean) ranks in the database. It shows how animals
+  are grouped, not measured evolutionary distances, and every group here has the same number of steps. Where the two differ,
+  for example birds and dinosaurs, comparisons point it out.</p>
 {% endblock %}

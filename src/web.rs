@@ -413,6 +413,7 @@ struct Relatives {
 }
 
 struct AnimalView {
+    slug: String,
     name: &'static str,
     sci: &'static str,
     icon: &'static str,
@@ -524,6 +525,7 @@ fn animal_view(
     });
 
     AnimalView {
+        slug: url(&slug(a)),
         name: a.common_name,
         sci: a.taxonomy.species,
         icon: icon(a),
@@ -1333,7 +1335,7 @@ fn compare_view(a: &'static Animal, b: &'static Animal, open_key: &str) -> Compa
     let last = RANKS.len() - 1;
     let mut lines = Vec::new();
     let mut nodes = Vec::new();
-    let shared_end = c.shared.min(RANKS.len()) - 1;
+    let shared_end = c.shared.clamp(1, RANKS.len()) - 1;
     lines.push(CladeLine { x1: x(0), y1: y_trunk, x2: x(shared_end), y2: y_trunk, class: "shared" });
     for i in 0..c.shared {
         let tip = i == last;
@@ -2051,6 +2053,34 @@ mod tests {
         assert!(body.contains("You got it"));
         assert!(body.contains(&format!("<h2>{}</h2>", answer.common_name)));
         assert!(cookie.contains(&format!("daily_streak={today}.1.1")));
+    }
+
+    #[tokio::test]
+    async fn tree_expands_collapses_and_highlights_shared_ancestors() {
+        let opened = |body: &str| body.matches("<details open>").count();
+        let (_, _, collapsed) = get("/tree?open=kingdom").await;
+        let (_, _, default) = get("/tree").await;
+        let (_, _, expanded) = get("/tree?open=species").await;
+        assert!(opened(&collapsed) < opened(&default) && opened(&default) < opened(&expanded));
+        assert_eq!(expanded.matches("<details").count(), opened(&expanded), "expand all leaves nothing closed");
+        assert_eq!(default.matches("<li class=\"leaf").count(), database::all().count());
+
+        let (_, _, body) = get("/tree?a=dog&b=lion").await;
+        assert!(body.contains("They share <strong>4 of 7</strong>"));
+        assert!(body.contains("Common ancestor"));
+        assert!(body.contains("Canidae (A) vs Felidae (B)"));
+        assert!(body.contains("<svg"));
+        // Kingdom, phylum, class and order are shared; the families are each animal's own line.
+        assert_eq!(body.matches("<li class=\"shared\">").count(), 4);
+        assert_eq!(body.matches("<li class=\"path-a\">").count(), 2);
+        assert!(body.contains("href=\"/tree?a=lion&amp;b=dog\"") || body.contains("href=\"/tree?a=lion&b=dog\""), "swap link");
+
+        let (_, _, body) = get("/tree?a=tyrannosaurus-rex&b=bald-eagle").await;
+        assert!(body.contains("living dinosaurs"));
+
+        let (status, _, body) = get("/tree?a=unicorn").await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains("in the database"));
     }
 
     #[tokio::test]

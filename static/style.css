@@ -237,3 +237,78 @@ ol.clue-list .k { color: var(--text-2); font-size: .85rem; padding-top: .1rem; }
 ol.clue-list li.locked { color: var(--text-2); background: transparent; border: 1px dashed var(--line); }
 .notice { background: var(--surface-2); border-left: 4px solid var(--brand); border-radius: 8px; padding: .6rem .9rem; margin: 0 0 1rem; font-weight: 600; }
 form.suggest button.chip { border: none; cursor: pointer; font: inherit; font-weight: 600; margin-left: .3rem; }
+
+/* ---------- tree of life ---------- */
+.compare-panel { margin: 1.2rem 0 1.6rem; }
+.pair-form { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; }
+.pair-form label { display: grid; gap: .3rem; font-size: .9rem; font-weight: 650; flex: 1 1 14rem; }
+.pair-form select { min-height: 2.8rem; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
+.compare-panel .notice { margin: 1rem 0 0; }
+.examples { margin: 1rem 0 0; line-height: 2.2; }
+.examples .chip { text-decoration: none; }
+.examples .chip:hover { outline: 1px solid var(--brand); }
+.pair-head { display: grid; grid-template-columns: 1fr auto 1fr; gap: .8rem; align-items: center; margin: 1.3rem 0 .8rem; }
+.pair-side { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; border: 1px solid var(--line); border-left: 5px solid var(--gc); border-radius: 12px; text-decoration: none; color: var(--text) !important; }
+.pair-side .emoji { font-size: 2rem; }
+.pair-side .sci { display: block; font-size: .88rem; }
+.pair-side .tag, .phylo .badge { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 99px; background: var(--text); color: var(--bg); font-size: .78rem; font-weight: 700; }
+.swap { font-size: 1.4rem; text-decoration: none; padding: .2rem .5rem; border-radius: 8px; }
+.swap:hover { background: var(--surface-2); }
+.pair-summary { font-size: 1.05rem; margin: .4rem 0 1rem; }
+.clade { margin: 0 0 1rem; background: var(--surface-2); border-radius: 12px; padding: .6rem .8rem .8rem; }
+.clade svg { width: 100%; height: auto; display: block; font-family: inherit; }
+.clade .axis { font-size: 12px; fill: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+.clade line.grid { stroke: var(--line); stroke-dasharray: 2 4; }
+.clade line.shared { stroke: var(--brand); stroke-width: 5; stroke-linecap: round; }
+.clade line.a, .clade line.b, .clade line.fork { stroke: var(--text-2); stroke-width: 2; }
+.clade circle { fill: var(--surface); stroke: var(--text-2); stroke-width: 2; }
+.clade circle.shared { fill: var(--brand); stroke: var(--brand); }
+.clade circle.mrca { fill: var(--surface); stroke: var(--brand); stroke-width: 4; }
+.clade .lbl { font-size: 13px; fill: var(--text); }
+.clade .lbl.it { font-style: italic; }
+.clade .leaf { font-size: 13px; font-weight: 700; fill: var(--text); }
+.clade figcaption, .legend { font-size: .85rem; color: var(--text-2); display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.clade figcaption { margin-top: .4rem; }
+.key { display: inline-block; width: 1.4rem; height: .35rem; border-radius: 3px; margin-left: .6rem; }
+.key:first-child { margin-left: 0; }
+.key.shared { background: var(--brand); height: .45rem; }
+.key.mrca { width: .8rem; height: .8rem; border-radius: 50%; border: 3px solid var(--brand); }
+.key.own { background: var(--text-2); height: .2rem; }
+@media (prefers-color-scheme: dark) { .clade line.shared, .key.shared { stroke: #4fae87; background: #4fae87; } .clade circle.shared { fill: #4fae87; stroke: #4fae87; } .clade circle.mrca, .key.mrca { stroke: #4fae87; border-color: #4fae87; } }
+table.lineage { width: 100%; border-collapse: collapse; font-size: .95rem; }
+table.lineage th, table.lineage td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--line); }
+table.lineage thead th { font-size: .8rem; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+table.lineage tbody th { font-weight: 500; color: var(--text-2); width: 7.5rem; }
+table.lineage tr.shared td, table.lineage tr.shared th { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+table.lineage tr.split th, table.lineage tr.split td { border-top: 2px solid var(--text); }
+table.lineage .both { font-size: .78rem; color: var(--text-2); margin-left: .4rem; }
+.caveat { background: var(--surface-2); border-left: 4px solid var(--g-amphibian); border-radius: 8px; padding: .7rem 1rem; margin: 1rem 0; }
+.tree-controls { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.tree-controls .tabs { margin: .4rem 0; }
+.legend { margin: 0 0 .6rem; }
+ul.phylo, ul.phylo ul { list-style: none; margin: 0; padding: 0; }
+ul.phylo { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: .8rem 1rem; box-shadow: var(--shadow); }
+ul.phylo ul { margin-left: .95rem; padding-left: 1rem; border-left: 1px solid var(--line); }
+ul.phylo li { position: relative; margin: 1px 0; }
+ul.phylo ul > li::before { content: ""; position: absolute; left: -1rem; top: 1.05rem; width: .8rem; border-top: 1px solid var(--line); }
+ul.phylo summary { display: flex; align-items: center; gap: .55rem; padding: .3rem .6rem; border-radius: 8px; cursor: pointer; list-style: none; }
+ul.phylo summary::-webkit-details-marker { display: none; }
+ul.phylo summary::before { content: "▸"; color: var(--text-2); width: .8rem; transition: transform .15s ease; }
+ul.phylo details[open] > summary::before { transform: rotate(90deg); }
+ul.phylo summary:hover { background: var(--surface-2); }
+ul.phylo summary:focus-visible { outline: 2px solid var(--brand); }
+ul.phylo .rank { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); min-width: 4.3rem; }
+ul.phylo .nm { font-weight: 600; }
+ul.phylo .count { font-size: .75rem; color: var(--text-2); background: var(--surface-2); border-radius: 99px; padding: 0 .5rem; font-variant-numeric: tabular-nums; }
+ul.phylo .go { font-size: .8rem; margin-left: auto; opacity: .7; }
+ul.phylo summary:hover .go, ul.phylo li.leaf:hover .go { opacity: 1; }
+ul.phylo li.leaf { display: flex; align-items: center; gap: .5rem; padding: .25rem .6rem 0.25rem 1.95rem; border-radius: 8px; }
+ul.phylo li.leaf > a:first-child { text-decoration: none; color: var(--text) !important; }
+ul.phylo li.leaf .common { color: var(--text-2); font-size: .9rem; }
+ul.phylo li.leaf:hover { background: var(--surface-2); }
+ul.phylo li.shared > details > summary, ul.phylo li.leaf.shared { background: color-mix(in srgb, var(--brand) 15%, transparent); }
+ul.phylo li.path-a > details > summary, ul.phylo li.path-b > details > summary, ul.phylo li.leaf.path-a, ul.phylo li.leaf.path-b { box-shadow: inset 3px 0 0 var(--text-2); }
+ul.phylo li.shared > details > summary .nm, ul.phylo li.leaf.shared, ul.phylo li.leaf.path-a, ul.phylo li.leaf.path-b { font-weight: 700; }
+ul.phylo .badge { margin-left: .2rem; }
+.caveat-general { font-size: .88rem; margin-top: 1rem; max-width: 52rem; }
+@media (max-width: 640px) { .pair-head { grid-template-columns: 1fr; } .swap { justify-self: center; } }

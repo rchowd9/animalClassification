@@ -7,6 +7,7 @@ mod conservation;
 mod database;
 mod features;
 mod history;
+mod phylo;
 mod physical;
 mod quiz;
 mod taxonomy;
@@ -69,6 +70,13 @@ enum Command {
     },
     /// Today's mystery animal: one clue at a time, fewer clues = more points
     Daily,
+    /// Where two animals' family lines meet, e.g. `relate dog lion`
+    Relate {
+        /// First animal (quote names with spaces: "blue whale")
+        a: String,
+        /// Second animal
+        b: String,
+    },
     /// Run the website
     Serve {
         /// Port to listen on
@@ -108,6 +116,7 @@ fn main() {
         Command::History => print_timeline(),
         Command::Quiz { level } => play_quiz(level),
         Command::Daily => play_daily(),
+        Command::Relate { a, b } => relate(&a, &b),
         Command::Serve { port } => serve(port),
     }
 }
@@ -308,6 +317,37 @@ fn interactive() {
     }
 
     println!("Goodbye!");
+}
+
+/// Print two animals' ranks side by side, marking the ones they share.
+fn relate(a: &str, b: &str) {
+    let find = |name: &str| {
+        let found = database::find(name);
+        if found.is_none() {
+            let names: Vec<&str> = database::suggest(name).iter().map(|x| x.common_name).collect();
+            let hint = if names.is_empty() { String::new() } else { format!(" Did you mean: {}?", names.join(", ")) };
+            println!("\"{name}\" isn't in the database.{hint}");
+        }
+        found
+    };
+    let (Some(a), Some(b)) = (find(a), find(b)) else { return };
+    let c = phylo::Comparison::new(a, b);
+    let (ra, rb) = (a.taxonomy.ranks(), b.taxonomy.ranks());
+    println!("{:<9} {:<24} {}", "", a.common_name, b.common_name);
+    for (i, rank) in RANKS.iter().enumerate() {
+        if i < c.shared {
+            println!("{rank:<9} {:<24} (shared)", ra[i]);
+        } else {
+            let mark = if i == c.shared { "  <- split" } else { "" };
+            println!("{rank:<9} {:<24} {}{mark}", ra[i], rb[i]);
+        }
+    }
+    if let Some((rank, name)) = c.common_ancestor() {
+        println!("\nThey share {} of 7 ranks; closest shared group: {} {name}.", c.shared, rank.to_lowercase());
+    }
+    if let Some(note) = c.note() {
+        println!("Note: {note}");
+    }
 }
 
 /// Multiple-choice questions from clues, until the player types "q".
