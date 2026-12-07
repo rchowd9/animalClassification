@@ -54,7 +54,14 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 
 The search box searches as you type. A misspelled name ("girafe") gets "Did you mean" suggestions.
 The explore page combines filters; habitat and region currently search the same descriptive location field.
-Conservation assessments are not yet in the dataset, so that filter is shown as unavailable.
+
+Animal profiles can fetch the latest IUCN assessment live when `IUCN_API_TOKEN` is configured.
+Each profile lookup makes a limited, sequential API request, stores no assessment data, and highlights
+IUCN threatened categories (Vulnerable, Endangered and Critically Endangered). The Explore page does
+not bulk-query the Red List, so conservation filtering is disabled there. Profiles link to the CITES
+Checklist for international-trade listings instead of asserting an unverified appendix.
+Use of the IUCN API remains subject to its [Terms of Use](https://www.iucnredlist.org/terms/terms-of-use);
+the current API citation is IUCN 2026, Red List version 2026-2.
 
 ## Quiz
 

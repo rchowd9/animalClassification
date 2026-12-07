@@ -3,6 +3,7 @@
   --bg: #f6f4ee; --surface: #ffffff; --surface-2: #efece3; --line: #e3ded1;
   --text: #191919; --text-2: #5c5c5c; --brand: #1f5c45; --brand-ink: #ffffff;
   --bar: #257de0; --track: #eceae3; --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
+  --danger: #a12a1d; --danger-bg: #fff0ed;
   --g-mammal: #257de0; --g-reptile: #f47230; --g-bird: #00b894;
   --g-amphibian: #f2a600; --g-fish: #ee7fac; --g-invertebrate: #008a17; --g-unknown: #999;
 }
@@ -12,6 +13,7 @@
     --bg: #121212; --surface: #191919; --surface-2: #222; --line: #2e2e2e;
     --text: #efefef; --text-2: #9c9c9c; --brand: #2c7a5c; --brand-ink: #ffffff;
     --bar: #338ced; --track: #262626; --shadow: none;
+    --danger: #ff8a80; --danger-bg: #3a201e;
     --g-mammal: #338ced; --g-reptile: #e76624; --g-bird: #00a888;
     --g-amphibian: #d28e05; --g-fish: #e24d8b; --g-invertebrate: #0aac23;
   }
@@ -94,6 +96,10 @@ form.search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; 
 .profile-head .emoji { font-size: 3.5rem; line-height: 1; }
 .profile-head h1 { margin: 0; }
 .profile-head .chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .5rem; }
+.profile-head.threatened { outline: 2px solid var(--danger); }
+.conservation-panel.threatened { border-color: var(--danger); }
+.conservation-alert { color: var(--danger); font-weight: 700; }
+.threat-chip { color: var(--danger); background: var(--danger-bg); }
 .why { margin: .9rem 0 0; color: var(--text-2); }
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; align-items: start; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1.2rem 1.4rem; box-shadow: var(--shadow); }

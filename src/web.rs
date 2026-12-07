@@ -1583,7 +1583,7 @@ mod tests {
         assert!(body.contains("Dog"));
         assert!(!body.contains("Human"));
         assert!(body.contains("value=\"Fur\" selected"));
-        assert!(body.contains("Conservation assessments aren’t currently recorded"));
+        assert!(body.contains("IUCN lookups run per profile only"));
     }
 
     #[tokio::test]
