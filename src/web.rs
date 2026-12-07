@@ -547,6 +547,7 @@ fn animal_view(
         threatened: conservation.as_ref().is_some_and(Assessment::is_threatened),
         conservation: conservation.map(|c| {
             let source_url = c.source_url();
+            let threatened = c.is_threatened();
             ConservationView {
                 category: c.category,
                 category_code: c.category_code,
@@ -554,7 +555,7 @@ fn animal_view(
                 assessment_date: c.assessment_date.unwrap_or_else(|| "Not reported".to_string()),
                 threats: c.threats,
                 source_url,
-                threatened: c.is_threatened(),
+                threatened,
             }
         }),
         conservation_notice,
