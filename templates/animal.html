@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ a.name }}{% endblock %}
 {% block content %}
-<section class="profile-head {{ a.gc }}">
+<section class="profile-head {{ a.gc }}{% if a.threatened %} threatened{% endif %}">
   <span class="emoji" aria-hidden="true">{{ a.icon }}</span>
   <div>
     <h1>{{ a.name }}</h1>
@@ -24,6 +24,30 @@
   </div>
   {% endfor %}
 </div>
+
+<section class="panel conservation-panel{% if a.threatened %} threatened{% endif %}" style="margin-top:1.2rem">
+  <h2>Conservation</h2>
+  {% if let Some(c) = a.conservation %}
+    {% if c.threatened %}<p class="conservation-alert" role="status">IUCN threatened category: {{ c.category }}.</p>{% endif %}
+    <dl class="facts">
+      <dt>IUCN Red List</dt><dd><span class="chip{% if c.threatened %} threat-chip{% endif %}">{{ c.category }} ({{ c.category_code }})</span></dd>
+      <dt>Population trend</dt><dd>{{ c.population_trend }}</dd>
+      <dt>Assessment date</dt><dd>{{ c.assessment_date }}</dd>
+      {% if !c.threats.is_empty() %}
+      <dt>Threats</dt><dd><ul class="facts-list">{% for threat in c.threats %}<li>{{ threat }}</li>{% endfor %}</ul></dd>
+      {% else %}
+      <dt>Threats</dt><dd>No threat details were returned for this assessment.</dd>
+      {% endif %}
+    </dl>
+    <p class="muted">Fetched live from the IUCN Red List API; this assessment is not cached.
+      <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer">View assessment</a>.
+    </p>
+  {% else %}
+    <p>{{ a.conservation_notice.as_deref().unwrap_or("IUCN assessment unavailable.") }}</p>
+    <p class="muted">IUCN results are fetched live when an API token is configured; they are not cached.</p>
+  {% endif %}
+  <p><a href="{{ a.cites_url }}" target="_blank" rel="noopener noreferrer">Check this species in the CITES Checklist</a></p>
+</section>
 
 <div class="cols" style="margin-top:1.2rem">
   <section class="panel">

@@ -434,6 +434,7 @@ struct AnimalView {
     conservation: Option<ConservationView>,
     conservation_notice: Option<String>,
     cites_url: String,
+    threatened: bool,
 }
 
 struct ConservationView {
@@ -541,14 +542,18 @@ fn animal_view(
         events: a.history.events,
         notable: t.notable,
         relatives,
-        conservation: conservation.map(|c| ConservationView {
-            category: c.category,
-            category_code: c.category_code,
-            population_trend: c.population_trend.unwrap_or_else(|| "Not reported".to_string()),
-            assessment_date: c.assessment_date.unwrap_or_else(|| "Not reported".to_string()),
-            threats: c.threats,
-            source_url: c.source_url(),
-            threatened: c.is_threatened(),
+        threatened: conservation.as_ref().is_some_and(Assessment::is_threatened),
+        conservation: conservation.map(|c| {
+            let source_url = c.source_url();
+            ConservationView {
+                category: c.category,
+                category_code: c.category_code,
+                population_trend: c.population_trend.unwrap_or_else(|| "Not reported".to_string()),
+                assessment_date: c.assessment_date.unwrap_or_else(|| "Not reported".to_string()),
+                threats: c.threats,
+                source_url,
+                threatened: c.is_threatened(),
+            }
         }),
         conservation_notice,
         cites_url: format!(
