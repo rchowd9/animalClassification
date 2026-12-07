@@ -1340,14 +1340,16 @@ fn compare_view(a: &'static Animal, b: &'static Animal, open_key: &str) -> Compa
     lines.push(CladeLine { x1: x(0), y1: y_trunk, x2: x(shared_end), y2: y_trunk, class: "shared" });
     for i in 0..c.shared {
         let tip = i == last;
+        // The closest shared group's label sits left of its node, clear of the fork.
+        let mrca = i == shared_end && !tip;
         nodes.push(CladeNode {
             x: x(i),
             y: y_trunk,
-            class: if i == shared_end && !tip { "mrca" } else { "shared" },
+            class: if mrca { "mrca" } else { "shared" },
             label: ra[i],
-            lx: if tip { x(i) + 14 } else { x(i) },
-            ly: if tip { y_trunk + 5 } else { y_trunk - 14 },
-            anchor: if tip { "start" } else { "middle" },
+            lx: if tip { x(i) + 14 } else if mrca { x(i) - 14 } else { x(i) },
+            ly: if tip { y_trunk + 5 } else if mrca { y_trunk - 12 } else { y_trunk - 14 },
+            anchor: if tip { "start" } else if mrca { "end" } else { "middle" },
             italic: i >= 5,
         });
     }
