@@ -3,6 +3,7 @@ mod class;
 mod classes;
 mod classifier;
 mod compare;
+mod conservation;
 mod database;
 mod features;
 mod history;
