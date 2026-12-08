@@ -40,7 +40,7 @@ pub fn animal_matches_region(animal: &Animal, slug: &str) -> bool {
         "asia" => has(&["asia", "asian", "india", "indian", "china", "mongolia", "japan", "indonesia"]),
         "europe" => has(&["europe", "european", "mediterranean", "slovenia", "bosnia"]),
         "north-america" => has(&["north america", "united states", "north american", "canada", "alaska"]),
-        "central-america" => has(&["central america", "mexico", "panama", "costa rica"]),
+        "central-america" => has(&["central america", "central and south america", "mexico", "panama", "costa rica"]),
         "south-america" => has(&["south america", "south american", "amazon", "orinoco", "colombia", "ecuador", "brazil", "peru"]),
         "oceania" => has(&["australia", "tasmania", "new zealand", "pacific islands"]),
         "polar-regions" => has(&["antarctica", "antarctic", "arctic"]),
@@ -68,7 +68,7 @@ pub fn animal_matches_habitat(animal: &Animal, slug: &str) -> bool {
     }
 }
 
-pub fn facet(slugs: &[Facet], slug: &str) -> Option<&'static Facet> {
+pub fn facet(slugs: &'static [Facet], slug: &str) -> Option<&'static Facet> {
     slugs.iter().find(|f| f.slug == slug)
 }
 

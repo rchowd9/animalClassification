@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p class="muted"><a href="/places">Places</a> / {{ kind }}</p>
+<section class="hero">
+  <h1>{{ title }}</h1>
+  <p class="lead">{{ description }}</p>
+  <p><a class="btn ghost" href="/explore">Filter these animals further →</a></p>
+</section>
+<p class="muted">{{ cards.len() }} {% if cards.len() == 1 %}animal{% else %}animals{% endif %}</p>
+<div class="grid">{% for c in cards %}{% include "card.html" %}{% endfor %}</div>
+{% endblock %}

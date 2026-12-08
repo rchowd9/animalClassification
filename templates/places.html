@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Places{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Explore places</h1>
+  <p class="lead">Browse animals by broad world region or habitat type, using the habitat descriptions already in the database.</p>
+  <p class="muted">These are discovery tags, not precise range maps. Some species span multiple regions or habitats; country-level ranges and coordinates aren't available yet.</p>
+</section>
+
+<h2 class="sec">World regions</h2>
+<div class="place-grid">
+  {% for place in regions %}
+  <a class="place-card" href="{{ place.href }}">
+    <strong>{{ place.name }}</strong>
+    <span class="muted">{{ place.count }} animals</span>
+    <span class="place-description">{{ place.description }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<h2 class="sec">Habitats</h2>
+<div class="place-grid">
+  {% for place in habitats %}
+  <a class="place-card" href="{{ place.href }}">
+    <strong>{{ place.name }}</strong>
+    <span class="muted">{{ place.count }} animals</span>
+    <span class="place-description">{{ place.description }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

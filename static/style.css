@@ -65,6 +65,10 @@ form.search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; 
 .filter-unavailable select { color: var(--text-2); }
 .filter-unavailable small { color: var(--text-2); }
 .filter-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.place-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: .8rem; }
+.place-card { display: grid; gap: .25rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--text) !important; text-decoration: none; box-shadow: var(--shadow); }
+.place-card:hover { border-color: var(--brand); transform: translateY(-1px); }
+.place-description { color: var(--text-2); font-size: .85rem; }
 .btn { display: inline-block; padding: .7rem 1.2rem; font-size: 1rem; font-weight: 600; border: none; border-radius: 12px; background: var(--brand); color: var(--brand-ink) !important; text-decoration: none; cursor: pointer; }
 .btn:hover { filter: brightness(1.1); }
 .btn.ghost { background: var(--surface-2); color: var(--text) !important; }
