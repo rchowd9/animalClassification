@@ -69,6 +69,8 @@ form.search input:focus { outline: 2px solid var(--brand); outline-offset: 1px; 
 .place-card { display: grid; gap: .25rem; padding: 1rem 1.1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; color: var(--text) !important; text-decoration: none; box-shadow: var(--shadow); }
 .place-card:hover { border-color: var(--brand); transform: translateY(-1px); }
 .place-description { color: var(--text-2); font-size: .85rem; }
+.place-tags { display: flex; flex-wrap: wrap; gap: .45rem; }
+.place-tags a { text-decoration: none; }
 .btn { display: inline-block; padding: .7rem 1.2rem; font-size: 1rem; font-weight: 600; border: none; border-radius: 12px; background: var(--brand); color: var(--brand-ink) !important; text-decoration: none; cursor: pointer; }
 .btn:hover { filter: brightness(1.1); }
 .btn.ghost { background: var(--surface-2); color: var(--text) !important; }

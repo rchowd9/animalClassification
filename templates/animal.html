@@ -50,6 +50,14 @@
   <p><a href="{{ a.cites_url }}" target="_blank" rel="noopener noreferrer">Check this species in the CITES Checklist</a></p>
 </section>
 
+{% if !a.places.is_empty() %}
+<section class="panel" style="margin-top:1.2rem">
+  <h2>Explore its range and habitat</h2>
+  <p class="muted">Broad tags inferred from this profile's habitat description.</p>
+  <div class="place-tags">{% for place in a.places %}<a class="chip" href="{{ place.href }}">{{ place.label }}</a>{% endfor %}</div>
+</section>
+{% endif %}
+
 <div class="cols" style="margin-top:1.2rem">
   <section class="panel">
     <h2>Taxonomy</h2>

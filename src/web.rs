@@ -442,6 +442,12 @@ struct AnimalView {
     conservation_notice: Option<String>,
     cites_url: String,
     threatened: bool,
+    places: Vec<PlaceChip>,
+}
+
+struct PlaceChip {
+    href: String,
+    label: &'static str,
 }
 
 struct ConservationView {
@@ -530,6 +536,23 @@ fn animal_view(
             .collect();
         (!rel.is_empty()).then(|| Relatives { rank: RANKS[i].to_lowercase(), value: ranks[i], cards: cards(rel) })
     });
+    let places = geography::REGIONS
+        .iter()
+        .filter(|facet| geography::animal_matches_region(a, facet.slug))
+        .map(|facet| PlaceChip {
+            href: format!("/region/{}", facet.slug),
+            label: facet.label,
+        })
+        .chain(
+            geography::HABITATS
+                .iter()
+                .filter(|facet| geography::animal_matches_habitat(a, facet.slug))
+                .map(|facet| PlaceChip {
+                    href: format!("/habitat/{}", facet.slug),
+                    label: facet.label,
+                }),
+        )
+        .collect();
 
     AnimalView {
         slug: url(&slug(a)),
@@ -570,6 +593,7 @@ fn animal_view(
             "https://checklist.cites.org/#/en/search/output_layout=alphabetical&level_of_listing=0&show_synonyms=1&show_author=1&scientific_name={}",
             url(a.taxonomy.species)
         ),
+        places,
     }
 }
 
@@ -2340,6 +2364,13 @@ mod tests {
         assert!(body.contains("Osborn, 1905"));
         assert!(body.contains("Extinct"));
         assert!(body.contains("Forward-facing eyes"));
+    }
+
+    #[tokio::test]
+    async fn animal_profiles_link_to_inferred_region_and_habitat_pages() {
+        let (_, _, body) = get("/animal/axolotl").await;
+        assert!(body.contains("href=\"/region/north-america\""));
+        assert!(body.contains("href=\"/habitat/freshwater\""));
     }
 
     #[tokio::test]
