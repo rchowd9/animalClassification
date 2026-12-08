@@ -5,7 +5,7 @@
 
 use askama::Template;
 use axum::extract::{Path, Query};
-use axum::http::{header, HeaderValue, StatusCode};
+use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
@@ -22,6 +22,7 @@ use crate::conservation::{self, Assessment};
 use crate::database::insects::{self, InsectOrder};
 use crate::physical::LengthType;
 use crate::taxonomy::RANKS;
+use crate::personal::{self, StudyList, MAX_LISTS};
 use crate::quiz::{self, Daily, DailyStatus, DailyStreak, GuessResult, Kind, Level, Stats};
 use crate::{classes, classifier, database, history};
 
@@ -53,6 +54,7 @@ pub fn app() -> Router {
         .route("/quiz/answer", post(quiz_answer))
         .route("/quiz/reset", post(quiz_reset))
         .route("/daily", get(daily_page).post(daily_post))
+        .route("/me", get(me_page).post(me_post))
         .route("/static/style.css", get(style_css))
         .route("/static/htmx.min.js", get(htmx_js))
         .route("/api/animals", get(api_list))
@@ -453,6 +455,7 @@ struct ConservationView {
 struct AnimalTpl {
     active: &'static str,
     a: AnimalView,
+    me: MeActions,
 }
 
 fn stat(a: &Animal, m: Measure, label: &'static str) -> Stat {
@@ -566,7 +569,7 @@ fn animal_view(
     }
 }
 
-async fn animal_page(Path(s): Path<String>) -> Response {
+async fn animal_page(jar: CookieJar, Path(s): Path<String>) -> Response {
     match by_slug(&s) {
         Some(a) => {
             let (assessment, notice) = match conservation::lookup(a).await {
@@ -582,10 +585,15 @@ async fn animal_page(Path(s): Path<String>) -> Response {
                     (None, Some(error))
                 }
             };
-            render(&AnimalTpl {
+            let me = personal_from(&jar);
+            let mut seen = me.seen.clone();
+            personal::remember(&mut seen, &slug(a), personal::MAX_SEEN);
+            let page = render(&AnimalTpl {
                 active: "",
+                me: me_actions(&me, a, format!("/animal/{}", url(&slug(a)))),
                 a: animal_view(a, assessment, notice),
-            })
+            });
+            (jar.add(keep(SEEN_COOKIE, personal::encode_slugs(&seen))), page).into_response()
         }
         None => not_found(
             &format!("No animal called \"{s}\"."),
@@ -832,7 +840,7 @@ struct ClassifyParams {
     a: Option<String>,
 }
 
-async fn classify_page(Query(p): Query<ClassifyParams>) -> Response {
+async fn classify_page(jar: CookieJar, Query(p): Query<ClassifyParams>) -> Response {
     let answers: String = p.a.unwrap_or_default().chars().filter(|c| *c == 'y' || *c == 'n').take(6).collect();
     let all = classes::all();
     let recap = all.iter().zip(answers.chars()).map(|(c, ans)| (c.question(), ans == 'y')).collect();
@@ -854,7 +862,15 @@ async fn classify_page(Query(p): Query<ClassifyParams>) -> Response {
         percent: answers.len() * 100 / all.len(),
         question: all[answers.len()].question(),
     });
-    render(&ClassifyTpl { active: "classify", answers, result, next, recap })
+    let finished = result.is_some() || answers.len() == all.len();
+    let jar = if finished {
+        let mut recent = personal_from(&jar).recent;
+        personal::add_recent(&mut recent, &answers, personal::now_minute());
+        jar.add(keep(RECENT_COOKIE, personal::encode_recent(&recent)))
+    } else {
+        jar
+    };
+    (jar, render(&ClassifyTpl { active: "classify", answers, result, next, recap })).into_response()
 }
 
 // ---------- groups ----------
@@ -1534,8 +1550,8 @@ const DAILY_COOKIE: &str = "daily";
 const DAILY_STREAK_COOKIE: &str = "daily_streak";
 
 /// A long-lived cookie, sent only to this site and hidden from scripts.
-fn keep(name: &'static str, value: String) -> Cookie<'static> {
-    Cookie::build((name, value)).path("/").same_site(SameSite::Lax).http_only(true).permanent().build()
+fn keep(name: impl Into<String>, value: String) -> Cookie<'static> {
+    Cookie::build((name.into(), value)).path("/").same_site(SameSite::Lax).http_only(true).permanent().build()
 }
 
 fn stats_from(jar: &CookieJar) -> Stats {
@@ -1569,6 +1585,31 @@ struct QuizHomeTpl {
     modes: Vec<ModeView>,
     daily_status: DailyStatus,
     daily_streak: u32,
+    study: Vec<StudyLink>,
+}
+
+/// A study list on the quiz page, with a link per difficulty.
+struct StudyLink {
+    name: String,
+    count: usize,
+    links: Vec<(&'static str, String)>,
+}
+
+fn study_links(me: &Personal) -> Vec<StudyLink> {
+    me.lists
+        .iter()
+        .filter(|(_, l)| !l.slugs.is_empty())
+        .map(|(id, l)| StudyLink {
+            name: l.name.clone(),
+            count: l.slugs.len(),
+            links: Level::ALL.into_iter().map(|lv| (lv.label(), quiz_href(Kind::Traits, lv, Some(*id)))).collect(),
+        })
+        .collect()
+}
+
+fn quiz_href(kind: Kind, level: Level, list: Option<usize>) -> String {
+    let list = list.map(|id| format!("&list={id}")).unwrap_or_default();
+    format!("/quiz/play?mode={}&level={}{list}", kind.key(), level.key())
 }
 
 async fn quiz_home(jar: CookieJar) -> Response {
@@ -1599,6 +1640,7 @@ async fn quiz_home(jar: CookieJar) -> Response {
         modes,
         daily_status: daily.status,
         daily_streak: streak.current(today),
+        study: study_links(&personal_from(&jar)),
     })
 }
 
@@ -1606,6 +1648,8 @@ async fn quiz_home(jar: CookieJar) -> Response {
 struct PlayParams {
     mode: Option<String>,
     level: Option<String>,
+    /// A study list's number: ask only about its animals.
+    list: Option<String>,
 }
 
 fn settings(mode: Option<&str>, level: Option<&str>) -> (Kind, Level) {
@@ -1628,16 +1672,39 @@ struct QuizPlayTpl {
     silhouette: Option<&'static str>,
     clues: Vec<quiz::Clue>,
     choices: Vec<Choice>,
+    list_id: Option<usize>,
+    list_name: Option<String>,
+    /// The study list's animals, sent back with the answer so the question can be rebuilt.
+    pool: String,
+    again_href: String,
+}
+
+/// The animals of a study list, by slug.
+fn animals_of(slugs: &[String]) -> Vec<&'static Animal> {
+    slugs.iter().filter_map(|s| exact_slug(s)).collect()
 }
 
 async fn quiz_play(jar: CookieJar, Query(p): Query<PlayParams>) -> Response {
     let (kind, level) = settings(p.mode.as_deref(), p.level.as_deref());
-    let q = quiz::question(quiz::random_seed(), level, kind, icon);
+    let me = personal_from(&jar);
+    let list = p
+        .list
+        .as_deref()
+        .and_then(|l| l.parse::<usize>().ok())
+        .and_then(|id| me.lists.iter().find(|(i, l)| *i == id && !l.slugs.is_empty()));
+    // Study lists use clue questions: few listed animals have a unique silhouette.
+    let kind = if list.is_some() { Kind::Traits } else { kind };
+    let only = list.map(|(_, l)| animals_of(&l.slugs)).unwrap_or_default();
+    let q = quiz::question(quiz::random_seed(), level, kind, icon, &only);
     render(&QuizPlayTpl {
         active: "quiz",
         stats: stats_from(&jar),
         kind,
         level,
+        list_id: list.map(|(id, _)| *id),
+        list_name: list.map(|(_, l)| l.name.clone()),
+        pool: list.map(|(_, l)| personal::encode_slugs(&l.slugs)).unwrap_or_default(),
+        again_href: quiz_href(kind, level, list.map(|(id, _)| *id)),
         seed: q.seed,
         silhouette: (kind == Kind::Silhouette).then(|| icon(q.answer)),
         clues: q.clues,
@@ -1683,6 +1750,8 @@ struct AnswerForm {
     mode: String,
     level: String,
     pick: String,
+    pool: Option<String>,
+    list: Option<String>,
 }
 
 #[derive(Template)]
@@ -1699,6 +1768,9 @@ struct QuizResultTpl {
     picked: Option<Card>,
     picked_group: String,
     clues: Vec<quiz::Clue>,
+    next_href: String,
+    list_name: Option<String>,
+    me: MeActions,
 }
 
 async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
@@ -1706,7 +1778,10 @@ async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
         return Redirect::to("/quiz").into_response();
     };
     let (kind, level) = settings(Some(&f.mode), Some(&f.level));
-    let q = quiz::question(seed, level, kind, icon);
+    let only = animals_of(&personal::parse_slugs(f.pool.as_deref().unwrap_or(""), known_slug));
+    let q = quiz::question(seed, level, kind, icon, &only);
+    let me = personal_from(&jar);
+    let list = f.list.as_deref().and_then(|l| l.parse::<usize>().ok()).and_then(|id| me.lists.iter().find(|(i, _)| *i == id));
     let picked = by_slug(&f.pick).filter(|a| q.options.iter().any(|o| o.common_name == a.common_name));
     let correct = picked.is_some_and(|a| a.common_name == q.answer.common_name);
 
@@ -1730,12 +1805,257 @@ async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
         picked: wrong_pick.map(card),
         picked_group: wrong_pick.map(|a| with_article(group_of(a))).unwrap_or_default(),
         clues: q.clues,
+        next_href: quiz_href(kind, level, list.map(|(id, _)| *id)),
+        list_name: list.map(|(_, l)| l.name.clone()),
+        me: me_actions(&me, q.answer, format!("/animal/{}", url(&slug(q.answer)))),
     });
     (jar, page).into_response()
 }
 
 async fn quiz_reset(jar: CookieJar) -> impl IntoResponse {
     (jar.add(keep(QUIZ_COOKIE, Stats::default().encode())), Redirect::to("/quiz"))
+}
+
+// ---------- my animals: favourites, history, study lists ----------
+//
+// Kept in the visitor's cookies (see `personal`): no accounts, nothing on the server.
+
+const FAV_COOKIE: &str = "fav";
+const SEEN_COOKIE: &str = "seen";
+const RECENT_COOKIE: &str = "recent";
+
+fn list_cookie(id: usize) -> String {
+    format!("list{id}")
+}
+
+/// The animal with exactly this slug (no fuzzy matching, unlike `by_slug`).
+fn exact_slug(s: &str) -> Option<&'static Animal> {
+    database::all().find(|a| slug(a) == s)
+}
+
+fn known_slug(s: &str) -> bool {
+    exact_slug(s).is_some()
+}
+
+struct Personal {
+    fav: Vec<String>,
+    seen: Vec<String>,
+    recent: Vec<personal::Recent>,
+    /// (list number, list), in number order.
+    lists: Vec<(usize, StudyList)>,
+}
+
+fn personal_from(jar: &CookieJar) -> Personal {
+    let get = |name: &str| jar.get(name).map(|c| c.value().to_string()).unwrap_or_default();
+    Personal {
+        fav: personal::parse_slugs(&get(FAV_COOKIE), known_slug),
+        seen: personal::parse_slugs(&get(SEEN_COOKIE), known_slug),
+        recent: personal::parse_recent(&get(RECENT_COOKIE)),
+        lists: (1..=MAX_LISTS)
+            .filter_map(|id| StudyList::parse(&get(&list_cookie(id)), known_slug).map(|l| (id, l)))
+            .collect(),
+    }
+}
+
+struct ListChoice {
+    id: usize,
+    name: String,
+}
+
+/// The save and study-list buttons for one animal.
+struct MeActions {
+    slug: String,
+    name: &'static str,
+    /// Where to go after a change when JavaScript is off.
+    back: String,
+    saved: bool,
+    addable: Vec<ListChoice>,
+    member_of: Vec<ListChoice>,
+    can_create: bool,
+}
+
+fn me_actions(me: &Personal, a: &Animal, back: String) -> MeActions {
+    let s = slug(a);
+    let (member_of, addable): (Vec<_>, Vec<_>) = me.lists.iter().partition(|(_, l)| l.slugs.contains(&s));
+    let choice = |(id, l): &&(usize, StudyList)| ListChoice { id: *id, name: l.name.clone() };
+    MeActions {
+        saved: me.fav.contains(&s),
+        slug: s,
+        name: a.common_name,
+        back,
+        addable: addable.iter().map(choice).collect(),
+        member_of: member_of.iter().map(choice).collect(),
+        can_create: me.lists.len() < MAX_LISTS,
+    }
+}
+
+#[derive(Template)]
+#[template(path = "save_actions_fragment.html")]
+struct SaveActionsTpl {
+    me: MeActions,
+}
+
+struct RecentView {
+    icon: &'static str,
+    gc: &'static str,
+    title: String,
+    steps: usize,
+    ago: String,
+    href: String,
+}
+
+struct StudyView {
+    id: usize,
+    name: String,
+    cards: Vec<Card>,
+    quiz: Vec<(&'static str, String)>,
+}
+
+#[derive(Template)]
+#[template(path = "me.html")]
+struct MeTpl {
+    active: &'static str,
+    favourites: Vec<Card>,
+    lists: Vec<StudyView>,
+    recent: Vec<RecentView>,
+    seen: Vec<Card>,
+    can_create: bool,
+    max_lists: usize,
+}
+
+async fn me_page(jar: CookieJar) -> Response {
+    let me = personal_from(&jar);
+    let now = personal::now_minute();
+    let all = classes::all();
+    let recent = me
+        .recent
+        .iter()
+        .map(|r| {
+            let class = r.answers.find('y').map(|i| all[i]);
+            RecentView {
+                icon: class.map_or("❓", |c| group_icon(c.name())),
+                gc: class.map_or("g-unknown", |c| group_class(c.name())),
+                title: class.map_or("Couldn't place it".to_string(), |c| format!("It was {}", with_article(c.name()))),
+                steps: r.answers.len(),
+                ago: personal::ago(r.minute, now),
+                href: format!("/classify?a={}", r.answers),
+            }
+        })
+        .collect();
+    let lists = me
+        .lists
+        .iter()
+        .map(|(id, l)| StudyView {
+            id: *id,
+            name: l.name.clone(),
+            cards: cards(animals_of(&l.slugs)),
+            quiz: Level::ALL.into_iter().map(|lv| (lv.label(), quiz_href(Kind::Traits, lv, Some(*id)))).collect(),
+        })
+        .collect();
+    render(&MeTpl {
+        active: "me",
+        favourites: cards(animals_of(&me.fav)),
+        lists,
+        recent,
+        seen: cards(animals_of(&me.seen)),
+        can_create: me.lists.len() < MAX_LISTS,
+        max_lists: MAX_LISTS,
+    })
+}
+
+#[derive(Deserialize)]
+struct MeForm {
+    action: String,
+    slug: Option<String>,
+    list: Option<String>,
+    name: Option<String>,
+    what: Option<String>,
+    back: Option<String>,
+    /// Set by the in-page buttons: reply with just the updated buttons.
+    fragment: Option<String>,
+}
+
+/// Refuse changes posted from another website. Browsers send `Origin` with
+/// form posts; it must match the host this page was served from.
+fn same_origin(headers: &HeaderMap) -> bool {
+    match headers.get(header::ORIGIN) {
+        None => true,
+        Some(origin) => {
+            let origin_host = origin.to_str().ok().and_then(|o| o.split_once("://")).map(|(_, h)| h);
+            let host = headers.get(header::HOST).and_then(|h| h.to_str().ok());
+            origin_host.is_some() && origin_host == host
+        }
+    }
+}
+
+/// Only redirect to a page on this site.
+fn safe_back(back: Option<&str>) -> String {
+    match back {
+        Some(b) if b.starts_with('/') && !b.starts_with("//") && !b.contains('\\') => b.to_string(),
+        _ => "/me".to_string(),
+    }
+}
+
+async fn me_post(headers: HeaderMap, jar: CookieJar, Form(f): Form<MeForm>) -> Response {
+    if !same_origin(&headers) {
+        return (StatusCode::FORBIDDEN, "Changes must come from this site.").into_response();
+    }
+    let mut me = personal_from(&jar);
+    let mut jar = jar;
+    let animal = f.slug.as_deref().and_then(exact_slug);
+    let s = animal.map(slug);
+    let id = f.list.as_deref().and_then(|l| l.parse::<usize>().ok()).filter(|id| (1..=MAX_LISTS).contains(id));
+    let save_list = |jar: CookieJar, id: usize, l: &StudyList| jar.add(keep(list_cookie(id), l.encode()));
+
+    match f.action.as_str() {
+        "favorite" => {
+            if let Some(s) = &s {
+                personal::toggle(&mut me.fav, s);
+                jar = jar.add(keep(FAV_COOKIE, personal::encode_slugs(&me.fav)));
+            }
+        }
+        "add" | "remove" => {
+            if let (Some(s), Some((id, l))) = (&s, me.lists.iter_mut().find(|(i, _)| Some(*i) == id)) {
+                l.slugs.retain(|x| x != s);
+                if f.action == "add" {
+                    l.slugs.push(s.clone());
+                }
+                jar = save_list(jar, *id, l);
+            }
+        }
+        "create" => {
+            let free = (1..=MAX_LISTS).find(|i| !me.lists.iter().any(|(id, _)| id == i));
+            if let Some(id) = free {
+                let list = StudyList { name: personal::clean_name(f.name.as_deref().unwrap_or("")), slugs: s.iter().cloned().collect() };
+                jar = save_list(jar, id, &list);
+                me.lists.push((id, list));
+                me.lists.sort_by_key(|(id, _)| *id);
+            }
+        }
+        "delete" => {
+            if let Some(id) = id {
+                jar = jar.remove(Cookie::build(list_cookie(id)).path("/"));
+            }
+        }
+        "clear" => {
+            let name = match f.what.as_deref() {
+                Some("recent") => RECENT_COOKIE,
+                Some("seen") => SEEN_COOKIE,
+                _ => "",
+            };
+            if !name.is_empty() {
+                jar = jar.remove(Cookie::build(name).path("/"));
+            }
+        }
+        _ => {}
+    }
+
+    // The buttons on a profile or quiz answer update in place (htmx).
+    if let (Some("1"), Some(a)) = (f.fragment.as_deref(), animal) {
+        let back = safe_back(f.back.as_deref());
+        return (jar, render(&SaveActionsTpl { me: me_actions(&me, a, back) })).into_response();
+    }
+    (jar, Redirect::to(&safe_back(f.back.as_deref()))).into_response()
 }
 
 // ---------- daily challenge ----------
