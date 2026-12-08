@@ -31,6 +31,20 @@
   {% endfor %}
 </div>
 
+<h2>Study lists</h2>
+{% if study.is_empty() %}
+<p class="muted">Make a study list from any animal's page (“＋ New study list”), then quiz yourself on just those animals.
+  Your lists are on <a href="/me">My animals</a>.</p>
+{% else %}
+<div class="study-links">
+  {% for l in study %}
+  <div class="panel"><strong>📚 {{ l.name }}</strong> <span class="muted">{{ l.count }} animal{% if l.count != 1 %}s{% endif %}</span>
+    <div class="answers" style="margin-top:.6rem">{% for (label, href) in l.links %}<a class="btn small{% if !loop.first %} ghost{% endif %}" href="{{ href }}">{{ label }}</a>{% endfor %}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 <h2>Scoring</h2>
 <ul class="facts-list">
   <li>A right answer is worth 1 point on easy, 2 on medium and 3 on hard.</li>

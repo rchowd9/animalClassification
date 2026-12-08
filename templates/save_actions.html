@@ -1,0 +1,38 @@
+<div class="me-actions" id="me-actions">
+  <form method="post" action="/me" hx-post="/me" hx-target="closest .me-actions" hx-swap="outerHTML">
+    <input type="hidden" name="action" value="favorite"><input type="hidden" name="slug" value="{{ me.slug }}">
+    <input type="hidden" name="back" value="{{ me.back }}"><input type="hidden" name="fragment" value="1">
+    <button class="btn small{% if !me.saved %} ghost{% endif %}" type="submit" aria-pressed="{% if me.saved %}true{% else %}false{% endif %}">{% if me.saved %}★ Saved{% else %}☆ Save {{ me.name|lower }}{% endif %}</button>
+  </form>
+  {% if !me.addable.is_empty() %}
+  <form method="post" action="/me" class="inline" hx-post="/me" hx-target="closest .me-actions" hx-swap="outerHTML">
+    <input type="hidden" name="action" value="add"><input type="hidden" name="slug" value="{{ me.slug }}">
+    <input type="hidden" name="back" value="{{ me.back }}"><input type="hidden" name="fragment" value="1">
+    <select name="list" aria-label="Study list">{% for l in me.addable %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select>
+    <button class="btn small ghost" type="submit">Add to study list</button>
+  </form>
+  {% endif %}
+  {% if me.can_create %}
+  <details class="new-list">
+    <summary>＋ New study list</summary>
+    <form method="post" action="/me" class="inline" hx-post="/me" hx-target="closest .me-actions" hx-swap="outerHTML">
+      <input type="hidden" name="action" value="create"><input type="hidden" name="slug" value="{{ me.slug }}">
+      <input type="hidden" name="back" value="{{ me.back }}"><input type="hidden" name="fragment" value="1">
+      <input name="name" maxlength="40" placeholder="e.g. Big cats" aria-label="New list name" required>
+      <button class="btn small" type="submit">Create and add</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if !me.member_of.is_empty() %}
+  <div class="in-lists"><span class="muted">In your study lists:</span>
+    {% for l in me.member_of %}
+    <form method="post" action="/me" class="chip-x" hx-post="/me" hx-target="closest .me-actions" hx-swap="outerHTML">
+      <input type="hidden" name="action" value="remove"><input type="hidden" name="list" value="{{ l.id }}">
+      <input type="hidden" name="slug" value="{{ me.slug }}"><input type="hidden" name="back" value="{{ me.back }}">
+      <input type="hidden" name="fragment" value="1">
+      <span class="chip">{{ l.name }}<button type="submit" aria-label="Remove from {{ l.name }}" title="Remove from this list">✕</button></span>
+    </form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>

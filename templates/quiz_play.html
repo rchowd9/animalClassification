@@ -3,7 +3,7 @@
 {% block content %}
 {% include "quiz_bar.html" %}
 <div class="quiz">
-  <div class="chips"><span class="chip">{{ kind.label() }}</span> <span class="chip">{{ level.label() }} · {{ level.points() }} point{% if level.points() != 1 %}s{% endif %}</span></div>
+  <div class="chips"><span class="chip">{{ kind.label() }}</span> <span class="chip">{{ level.label() }} · {{ level.points() }} point{% if level.points() != 1 %}s{% endif %}</span>{% if let Some(n) = list_name %} <span class="chip">📚 Study list: {{ n }}</span>{% endif %}</div>
   {% if let Some(s) = silhouette %}
   <div class="silhouette" role="img" aria-label="Silhouette of the mystery animal">{{ s }}</div>
   <p class="question">Whose silhouette is this?</p>
@@ -17,8 +17,9 @@
     <input type="hidden" name="seed" value="{{ seed }}">
     <input type="hidden" name="mode" value="{{ kind.key() }}">
     <input type="hidden" name="level" value="{{ level.key() }}">
+    {% if let Some(id) = list_id %}<input type="hidden" name="list" value="{{ id }}"><input type="hidden" name="pool" value="{{ pool }}">{% endif %}
     {% for c in choices %}<button class="choice" type="submit" name="pick" value="{{ c.slug }}">{{ c.name }}</button>{% endfor %}
   </form>
-  <p class="muted" style="margin:1.2rem 0 0"><a href="/quiz/play?mode={{ kind.key() }}&amp;level={{ level.key() }}">Skip this one</a> (doesn't affect your streak)</p>
+  <p class="muted" style="margin:1.2rem 0 0"><a href="{{ again_href }}">Skip this one</a> (doesn't affect your streak)</p>
 </div>
 {% endblock %}

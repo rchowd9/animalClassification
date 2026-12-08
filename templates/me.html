@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}My animals{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>⭐ My animals</h1>
+  <p class="lead">Your saved animals, study lists and history. They're kept in this browser's cookies only:
+    there's no account, and nothing is stored on the server. Clearing cookies or using another browser starts fresh.</p>
+</section>
+
+<h2 class="sec">Saved animals <span class="count">{{ favourites.len() }}</span></h2>
+{% if favourites.is_empty() %}
+<p class="muted">Nothing saved yet. Press “☆ Save” on any animal's page.</p>
+{% else %}
+<div class="grid">
+  {% for c in favourites %}
+  <div class="me-item">{% include "card.html" %}
+    <form method="post" action="/me"><input type="hidden" name="action" value="favorite"><input type="hidden" name="slug" value="{{ c.slug }}">
+      <button class="link-btn" type="submit">Remove</button></form>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h2 class="sec">Study lists <span class="count">{{ lists.len() }} of {{ max_lists }}</span></h2>
+<p class="muted">Group animals you want to learn, then quiz yourself on just those.</p>
+{% for l in lists %}
+<section class="panel study">
+  <div class="study-head">
+    <h3>{{ l.name }}</h3>
+    <span class="muted">{{ l.cards.len() }} animal{% if l.cards.len() != 1 %}s{% endif %}</span>
+    <span class="spacer"></span>
+    {% if !l.cards.is_empty() %}<span class="muted">Quiz me:</span>{% for (label, href) in l.quiz %}<a class="btn small" href="{{ href }}">{{ label }}</a>{% endfor %}{% endif %}
+    <form method="post" action="/me"><input type="hidden" name="action" value="delete"><input type="hidden" name="list" value="{{ l.id }}">
+      <button class="link-btn" type="submit">Delete list</button></form>
+  </div>
+  {% if l.cards.is_empty() %}
+  <p class="muted" style="margin:.6rem 0 0">Empty. Add animals from their pages with “Add to study list”.</p>
+  {% else %}
+  <div class="chips-row">
+    {% for c in l.cards %}
+    <form method="post" action="/me" class="chip-x"><input type="hidden" name="action" value="remove"><input type="hidden" name="list" value="{{ l.id }}"><input type="hidden" name="slug" value="{{ c.slug }}">
+      <span class="chip {{ c.gc }}"><span class="dot"></span><a href="/animal/{{ c.slug }}">{{ c.name }}</a><button type="submit" aria-label="Remove {{ c.name }} from {{ l.name }}" title="Remove">✕</button></span></form>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+{% if can_create %}
+<form method="post" action="/me" class="search new-list-form">
+  <input type="hidden" name="action" value="create">
+  <input name="name" maxlength="40" placeholder="Name a new study list, e.g. Ocean animals" aria-label="New list name" required>
+  <button class="btn" type="submit">Create list</button>
+</form>
+{% else %}
+<p class="muted">You have the most lists allowed ({{ max_lists }}). Delete one to make another.</p>
+{% endif %}
+
+<h2 class="sec">Recent classifications <span class="count">{{ recent.len() }}</span></h2>
+{% if recent.is_empty() %}
+<p class="muted">None yet. <a href="/classify">Classify an animal</a> by answering yes/no questions.</p>
+{% else %}
+<ol class="recent-list">
+  {% for r in recent %}
+  <li class="{{ r.gc }}"><span class="emoji" aria-hidden="true">{{ r.icon }}</span><a href="{{ r.href }}">{{ r.title }}</a>
+    <span class="muted">after {{ r.steps }} question{% if r.steps != 1 %}s{% endif %} · {{ r.ago }}</span></li>
+  {% endfor %}
+</ol>
+<form method="post" action="/me"><input type="hidden" name="action" value="clear"><input type="hidden" name="what" value="recent">
+  <button class="link-btn" type="submit">Clear classifications</button></form>
+{% endif %}
+
+<h2 class="sec">Recently viewed <span class="count">{{ seen.len() }}</span></h2>
+{% if seen.is_empty() %}
+<p class="muted">Animals you open will show up here.</p>
+{% else %}
+<div class="grid">{% for c in seen %}{% include "card.html" %}{% endfor %}</div>
+<form method="post" action="/me" style="margin-top:.8rem"><input type="hidden" name="action" value="clear"><input type="hidden" name="what" value="seen">
+  <button class="link-btn" type="submit">Clear viewing history</button></form>
+{% endif %}
+{% endblock %}

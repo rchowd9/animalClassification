@@ -13,6 +13,7 @@
     </div>
   </div>
 </section>
+{% include "save_actions.html" %}
 {% if let Some(q) = a.why %}<p class="why">Why it's {{ a.group_with_article }}: <em>“{{ q }}”</em> Yes.</p>{% endif %}
 
 <div class="tiles">
