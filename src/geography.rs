@@ -37,7 +37,7 @@ pub fn animal_matches_region(animal: &Animal, slug: &str) -> bool {
 
     match slug {
         "africa" => has(&["africa", "african", "sahara"]),
-        "asia" => has(&["asia", "asian", "india", "indian", "china", "mongolia", "japan", "indonesia"]),
+        "asia" => has(&["asia", "asian", "india", "china", "mongolia", "japan", "indonesia"]),
         "europe" => has(&["europe", "european", "mediterranean", "slovenia", "bosnia"]),
         "north-america" => has(&["north america", "north american", "united states", "canada", "alaska", "mexico"]),
         "central-america" => has(&["central america", "central and south america", "mexico", "panama", "costa rica"]),
