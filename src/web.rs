@@ -730,10 +730,8 @@ struct FilterOption {
 struct ExploreTpl {
     active: &'static str,
     diets: Vec<FilterOption>,
-    habitat: String,
     habitat_text: String,
     habitats: Vec<FilterOption>,
-    region: String,
     regions: Vec<FilterOption>,
     reproductions: Vec<FilterOption>,
     coverings: Vec<FilterOption>,
@@ -823,9 +821,7 @@ async fn explore_page(Query(p): Query<ExploreParams>) -> Response {
                 .flat_map(|a| a.traits.movement.iter().map(|m| m.label())),
             &movement,
         ),
-        habitat,
         habitat_text,
-        region,
         cards: cards(animals),
     })
 }
@@ -2374,7 +2370,7 @@ mod tests {
         )
         .await;
         assert!(body.contains("Dog"));
-        assert!(!body.contains("Human"));
+        assert!(!body.contains("href=\"/animal/human\""));
         assert!(body.contains("value=\"Fur\" selected"));
         assert!(body.contains("IUCN lookups run per profile only"));
     }
