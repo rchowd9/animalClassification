@@ -346,3 +346,5 @@ ol.recent-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .3
 ol.recent-list .emoji { font-size: 1.3rem; }
 ol.recent-list .muted { font-size: .88rem; }
 .study-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
+.new-list summary { list-style: none; }
+.new-list summary::-webkit-details-marker { display: none; }

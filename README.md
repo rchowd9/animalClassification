@@ -46,6 +46,7 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/history` | timeline of animal life, the dinosaurs, and when each species was named |
 | `/quiz` | the quiz: guess from clues or from a silhouette, with score and streaks |
 | `/daily` | the daily animal challenge |
+| `/me` | My animals: saved animals, study lists, recent classifications and recently viewed animals |
 | `/compare?by=length` | every animal ranked by length, weight or lifespan |
 | `/classify` | the yes/no questions, one per page |
 | `/groups` | the six groups and their traits |
@@ -92,6 +93,19 @@ Scores and daily progress are kept in the player's browser cookies, and an answe
 
 Each profile links to the tree to compare that animal with another.
 
+## My animals
+
+No account or database needed: everything is kept in the visitor's own browser cookies, and nothing is stored on the server.
+
+- **Saved animals**: "☆ Save" on any animal's page.
+- **Study lists**: up to 5 named lists. Add animals from their pages or from a quiz answer, then quiz yourself on just
+  those animals (any difficulty) from `/me` or `/quiz`.
+- **Recent classifications**: the last 10 results from `/classify`, with how many questions it took and when.
+- **Recently viewed**: the last 8 animal pages opened.
+
+The save and study-list buttons update in place with htmx, and still work as normal forms without JavaScript.
+Changes are only accepted from this site (the browser's `Origin` header must match), and redirects only go to pages on this site.
+
 ## Libraries
 
 | Library | Used for |
@@ -101,7 +115,7 @@ Each profile links to the tree to compare that animal with another.
 | [tower-http](https://docs.rs/tower-http) | gzip/brotli compression, request logging, security headers (CSP, nosniff) |
 | [htmx](https://htmx.org) | live search and fast page changes without writing JavaScript (served from `static/`) |
 | [clap](https://docs.rs/clap) | command-line subcommands, `--help`, and `$PORT` |
-| [axum-extra](https://docs.rs/axum-extra) | cookies that keep quiz scores, streaks and daily progress |
+| [axum-extra](https://docs.rs/axum-extra) | cookies that keep quiz scores, streaks, daily progress, saved animals, history and study lists |
 | [serde](https://serde.rs) | the JSON API and form data |
 | [strsim](https://docs.rs/strsim) | "Did you mean" suggestions for misspelled names |
 | [tracing](https://docs.rs/tracing) | server logs; set `RUST_LOG=debug` for more detail |
@@ -173,6 +187,7 @@ src/
   compare.rs         rank animals by length, weight or lifespan
   history.rs         naming and events for each animal, and the timeline of animal life
   quiz.rs            quiz questions, clues, scoring and the daily challenge
+  personal.rs        saved animals, history and study lists, as cookie values
   phylo.rs           the taxonomy as a tree, and comparisons of two lineages
   web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
