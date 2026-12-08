@@ -1759,8 +1759,6 @@ struct AnswerForm {
 struct QuizResultTpl {
     active: &'static str,
     stats: Stats,
-    kind: Kind,
-    level: Level,
     correct: bool,
     earned_text: Option<String>,
     replay: bool,
@@ -1796,8 +1794,6 @@ async fn quiz_answer(jar: CookieJar, Form(f): Form<AnswerForm>) -> Response {
     let page = render(&QuizResultTpl {
         active: "quiz",
         stats,
-        kind,
-        level,
         correct,
         earned_text,
         replay: earned.is_none(),
@@ -2439,9 +2435,10 @@ mod tests {
 
         // Create a study list with two animals; it appears on My animals and the quiz page.
         let (_, list, _) = post("/me", "", "action=create&name=Big+%26+bold&slug=lion").await;
-        assert_eq!(list, "list1=Big%20%26%20bold~lion");
+        // The cookie library percent-encodes values on top of ours; it decodes them again on the way in.
+        assert_eq!(personal::pct_decode(&list), "list1=Big%20%26%20bold~lion");
         let (_, list, _) = post("/me", &list, "action=add&list=1&slug=nile-crocodile").await;
-        assert_eq!(list, "list1=Big%20%26%20bold~lion.nile-crocodile");
+        assert_eq!(personal::pct_decode(&list), "list1=Big%20%26%20bold~lion.nile-crocodile");
         let (_, body) = get_with("/me", &list).await;
         assert!(body.contains("Big &#38; bold") || body.contains("Big &amp; bold"));
         assert!(body.contains("Nile crocodile"));
