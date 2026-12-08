@@ -3,36 +3,46 @@
 {% block content %}
 <section class="hero">
   <h1>Explore animals</h1>
-  <p class="lead">Combine filters to find animals by diet, habitat, range, reproduction, body covering, or movement.</p>
+  <p class="lead">Combine filters to find animals by world region, habitat, diet, reproduction, body covering, or movement.</p>
+  <p><a href="/places">Browse regions and habitat pages →</a></p>
   <form class="explore-filters" action="/explore" method="get">
+    <label>World region
+      <select name="region">
+        <option value="">Any region</option>
+        {% for option in regions %}<option value="{{ option.slug }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Habitat type
+      <select name="habitat">
+        <option value="">Any habitat</option>
+        {% for option in habitats %}<option value="{{ option.slug }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+      </select>
+    </label>
     <label>Diet
       <select name="diet">
         <option value="">Any diet</option>
-        {% for option in diets %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+        {% for option in diets %}<option value="{{ option.slug }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
       </select>
     </label>
-    <label>Habitat contains
-      <input type="search" name="habitat" value="{{ habitat }}" placeholder="e.g. forest, ocean">
-    </label>
-    <label>Region contains
-      <input type="search" name="region" value="{{ region }}" placeholder="e.g. Africa, worldwide">
+    <label>Habitat description contains
+      <input type="search" name="habitat_text" value="{{ habitat_text }}" placeholder="e.g. near water, native to">
     </label>
     <label>Reproduction
       <select name="reproduction">
         <option value="">Any type</option>
-        {% for option in reproductions %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+        {% for option in reproductions %}<option value="{{ option.slug }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
       </select>
     </label>
     <label>Body covering
       <select name="covering">
         <option value="">Any covering</option>
-        {% for option in coverings %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+        {% for option in coverings %}<option value="{{ option.slug }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
       </select>
     </label>
     <label>Movement
       <select name="movement">
         <option value="">Any movement</option>
-        {% for option in movements %}<option value="{{ option.value }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
+        {% for option in movements %}<option value="{{ option.slug }}"{% if option.selected %} selected{% endif %}>{{ option.value }}</option>{% endfor %}
       </select>
     </label>
     <div class="filter-unavailable">
