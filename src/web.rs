@@ -2206,7 +2206,7 @@ mod tests {
             "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/htmx.min.js",
             "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz", "/quiz", "/daily",
             "/quiz/play", "/quiz/play?mode=silhouette&level=hard", "/quiz/play?mode=traits&level=medium",
-            "/quiz/play?mode=nonsense&level=nonsense",
+            "/quiz/play?mode=nonsense&level=nonsense", "/quiz/play?list=3", "/me",
         ]
         .iter()
         .map(|s| s.to_string())
@@ -2310,7 +2310,7 @@ mod tests {
     }
 
     fn answer_form(seed: u64, right: bool) -> String {
-        let q = quiz::question(seed, Level::Medium, Kind::Traits, icon);
+        let q = quiz::question(seed, Level::Medium, Kind::Traits, icon, &[]);
         let pick = q.options.iter().find(|o| (o.common_name == q.answer.common_name) == right).unwrap();
         format!("seed={seed}&mode=traits&level=medium&pick={}", slug(pick))
     }
@@ -2330,7 +2330,7 @@ mod tests {
 
         // A wrong answer resets the streak and names the right animal.
         let (_, after, body) = post("/quiz/answer", &cookie, &answer_form(8, false)).await;
-        let answer = quiz::question(8, Level::Medium, Kind::Traits, icon).answer;
+        let answer = quiz::question(8, Level::Medium, Kind::Traits, icon, &[]).answer;
         assert!(body.contains("Not quite"));
         assert!(body.contains(answer.common_name));
         let stats = Stats::parse(after.trim_start_matches("quiz="));
@@ -2404,6 +2404,112 @@ mod tests {
         let (status, _, body) = get("/tree?a=unicorn").await;
         assert_eq!(status, StatusCode::OK);
         assert!(body.contains("in the database"));
+    }
+
+    /// GET with a Cookie header, returning the cookies set and the body.
+    async fn get_with(path: &str, cookie: &str) -> (String, String) {
+        let response = app()
+            .oneshot(Request::builder().uri(path).header(header::COOKIE, cookie).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        let cookies: Vec<String> = response
+            .headers()
+            .get_all(header::SET_COOKIE)
+            .iter()
+            .map(|v| v.to_str().unwrap().split(';').next().unwrap().to_string())
+            .collect();
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        (cookies.join("; "), String::from_utf8(bytes.to_vec()).unwrap())
+    }
+
+    #[tokio::test]
+    async fn favourites_and_study_lists_live_in_cookies() {
+        // Save the lion: a plain form post redirects back to its page.
+        let (status, cookie, _) = post("/me", "", "action=favorite&slug=lion&back=%2Fanimal%2Flion").await;
+        assert_eq!(status, StatusCode::SEE_OTHER);
+        assert_eq!(cookie, "fav=lion");
+        let (_, body) = get_with("/animal/lion", &cookie).await;
+        assert!(body.contains("★ Saved"));
+
+        // The in-page button gets just the updated buttons back.
+        let (status, cookie, body) = post("/me", "fav=lion", "action=favorite&slug=lion&fragment=1").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(cookie, "fav=");
+        assert!(body.contains("☆ Save lion") && !body.contains("<html"));
+
+        // Create a study list with two animals; it appears on My animals and the quiz page.
+        let (_, list, _) = post("/me", "", "action=create&name=Big+%26+bold&slug=lion").await;
+        assert_eq!(list, "list1=Big%20%26%20bold~lion");
+        let (_, list, _) = post("/me", &list, "action=add&list=1&slug=nile-crocodile").await;
+        assert_eq!(list, "list1=Big%20%26%20bold~lion.nile-crocodile");
+        let (_, body) = get_with("/me", &list).await;
+        assert!(body.contains("Big &#38; bold") || body.contains("Big &amp; bold"));
+        assert!(body.contains("Nile crocodile"));
+        let (_, body) = get_with("/quiz", &list).await;
+        assert!(body.contains("/quiz/play?mode=traits&#38;level=hard&#38;list=1"));
+
+        // A quiz on the list only asks about its animals, and its answers are checked against it.
+        for _ in 0..10 {
+            let (_, body) = get_with("/quiz/play?level=easy&list=1", &list).await;
+            assert!(body.contains("Study list: Big"));
+            let seed: u64 = body.split("name=\"seed\" value=\"").nth(1).unwrap().split('"').next().unwrap().parse().unwrap();
+            let only = [database::find("Lion").unwrap(), database::find("Nile crocodile").unwrap()];
+            let q = quiz::question(seed, Level::Easy, Kind::Traits, icon, &only);
+            assert!(only.iter().any(|a| a.common_name == q.answer.common_name));
+            let form = format!("seed={seed}&mode=traits&level=easy&list=1&pool=lion.nile-crocodile&pick={}", slug(q.answer));
+            let (_, _, body) = post("/quiz/answer", &list, &form).await;
+            assert!(body.contains("Correct!"));
+            assert!(body.contains("list=1"), "next question stays on the list");
+        }
+
+        // Deleting the list removes its cookie.
+        let (_, gone, _) = post("/me", &list, "action=delete&list=1").await;
+        assert!(gone.starts_with("list1=") && !gone.contains('~'));
+    }
+
+    #[tokio::test]
+    async fn history_records_classifications_and_views() {
+        let (cookie, _) = get_with("/classify?a=nny", "").await;
+        assert!(cookie.starts_with("recent=nny-"), "{cookie}");
+        let (unfinished, _) = get_with("/classify?a=nn", "").await;
+        assert!(unfinished.is_empty(), "half-finished runs aren't recorded");
+        let (seen, _) = get_with("/animal/barn-owl", "seen=lion").await;
+        assert_eq!(seen, "seen=barn-owl.lion");
+
+        let (_, body) = get_with("/me", &format!("{cookie}; {seen}")).await;
+        assert!(body.contains("It was a bird"));
+        assert!(body.contains("Barn owl"));
+        let (_, cleared, _) = post("/me", &cookie, "action=clear&what=recent").await;
+        assert_eq!(cleared, "recent=");
+    }
+
+    #[tokio::test]
+    async fn my_animals_refuses_other_sites_and_open_redirects() {
+        let response = app()
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/me")
+                    .header(header::HOST, "animals.example")
+                    .header(header::ORIGIN, "https://evil.example")
+                    .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+                    .body(Body::from("action=favorite&slug=lion"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+        assert!(response.headers().get(header::SET_COOKIE).is_none());
+
+        assert_eq!(safe_back(Some("//evil.example")), "/me");
+        assert_eq!(safe_back(Some("https://evil.example")), "/me");
+        assert_eq!(safe_back(Some("/animal/lion")), "/animal/lion");
+
+        // Unknown animals and list numbers change nothing.
+        let (_, cookie, _) = post("/me", "", "action=favorite&slug=unicorn").await;
+        assert!(cookie.is_empty());
+        let (_, cookie, _) = post("/me", "", "action=add&list=9&slug=lion").await;
+        assert!(cookie.is_empty());
     }
 
     #[tokio::test]
