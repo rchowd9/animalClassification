@@ -7,6 +7,7 @@ mod conservation;
 mod database;
 mod features;
 mod history;
+mod personal;
 mod phylo;
 mod physical;
 mod quiz;
@@ -355,7 +356,7 @@ fn play_quiz(level: quiz::Level) {
     println!("Animal quiz ({}: {}). Type a number or name to answer, \"q\" to stop.", level.label(), level.describe(quiz::Kind::Traits));
     let mut stats = quiz::Stats::default();
     loop {
-        let q = quiz::question(quiz::random_seed(), level, quiz::Kind::Traits, |_| "");
+        let q = quiz::question(quiz::random_seed(), level, quiz::Kind::Traits, |_| "", &[]);
         println!("\nWhich animal is this?");
         for c in &q.clues {
             println!("  {:<9} {}", c.label, c.text);

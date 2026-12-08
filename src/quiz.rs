@@ -293,9 +293,23 @@ pub fn pool(kind: Kind, icon: fn(&Animal) -> &'static str) -> Vec<&'static Anima
 }
 
 /// Build the question for `seed`. The same arguments always give the same question.
-pub fn question(seed: u64, level: Level, kind: Kind, icon: fn(&Animal) -> &'static str) -> Question {
+///
+/// `only` limits which animals can be the answer (a study list); empty means
+/// any. The wrong choices still come from the whole database.
+pub fn question(
+    seed: u64,
+    level: Level,
+    kind: Kind,
+    icon: fn(&Animal) -> &'static str,
+    only: &[&'static Animal],
+) -> Question {
     let mut rng = Rng::new(seed);
-    let pool = pool(kind, icon);
+    let mut pool = pool(kind, icon);
+    let in_list: Vec<&'static Animal> =
+        pool.iter().copied().filter(|a| only.iter().any(|o| o.common_name == a.common_name)).collect();
+    if !in_list.is_empty() {
+        pool = in_list;
+    }
     let answer = pool[rng.below(pool.len())];
     let fact_pick = rng.below(8);
     let clues = clues(answer, level, kind, fact_pick);
@@ -589,8 +603,8 @@ mod tests {
     fn same_seed_same_question() {
         for level in Level::ALL {
             for kind in Kind::ALL {
-                let a = question(42, level, kind, test_icon);
-                let b = question(42, level, kind, test_icon);
+                let a = question(42, level, kind, test_icon, &[]);
+                let b = question(42, level, kind, test_icon, &[]);
                 assert_eq!(a.answer.common_name, b.answer.common_name);
                 let names = |q: &Question| q.options.iter().map(|o| o.common_name).collect::<Vec<_>>();
                 assert_eq!(names(&a), names(&b));
@@ -603,7 +617,7 @@ mod tests {
         for seed in 0..300 {
             for level in Level::ALL {
                 for kind in Kind::ALL {
-                    let q = question(seed, level, kind, test_icon);
+                    let q = question(seed, level, kind, test_icon, &[]);
                     assert_eq!(q.options.len(), level.choices(), "seed {seed} {level:?}");
                     assert_eq!(q.options.iter().filter(|o| o.common_name == q.answer.common_name).count(), 1);
                     let mut names: Vec<_> = q.options.iter().map(|o| o.common_name).collect();
@@ -621,6 +635,17 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn study_list_limits_the_answers() {
+        let list: Vec<&'static Animal> =
+            ["Lion", "Barn owl"].iter().map(|n| database::find(n).unwrap()).collect();
+        for seed in 0..100 {
+            let q = question(seed, Level::Hard, Kind::Traits, test_icon, &list);
+            assert!(list.iter().any(|a| a.common_name == q.answer.common_name));
+            assert_eq!(q.options.len(), Level::Hard.choices());
         }
     }
 
