@@ -2318,7 +2318,7 @@ mod tests {
     #[tokio::test]
     async fn every_page_renders() {
         let mut paths: Vec<String> = [
-            "/", "/explore", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
+            "/", "/explore", "/places", "/region/north-america", "/habitat/freshwater", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
             "/classify", "/classify?a=nny", "/classify?a=nnnnnn", "/groups", "/tree", "/rank/Carnivora",
             "/tree?open=species", "/tree?open=kingdom", "/tree?a=dog", "/tree?a=dog&b=lion", "/tree?a=lion&b=lion",
             "/tree?a=nope&b=dog&open=nonsense",
@@ -2370,13 +2370,28 @@ mod tests {
     #[tokio::test]
     async fn explore_combines_filters_and_keeps_selected_values() {
         let (_, _, body) = get(
-            "/explore?diet=Omnivore%20(eats%20plants%20and%20animals)&habitat=alongside%20people&region=Worldwide&reproduction=Gives%20birth%20to%20live%20young&covering=Fur&movement=walking",
+            "/explore?diet=Omnivore%20(eats%20plants%20and%20animals)&habitat=human-associated&habitat_text=alongside%20people&region=worldwide&reproduction=Gives%20birth%20to%20live%20young&covering=Fur&movement=walking",
         )
         .await;
         assert!(body.contains("Dog"));
         assert!(!body.contains("Human"));
         assert!(body.contains("value=\"Fur\" selected"));
         assert!(body.contains("IUCN lookups run per profile only"));
+    }
+
+    #[tokio::test]
+    async fn place_pages_browse_and_filter_by_broad_facets() {
+        let (_, _, places) = get("/places").await;
+        assert!(places.contains("North America"));
+        assert!(places.contains("/habitat/freshwater"));
+
+        let (_, _, region) = get("/region/north-america").await;
+        assert!(region.contains("Axolotl"));
+        let (_, _, habitat) = get("/habitat/freshwater").await;
+        assert!(habitat.contains("Axolotl"));
+
+        let (status, _, _) = get("/region/not-a-region").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
     }
 
     #[tokio::test]
