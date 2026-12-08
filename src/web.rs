@@ -20,6 +20,7 @@ use crate::animal::Animal;
 use crate::compare::{self, Measure};
 use crate::conservation::{self, Assessment};
 use crate::database::insects::{self, InsectOrder};
+use crate::geography::{self, Facet};
 use crate::physical::LengthType;
 use crate::taxonomy::RANKS;
 use crate::personal::{self, StudyList, MAX_LISTS};
@@ -43,6 +44,9 @@ pub fn app() -> Router {
         .route("/search", get(search))
         .route("/search/live", get(live_search))
         .route("/explore", get(explore_page))
+        .route("/places", get(places_page))
+        .route("/region/{slug}", get(region_page))
+        .route("/habitat/{slug}", get(habitat_page))
         .route("/classify", get(classify_page))
         .route("/groups", get(groups_page))
         .route("/insects", get(insects_page))
@@ -716,6 +720,7 @@ async fn live_search(Query(p): Query<SearchParams>) -> Response {
 // ---------- explore ----------
 
 struct FilterOption {
+    slug: String,
     value: String,
     selected: bool,
 }
@@ -726,7 +731,10 @@ struct ExploreTpl {
     active: &'static str,
     diets: Vec<FilterOption>,
     habitat: String,
+    habitat_text: String,
+    habitats: Vec<FilterOption>,
     region: String,
+    regions: Vec<FilterOption>,
     reproductions: Vec<FilterOption>,
     coverings: Vec<FilterOption>,
     movements: Vec<FilterOption>,
@@ -737,6 +745,7 @@ struct ExploreTpl {
 struct ExploreParams {
     diet: Option<String>,
     habitat: Option<String>,
+    habitat_text: Option<String>,
     region: Option<String>,
     reproduction: Option<String>,
     covering: Option<String>,
@@ -751,8 +760,20 @@ fn filter_options<'a>(
         .collect::<BTreeSet<_>>()
         .into_iter()
         .map(|value| FilterOption {
+            slug: value.to_string(),
             value: value.to_string(),
             selected: value.eq_ignore_ascii_case(selected),
+        })
+        .collect()
+}
+
+fn facet_options(facets: &[Facet], selected: &str) -> Vec<FilterOption> {
+    facets
+        .iter()
+        .map(|facet| FilterOption {
+            slug: facet.slug.to_string(),
+            value: facet.label.to_string(),
+            selected: facet.slug == selected,
         })
         .collect()
 }
@@ -760,20 +781,20 @@ fn filter_options<'a>(
 async fn explore_page(Query(p): Query<ExploreParams>) -> Response {
     let diet = p.diet.unwrap_or_default();
     let habitat = p.habitat.unwrap_or_default();
+    let habitat_text = p.habitat_text.unwrap_or_default();
     let region = p.region.unwrap_or_default();
     let reproduction = p.reproduction.unwrap_or_default();
     let covering = p.covering.unwrap_or_default();
     let movement = p.movement.unwrap_or_default();
-    let habitat_query = habitat.to_lowercase();
-    let region_query = region.to_lowercase();
+    let habitat_query = habitat_text.to_lowercase();
 
     let animals: Vec<&Animal> = database::all()
         .filter(|a| {
             (diet.is_empty() || a.traits.diet.label().eq_ignore_ascii_case(&diet))
+                && (habitat.is_empty() || geography::animal_matches_habitat(a, &habitat))
                 && (habitat_query.is_empty()
                     || a.traits.habitat.to_lowercase().contains(&habitat_query))
-                && (region_query.is_empty()
-                    || a.traits.habitat.to_lowercase().contains(&region_query))
+                && (region.is_empty() || geography::animal_matches_region(a, &region))
                 && (reproduction.is_empty()
                     || a.traits.reproduction.label().eq_ignore_ascii_case(&reproduction))
                 && (covering.is_empty()
@@ -790,6 +811,8 @@ async fn explore_page(Query(p): Query<ExploreParams>) -> Response {
     render(&ExploreTpl {
         active: "explore",
         diets: filter_options(all.iter().map(|a| a.traits.diet.label()), &diet),
+        habitats: facet_options(geography::HABITATS, &habitat),
+        regions: facet_options(geography::REGIONS, &region),
         reproductions: filter_options(
             all.iter().map(|a| a.traits.reproduction.label()),
             &reproduction,
@@ -801,9 +824,109 @@ async fn explore_page(Query(p): Query<ExploreParams>) -> Response {
             &movement,
         ),
         habitat,
+        habitat_text,
         region,
         cards: cards(animals),
     })
+}
+
+struct PlaceLink {
+    href: String,
+    name: &'static str,
+    count: usize,
+    description: &'static str,
+}
+
+#[derive(Template)]
+#[template(path = "places.html")]
+struct PlacesTpl {
+    active: &'static str,
+    regions: Vec<PlaceLink>,
+    habitats: Vec<PlaceLink>,
+}
+
+#[derive(Template)]
+#[template(path = "place.html")]
+struct PlaceTpl {
+    active: &'static str,
+    title: &'static str,
+    kind: &'static str,
+    description: &'static str,
+    cards: Vec<Card>,
+}
+
+fn place_links(facets: &[Facet], region: bool) -> Vec<PlaceLink> {
+    facets
+        .iter()
+        .filter_map(|facet| {
+            let animals: Vec<&Animal> = database::all()
+                .filter(|animal| {
+                    if region {
+                        geography::animal_matches_region(animal, facet.slug)
+                    } else {
+                        geography::animal_matches_habitat(animal, facet.slug)
+                    }
+                })
+                .collect();
+            (!animals.is_empty()).then_some(PlaceLink {
+                href: format!("/{}/{slug}", if region { "region" } else { "habitat" }, slug = facet.slug),
+                name: facet.label,
+                count: animals.len(),
+                description: if region {
+                    "Animals whose habitat description mentions this broad region."
+                } else {
+                    "Animals whose habitat description mentions this habitat type."
+                },
+            })
+        })
+        .collect()
+}
+
+async fn places_page() -> Response {
+    render(&PlacesTpl {
+        active: "places",
+        regions: place_links(geography::REGIONS, true),
+        habitats: place_links(geography::HABITATS, false),
+    })
+}
+
+fn place_page(slug: &str, region: bool) -> Response {
+    let facets = if region { geography::REGIONS } else { geography::HABITATS };
+    let Some(facet) = geography::facet(facets, slug) else {
+        return not_found("That place page doesn't exist.", Vec::new());
+    };
+    let animals: Vec<&Animal> = database::all()
+        .filter(|animal| {
+            if region {
+                geography::animal_matches_region(animal, slug)
+            } else {
+                geography::animal_matches_habitat(animal, slug)
+            }
+        })
+        .collect();
+    if animals.is_empty() {
+        return not_found("No animals are tagged with that broad place category.", Vec::new());
+    }
+
+    render(&PlaceTpl {
+        active: "places",
+        title: facet.label,
+        kind: if region { "World region" } else { "Habitat" },
+        description: if region {
+            "These animals' existing habitat descriptions mention this broad region. This is a discovery aid, not a precise range map."
+        } else {
+            "These animals' existing habitat descriptions mention this habitat type. Categories are inferred from the descriptions."
+        },
+        cards: cards(animals),
+    })
+}
+
+async fn region_page(Path(slug): Path<String>) -> Response {
+    place_page(&slug, true)
+}
+
+async fn habitat_page(Path(slug): Path<String>) -> Response {
+    place_page(&slug, false)
 }
 
 // ---------- classify ----------

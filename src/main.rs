@@ -6,6 +6,7 @@ mod compare;
 mod conservation;
 mod database;
 mod features;
+mod geography;
 mod history;
 mod personal;
 mod phylo;
