@@ -21,6 +21,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -40,14 +41,24 @@ OVERRIDES: dict[str, str] = {}
 
 
 def get(url: str) -> bytes:
+    """Fetch a URL, waiting and retrying when Wikimedia asks us to slow down."""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read()
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == 5:
+                raise
+            wait = int(e.headers.get("Retry-After") or 0) or 10 * (attempt + 1)
+            print(f"     (rate limited, waiting {wait}s)")
+            time.sleep(wait)
+    raise RuntimeError("unreachable")
 
 
 def api(**params) -> dict:
     params |= {"format": "json", "formatversion": "2"}
-    time.sleep(0.3)  # be polite
+    time.sleep(1.0)  # be polite
     return json.loads(get(API + "?" + urllib.parse.urlencode(params)))
 
 
@@ -103,13 +114,19 @@ def main() -> None:
 
         files = {}
         for size, width in SIZES.items():
+            existing = list(OUT_DIR.glob(f"{slug}-{width}.*"))
+            if existing:
+                files[size] = existing[0].name
+                continue
             m = meta if size == "small" else info(title, width)
             url = m["thumburl"] if m and "thumburl" in m else meta["url"]
             suffix = Path(urllib.parse.urlparse(url).path).suffix.lower().replace(".jpeg", ".jpg")
             fname = f"{slug}-{width}{suffix}"
-            (OUT_DIR / fname).write_bytes(get(url))
+            path = OUT_DIR / fname
+            if not path.exists():  # already downloaded on an earlier run
+                path.write_bytes(get(url))
+                time.sleep(1.5)
             files[size] = fname
-            time.sleep(0.3)
 
         author = plain(ext.get("Artist", {}).get("value", "")) or plain(ext.get("Credit", {}).get("value", ""))
         found.append(
