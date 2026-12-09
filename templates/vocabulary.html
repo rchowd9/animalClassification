@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Taxonomy vocabulary{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Taxonomy vocabulary</h1>
+  <p class="lead">A quick guide to the names and ranks used to describe how animals are related.</p>
+</section>
+
+<h2 class="sec">The seven ranks</h2>
+<div class="vocabulary-grid">
+  {% for item in ranks %}
+  <section class="panel vocabulary-card">
+    <h3>{{ item.rank }} <span class="muted">· {{ item.count }} in this collection</span></h3>
+    <p>{{ item.description }}</p>
+    <p class="term-links"><strong>Examples:</strong>
+      {% for term in item.examples %}<a class="chip" href="{{ term.href }}">{{ term.value }}</a>{% endfor %}
+      <a href="{{ item.browse_href }}">Browse matching animals</a>
+    </p>
+  </section>
+  {% endfor %}
+</div>
+
+<h2 class="sec">More terms</h2>
+<div class="vocabulary-grid">
+  {% for concept in concepts %}
+  <section class="panel vocabulary-card">
+    <h3>{{ concept.term }}</h3>
+    <p>{{ concept.definition }}</p>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

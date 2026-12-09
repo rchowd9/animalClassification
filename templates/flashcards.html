@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Animal flashcards{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Animal flashcards</h1>
+  <p class="lead">Try recalling the group, taxonomy and way of life before you reveal each card.</p>
+  <p class="muted">Each card uses a native disclosure control: focus it with Tab, then press Enter or Space to reveal or hide the answer.</p>
+</section>
+<nav class="filters" aria-label="Filter flashcards by group">
+  {% for filter in filters %}
+  <a href="{{ filter.href }}"{% if filter.on %} aria-current="page"{% endif %}><span class="chip {{ filter.gc }}">{{ filter.label }}</span></a>
+  {% endfor %}
+</nav>
+<p class="muted">{{ cards.len() }} cards</p>
+<div class="flashcard-list">
+  {% for card in cards %}
+  <details class="flashcard">
+    <summary class="{{ card.gc }}">
+      <span class="flashcard-number">Card {{ card.number }}</span>
+      <strong>{{ card.name }}</strong>
+      <span class="sci">{{ card.sci }}</span>
+      <span class="flashcard-prompt">Recall its group, taxonomy and traits</span>
+    </summary>
+    <div class="flashcard-answer">
+      <p><span class="chip {{ card.gc }}"><span class="dot"></span>{{ card.group }}</span></p>
+      <h3>Taxonomy</h3>
+      <ol class="ladder">
+        {% for rank in card.taxonomy %}
+        <li><span class="rk">{{ rank.rank }}</span><a href="/rank/{{ rank.href }}">{% if rank.italic %}<i>{{ rank.value }}</i>{% else %}{{ rank.value }}{% endif %}</a></li>
+        {% endfor %}
+      </ol>
+      <h3>Way of life</h3>
+      <dl class="facts">
+        <dt>Diet</dt><dd>{{ card.diet }}</dd>
+        <dt>Habitat</dt><dd>{{ card.habitat }}</dd>
+        <dt>Reproduction</dt><dd>{{ card.reproduction }}</dd>
+        <dt>Movement</dt><dd>{{ card.movement }}</dd>
+      </dl>
+      <p><a href="/animal/{{ card.slug }}">Open full profile →</a></p>
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}

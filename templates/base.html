@@ -6,8 +6,10 @@
 <title>{% block title %}{% endblock %} · Animal Classifier</title>
 <link rel="stylesheet" href="/static/style.css">
 <script src="/static/htmx.min.js" defer></script>
+<script src="/static/app.js" defer></script>
 </head>
 <body hx-boost="true">
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="/">🐾 Animal Classifier</a>
@@ -19,6 +21,8 @@
       <a href="/history"{% if active == "history" %} class="on" aria-current="page"{% endif %}>History</a>
       <a href="/compare"{% if active == "compare" %} class="on" aria-current="page"{% endif %}>Compare</a>
       <a href="/classify"{% if active == "classify" %} class="on" aria-current="page"{% endif %}>Classify</a>
+      <a href="/flashcards"{% if active == "flashcards" %} class="on" aria-current="page"{% endif %}>Flashcards</a>
+      <a href="/vocabulary"{% if active == "vocabulary" %} class="on" aria-current="page"{% endif %}>Vocabulary</a>
       <a href="/groups"{% if active == "groups" %} class="on" aria-current="page"{% endif %}>Groups</a>
       <a href="/tree"{% if active == "tree" %} class="on" aria-current="page"{% endif %}>Tree</a>
       <a href="/quiz"{% if active == "quiz" %} class="on" aria-current="page"{% endif %}>Quiz</a>
@@ -26,7 +30,7 @@
     </nav>
   </div>
 </header>
-<main>
+<main id="main-content">
 {% block content %}{% endblock %}
 </main>
 <footer>

@@ -48,6 +48,8 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/quiz` | the quiz: guess from clues or from a silhouette, with score and streaks |
 | `/daily` | the daily animal challenge |
 | `/me` | My animals: saved animals, study lists, recent classifications and recently viewed animals |
+| `/flashcards` | revealable animal study cards, optionally filtered by group |
+| `/vocabulary` | plain-language definitions of taxonomy ranks and related terms |
 | `/compare?by=length` | every animal ranked by length, weight or lifespan |
 | `/classify` | the yes/no questions, one per page |
 | `/groups` | the six groups and their traits |
@@ -58,6 +60,11 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 The search box searches as you type. A misspelled name ("girafe") gets "Did you mean" suggestions.
 Geographic facets are broad discovery tags derived from existing habitat descriptions, not precise range maps.
 Countries, coordinates and exact biome boundaries aren't recorded yet.
+
+Animal profiles include a **Print profile** control and print-optimized styling. The
+classifier has a skip link, visible keyboard focus, labelled answers and progress,
+and can be completed using only the keyboard. Flashcards use native disclosure
+controls, so answers can be revealed or hidden with Enter or Space.
 
 Animal profiles can fetch the latest IUCN assessment live when `IUCN_API_TOKEN` is configured.
 Each profile lookup makes a limited, sequential API request, stores no assessment data, and highlights

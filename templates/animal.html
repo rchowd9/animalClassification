@@ -18,6 +18,9 @@
   {% if img.license_url.is_empty() %}{{ img.license }}{% else %}<a href="{{ img.license_url }}" rel="license noopener">{{ img.license }}</a>{% endif %}, via Wikimedia Commons (resized).</p>
 {% endif %}
 {% include "save_actions.html" %}
+<div class="profile-actions print-hide">
+  <button class="btn ghost" type="button" data-print>Print profile</button>
+</div>
 {% if let Some(q) = a.why %}<p class="why">Why it's {{ a.group_with_article }}: <em>“{{ q }}”</em> Yes.</p>{% endif %}
 
 <div class="tiles">

@@ -48,6 +48,8 @@ pub fn app() -> Router {
         .route("/region/{slug}", get(region_page))
         .route("/habitat/{slug}", get(habitat_page))
         .route("/classify", get(classify_page))
+        .route("/flashcards", get(flashcards_page))
+        .route("/vocabulary", get(vocabulary_page))
         .route("/groups", get(groups_page))
         .route("/insects", get(insects_page))
         .route("/compare", get(compare_page))
@@ -60,6 +62,7 @@ pub fn app() -> Router {
         .route("/daily", get(daily_page).post(daily_post))
         .route("/me", get(me_page).post(me_post))
         .route("/static/style.css", get(style_css))
+        .route("/static/app.js", get(app_js))
         .route("/static/htmx.min.js", get(htmx_js))
         .route("/img/{file}", get(image_file))
         .route("/credits", get(credits_page))
@@ -132,6 +135,13 @@ async fn style_css() -> impl IntoResponse {
     (
         [(header::CONTENT_TYPE, "text/css; charset=utf-8"), (header::CACHE_CONTROL, ONE_HOUR)],
         include_str!("../static/style.css"),
+    )
+}
+
+async fn app_js() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/javascript; charset=utf-8"), (header::CACHE_CONTROL, ONE_HOUR)],
+        include_str!("../static/app.js"),
     )
 }
 
@@ -1034,6 +1044,173 @@ async fn classify_page(jar: CookieJar, Query(p): Query<ClassifyParams>) -> Respo
         jar
     };
     (jar, render(&ClassifyTpl { active: "classify", answers, result, next, recap })).into_response()
+}
+
+// ---------- flashcards ----------
+
+struct Flashcard {
+    number: usize,
+    slug: String,
+    name: &'static str,
+    sci: &'static str,
+    group: &'static str,
+    gc: &'static str,
+    taxonomy: Vec<RankRow>,
+    habitat: &'static str,
+    diet: String,
+    reproduction: String,
+    movement: String,
+}
+
+#[derive(Template)]
+#[template(path = "flashcards.html")]
+struct FlashcardsTpl {
+    active: &'static str,
+    filters: Vec<Filter>,
+    cards: Vec<Flashcard>,
+}
+
+#[derive(Deserialize, Default)]
+struct FlashcardParams {
+    group: Option<String>,
+}
+
+async fn flashcards_page(Query(params): Query<FlashcardParams>) -> Response {
+    let group = params
+        .group
+        .as_deref()
+        .and_then(|value| GROUPS.iter().copied().find(|candidate| candidate.eq_ignore_ascii_case(value)));
+    let filters = std::iter::once(Filter {
+        href: "/flashcards".to_string(),
+        label: "All groups",
+        gc: "",
+        on: group.is_none(),
+    })
+    .chain(GROUPS.iter().map(|&name| Filter {
+        href: format!("/flashcards?group={}", url(name)),
+        label: name,
+        gc: group_class(name),
+        on: group == Some(name),
+    }))
+    .collect();
+
+    let cards = database::all()
+        .filter(|animal| group.is_none_or(|selected| group_of(animal) == selected))
+        .enumerate()
+        .map(|(index, animal)| Flashcard {
+            number: index + 1,
+            slug: url(&slug(animal)),
+            name: animal.common_name,
+            sci: animal.taxonomy.species,
+            group: group_of(animal),
+            gc: group_class(group_of(animal)),
+            taxonomy: RANKS
+                .iter()
+                .zip(animal.taxonomy.ranks())
+                .enumerate()
+                .map(|(i, (rank, value))| RankRow {
+                    rank,
+                    value,
+                    href: url(value),
+                    italic: i >= 5,
+                })
+                .collect(),
+            habitat: animal.traits.habitat,
+            diet: animal.traits.diet.label().to_string(),
+            reproduction: animal.traits.reproduction.label().to_string(),
+            movement: animal.traits.movement.iter().map(|m| m.label()).collect::<Vec<_>>().join(", "),
+        })
+        .collect();
+
+    render(&FlashcardsTpl { active: "flashcards", filters, cards })
+}
+
+// ---------- taxonomy vocabulary ----------
+
+struct VocabularyTerm {
+    value: String,
+    href: String,
+}
+
+struct VocabularyRank {
+    rank: &'static str,
+    description: &'static str,
+    count: usize,
+    examples: Vec<VocabularyTerm>,
+    browse_href: String,
+}
+
+struct VocabularyConcept {
+    term: &'static str,
+    definition: &'static str,
+}
+
+#[derive(Template)]
+#[template(path = "vocabulary.html")]
+struct VocabularyTpl {
+    active: &'static str,
+    ranks: Vec<VocabularyRank>,
+    concepts: Vec<VocabularyConcept>,
+}
+
+const RANK_DESCRIPTIONS: [&str; 7] = [
+    "The broadest rank used here. All animals in this project belong to Animalia.",
+    "A major body-plan group. Chordata includes animals with a backbone; Arthropoda includes insects and other joint-legged animals.",
+    "A major group within a phylum. Mammalia, Aves and Insecta are examples of classes.",
+    "A group of related families, such as Carnivora among mammals or Lepidoptera among insects.",
+    "A group of related genera. For example, Felidae is the cat family.",
+    "A group of closely related species. A genus name is the first word of a scientific name.",
+    "The basic named unit in this dataset. Its scientific name is usually a two-word genus-and-species binomial.",
+];
+
+const VOCABULARY_CONCEPTS: &[VocabularyConcept] = &[
+    VocabularyConcept {
+        term: "Taxonomy",
+        definition: "The system scientists use to name and group living things by shared relationships.",
+    },
+    VocabularyConcept {
+        term: "Taxon",
+        definition: "A named group at any taxonomic rank. Mammalia and Canis are both taxa.",
+    },
+    VocabularyConcept {
+        term: "Scientific name",
+        definition: "A standardized species name. In a binomial, the genus comes first and the species epithet second; both are usually italicized.",
+    },
+    VocabularyConcept {
+        term: "Everyday group",
+        definition: "Mammal, reptile, bird, amphibian, fish or invertebrate. These familiar groups do not always match one scientific class.",
+    },
+];
+
+async fn vocabulary_page() -> Response {
+    let animals: Vec<&Animal> = database::all().collect();
+    let ranks = RANKS
+        .iter()
+        .enumerate()
+        .map(|(index, &rank)| {
+            let values: BTreeSet<&str> = animals.iter().map(|animal| animal.taxonomy.ranks()[index]).collect();
+            let browse_href = values
+                .iter()
+                .next()
+                .map(|value| format!("/rank/{}", url(value)))
+                .unwrap_or_else(|| "/".to_string());
+            VocabularyRank {
+                rank,
+                description: RANK_DESCRIPTIONS[index],
+                count: values.len(),
+                examples: values
+                    .into_iter()
+                    .take(4)
+                    .map(|value| VocabularyTerm {
+                        value: value.to_string(),
+                        href: format!("/rank/{}", url(value)),
+                    })
+                    .collect(),
+                browse_href,
+            }
+        })
+        .collect();
+    render(&VocabularyTpl { active: "vocabulary", ranks, concepts: VOCABULARY_CONCEPTS.to_vec() })
 }
 
 // ---------- groups ----------
@@ -2421,10 +2598,11 @@ mod tests {
     async fn every_page_renders() {
         let mut paths: Vec<String> = [
             "/", "/explore", "/places", "/region/north-america", "/habitat/freshwater", "/insects", "/history", "/compare", "/compare?by=weight&group=Bird", "/compare?by=lifespan",
+            "/flashcards", "/flashcards?group=Bird", "/vocabulary",
             "/classify", "/classify?a=nny", "/classify?a=nnnnnn", "/groups", "/tree", "/rank/Carnivora",
             "/tree?open=species", "/tree?open=kingdom", "/tree?a=dog", "/tree?a=dog&b=lion", "/tree?a=lion&b=lion",
             "/tree?a=nope&b=dog&open=nonsense",
-            "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/htmx.min.js",
+            "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/app.js", "/static/htmx.min.js",
             "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz", "/quiz", "/daily",
             "/quiz/play", "/quiz/play?mode=silhouette&level=hard", "/quiz/play?mode=traits&level=medium",
             "/quiz/play?mode=nonsense&level=nonsense", "/quiz/play?list=3", "/me", "/credits",
@@ -2446,6 +2624,32 @@ mod tests {
         assert!(body.contains("Osborn, 1905"));
         assert!(body.contains("Extinct"));
         assert!(body.contains("Forward-facing eyes"));
+        assert!(body.contains("data-print"));
+    }
+
+    #[tokio::test]
+    async fn study_tools_render_examples_and_keyboard_semantics() {
+        let (_, _, cards) = get("/flashcards?group=Bird").await;
+        assert!(cards.contains("<details class=\"flashcard\">"));
+        assert!(cards.contains("Red-tailed hawk"));
+        assert!(!cards.contains("African bush elephant"));
+
+        let (_, _, vocabulary) = get("/vocabulary").await;
+        assert!(vocabulary.contains("The seven ranks"));
+        assert!(vocabulary.contains("Binomial") || vocabulary.contains("Scientific name"));
+
+        let (_, _, classifier) = get("/classify").await;
+        assert!(classifier.contains("Skip to main content"));
+        assert!(classifier.contains("aria-label=\"Answer yes:"));
+    }
+
+    #[tokio::test]
+    async fn print_styles_are_served_with_profile_controls() {
+        let (_, _, css) = get("/static/style.css").await;
+        assert!(css.contains("@media print"));
+        assert!(css.contains(".me-actions"));
+        let (_, _, script) = get("/static/app.js").await;
+        assert!(script.contains("window.print()"));
     }
 
     #[tokio::test]
