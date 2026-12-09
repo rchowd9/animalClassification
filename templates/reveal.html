@@ -1,11 +1,12 @@
 <div class="reveal {{ answer.gc }}">
-  <span class="emoji" aria-hidden="true">{{ answer.icon }}</span>
+  {% if let Some(img) = answer.image %}<img class="reveal-img" src="{{ img.src }}" alt="{{ img.alt }}" width="96" height="96">{% else %}<span class="emoji" aria-hidden="true">{{ answer.icon }}</span>{% endif %}
   <div>
     <h2>{{ answer.name }}</h2>
     <div class="sci">{{ answer.sci }}</div>
     <div class="chips"><span class="chip {{ answer.gc }}"><span class="dot"></span>{{ answer.group }}</span>{% if let Some(l) = answer.lived %} <span class="chip">Extinct · {{ l }}</span>{% endif %}</div>
   </div>
 </div>
+{% if let Some(img) = answer.image %}<p class="credit">Image: {{ img.author }}, {{ img.license }}, via <a href="{{ img.source_url }}" rel="noopener">Wikimedia Commons</a>.</p>{% endif %}
 {% if let Some(w) = answer.why %}<p class="why">Why it's {{ answer.group_with_article }}: <em>“{{ w }}”</em> Yes.</p>{% endif %}
 <h3 class="subsec">Learn something</h3>
 <ul class="facts-list">

@@ -2,7 +2,7 @@
 {% block title %}{{ a.name }}{% endblock %}
 {% block content %}
 <section class="profile-head {{ a.gc }}{% if a.threatened %} threatened{% endif %}">
-  <span class="emoji" aria-hidden="true">{{ a.icon }}</span>
+  {% if let Some(img) = a.image %}<img class="hero-img" src="{{ img.src }}" alt="{{ img.alt }}" width="168" height="168">{% else %}<span class="hero-img placeholder" aria-hidden="true">{{ a.icon }}</span>{% endif %}
   <div>
     <h1>{{ a.name }}</h1>
     <div class="sci">{{ a.sci }}</div>
@@ -13,6 +13,10 @@
     </div>
   </div>
 </section>
+{% if let Some(img) = a.image %}
+<p class="credit" id="image-credit">Image: <a href="{{ img.source_url }}" rel="noopener">{{ img.title }}</a> by {{ img.author }},
+  {% if img.license_url.is_empty() %}{{ img.license }}{% else %}<a href="{{ img.license_url }}" rel="license noopener">{{ img.license }}</a>{% endif %}, via Wikimedia Commons (resized).</p>
+{% endif %}
 {% include "save_actions.html" %}
 {% if let Some(q) = a.why %}<p class="why">Why it's {{ a.group_with_article }}: <em>“{{ q }}”</em> Yes.</p>{% endif %}
 

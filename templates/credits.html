@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Image credits{% endblock %}
+{% block content %}
+<h1>Image credits</h1>
+<p class="muted">Every animal image comes from <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> and is in the
+  public domain or under a free Creative Commons licence (CC0, CC BY or CC BY-SA). The images are resized copies; follow a
+  file's link for the original, its full description and licence details.</p>
+
+<table class="credits">
+  <thead><tr><th><span class="sr-only">Image</span></th><th>Animal</th><th>File</th><th>Author</th><th>Licence</th></tr></thead>
+  <tbody>
+    {% for r in rows %}
+    <tr>
+      <td><img src="{{ r.image.src }}" alt="" width="48" height="48" loading="lazy" decoding="async"></td>
+      <td><a href="/animal/{{ r.slug }}">{{ r.name }}</a></td>
+      <td><a href="{{ r.image.source_url }}" rel="noopener">{{ r.image.title }}</a></td>
+      <td>{{ r.image.author }}</td>
+      <td>{% if r.image.license_url.is_empty() %}{{ r.image.license }}{% else %}<a href="{{ r.image.license_url }}" rel="license noopener">{{ r.image.license }}</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if !missing.is_empty() %}
+<h2>No image yet</h2>
+<p class="muted">No freely licensed image was found for these animals, so they show their emoji instead.</p>
+<div class="grid">{% for c in missing %}{% include "card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

@@ -8,6 +8,7 @@ mod database;
 mod features;
 mod geography;
 mod history;
+mod images;
 mod personal;
 mod phylo;
 mod physical;

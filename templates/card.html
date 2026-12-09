@@ -1,5 +1,5 @@
 <a class="card {{ c.gc }}" href="/animal/{{ c.slug }}">
-  <span class="emoji" aria-hidden="true">{{ c.icon }}</span>
+  {% if let Some(t) = c.thumb %}<img class="thumb" src="{{ t }}" alt="" width="64" height="64" loading="lazy" decoding="async">{% else %}<span class="thumb placeholder" aria-hidden="true">{{ c.icon }}</span>{% endif %}
   <span>
     <strong>{{ c.name }}</strong>
     <span class="sci">{{ c.sci }}</span>

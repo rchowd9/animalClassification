@@ -25,7 +25,7 @@ use crate::physical::LengthType;
 use crate::taxonomy::RANKS;
 use crate::personal::{self, StudyList, MAX_LISTS};
 use crate::quiz::{self, Daily, DailyStatus, DailyStreak, GuessResult, Kind, Level, Stats};
-use crate::{classes, classifier, database, history};
+use crate::{classes, classifier, database, history, images};
 
 // ---------- server ----------
 
@@ -61,6 +61,8 @@ pub fn app() -> Router {
         .route("/me", get(me_page).post(me_post))
         .route("/static/style.css", get(style_css))
         .route("/static/htmx.min.js", get(htmx_js))
+        .route("/img/{file}", get(image_file))
+        .route("/credits", get(credits_page))
         .route("/api/animals", get(api_list))
         .route("/api/animals/{slug}", get(api_one))
         .route("/api/insect-orders", get(api_insect_orders))
@@ -116,6 +118,15 @@ fn render<T: Template>(t: &T) -> Response {
 }
 
 const ONE_HOUR: &str = "public, max-age=3600";
+const ONE_WEEK: &str = "public, max-age=604800";
+
+/// An animal image built into the program (see `images`).
+async fn image_file(Path(name): Path<String>) -> Response {
+    match images::file(&name) {
+        Some((bytes, mime)) => ([(header::CONTENT_TYPE, mime), (header::CACHE_CONTROL, ONE_WEEK)], bytes).into_response(),
+        None => (StatusCode::NOT_FOUND, "No such image.").into_response(),
+    }
+}
 
 async fn style_css() -> impl IntoResponse {
     (
@@ -282,10 +293,17 @@ struct Card {
     lifespan: String,
     eyes: String,
     extinct: bool,
+    /// Small image URL; cards without one show the emoji on a tinted tile.
+    thumb: Option<String>,
+}
+
+fn image_of(a: &Animal) -> Option<&'static images::Image> {
+    images::for_slug(&slug(a))
 }
 
 fn card(a: &Animal) -> Card {
     Card {
+        thumb: image_of(a).map(|i| format!("/img/{}", i.small)),
         slug: url(&slug(a)),
         gc: group_class(group_of(a)),
         icon: icon(a),
@@ -419,6 +437,7 @@ struct Relatives {
 }
 
 struct AnimalView {
+    image: Option<ImageView>,
     slug: String,
     name: &'static str,
     sci: &'static str,
@@ -555,6 +574,7 @@ fn animal_view(
         .collect();
 
     AnimalView {
+        image: image_of(a).map(|i| image_view(i, a, true)),
         slug: url(&slug(a)),
         name: a.common_name,
         sci: a.taxonomy.species,
@@ -1647,6 +1667,58 @@ async fn tree_page(Query(p): Query<TreeParams>) -> Response {
     })
 }
 
+// ---------- images ----------
+
+/// An image ready to show, with the credit its licence asks for.
+struct ImageView {
+    src: String,
+    alt: String,
+    /// The file's name on Wikimedia Commons, without "File:" or underscores.
+    title: String,
+    author: &'static str,
+    license: &'static str,
+    license_url: &'static str,
+    source_url: &'static str,
+}
+
+fn image_view(i: &'static images::Image, a: &Animal, large: bool) -> ImageView {
+    let title = i.title.trim_start_matches("File:").replace('_', " ");
+    ImageView {
+        src: format!("/img/{}", if large { i.large } else { i.small }),
+        alt: format!("{} ({})", a.common_name, a.taxonomy.species),
+        title,
+        author: i.author,
+        license: i.license,
+        license_url: i.license_url,
+        source_url: i.source_url,
+    }
+}
+
+struct CreditRow {
+    slug: String,
+    name: &'static str,
+    image: ImageView,
+}
+
+#[derive(Template)]
+#[template(path = "credits.html")]
+struct CreditsTpl {
+    active: &'static str,
+    rows: Vec<CreditRow>,
+    missing: Vec<Card>,
+}
+
+async fn credits_page() -> Response {
+    let mut animals: Vec<&'static Animal> = database::all().collect();
+    animals.sort_by_key(|a| a.common_name);
+    let (with, without): (Vec<_>, Vec<_>) = animals.into_iter().partition(|a| image_of(a).is_some());
+    let rows = with
+        .into_iter()
+        .filter_map(|a| image_of(a).map(|i| CreditRow { slug: url(&slug(a)), name: a.common_name, image: image_view(i, a, false) }))
+        .collect();
+    render(&CreditsTpl { active: "", rows, missing: cards(without) })
+}
+
 // ---------- JSON API ----------
 
 #[derive(Serialize)]
@@ -1654,12 +1726,20 @@ struct ApiAnimal {
     slug: String,
     group: &'static str,
     insect_order: Option<&'static str>,
+    /// The image and its credits; files are served at /img/<small or large>.
+    image: Option<&'static images::Image>,
     #[serde(flatten)]
     animal: &'static Animal,
 }
 
 fn api_animal(a: &'static Animal) -> ApiAnimal {
-    ApiAnimal { slug: slug(a), group: group_of(a), insect_order: insects::order_of(a).map(|o| o.name), animal: a }
+    ApiAnimal {
+        slug: slug(a),
+        group: group_of(a),
+        insect_order: insects::order_of(a).map(|o| o.name),
+        image: image_of(a),
+        animal: a,
+    }
 }
 
 async fn api_list() -> Json<Vec<ApiAnimal>> {
@@ -1857,6 +1937,7 @@ async fn quiz_play(jar: CookieJar, Query(p): Query<PlayParams>) -> Response {
 
 /// The answer, explained: shown after a quiz question or the daily challenge.
 struct Reveal {
+    image: Option<ImageView>,
     slug: String,
     icon: &'static str,
     name: &'static str,
@@ -1873,6 +1954,7 @@ struct Reveal {
 fn reveal(a: &'static Animal) -> Reveal {
     let g = group_of(a);
     Reveal {
+        image: image_of(a).map(|i| image_view(i, a, false)),
         slug: url(&slug(a)),
         icon: icon(a),
         name: a.common_name,

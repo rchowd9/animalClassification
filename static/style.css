@@ -354,3 +354,19 @@ ol.recent-list .muted { font-size: .88rem; }
 .study-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; }
 .new-list summary { list-style: none; }
 .new-list summary::-webkit-details-marker { display: none; }
+
+/* ---------- images ---------- */
+.card .thumb { width: 64px; height: 64px; flex: none; border-radius: 10px; object-fit: cover; background: var(--surface-2); }
+.thumb.placeholder, .hero-img.placeholder { display: grid; place-items: center; font-size: 2rem; line-height: 1; background: color-mix(in srgb, var(--gc) 16%, var(--surface)); }
+.profile-head .hero-img { width: 168px; height: 168px; flex: none; border-radius: 14px; object-fit: cover; background: var(--surface-2); }
+.profile-head .hero-img.placeholder { font-size: 4.5rem; }
+.reveal .reveal-img { width: 96px; height: 96px; flex: none; border-radius: 12px; object-fit: cover; }
+.credit { font-size: .8rem; color: var(--text-2); margin: .5rem 0 0; }
+.credit a { color: var(--text-2); }
+table.credits { width: 100%; border-collapse: collapse; font-size: .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+table.credits th, table.credits td { text-align: left; padding: .5rem .7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.credits thead th { font-size: .78rem; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
+table.credits img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; display: block; }
+table.credits td:nth-child(3) { overflow-wrap: anywhere; max-width: 22rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) { .profile-head .hero-img { width: 120px; height: 120px; } table.credits td:nth-child(3) { display: none; } table.credits th:nth-child(3) { display: none; } }
