@@ -29,6 +29,19 @@ cargo run -- serve             # the website, on http://localhost:8080
 cargo test                     # run the tests
 ```
 
+### On Windows with Smart App Control
+
+If `cargo run` fails with "An Application Control policy has blocked this file (os error 4551)", Windows Smart App Control
+is blocking the programs Cargo builds. Build and run in Docker instead (the build also runs the tests):
+
+```sh
+docker build -t animal-classifier .
+docker run --rm -p 8080:8080 animal-classifier                                  # the website, on http://localhost:8080
+docker run --rm -it animal-classifier animal_classification quiz --level hard   # any other command
+```
+
+WSL (Windows Subsystem for Linux) also works, since Smart App Control doesn't apply there.
+
 In interactive mode, an animal from the database gets its full profile.
 Any other animal is placed in a group by yes/no questions, asked one at a time.
 
