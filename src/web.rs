@@ -1140,6 +1140,7 @@ struct VocabularyRank {
     browse_href: String,
 }
 
+#[derive(Clone, Copy)]
 struct VocabularyConcept {
     term: &'static str,
     definition: &'static str,
