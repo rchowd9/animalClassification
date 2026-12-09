@@ -2427,7 +2427,7 @@ mod tests {
             "/search?q=beetle", "/search/live?q=owl", "/static/style.css", "/static/htmx.min.js",
             "/api/animals", "/api/insect-orders", "/api/timeline", "/healthz", "/quiz", "/daily",
             "/quiz/play", "/quiz/play?mode=silhouette&level=hard", "/quiz/play?mode=traits&level=medium",
-            "/quiz/play?mode=nonsense&level=nonsense", "/quiz/play?list=3", "/me",
+            "/quiz/play?mode=nonsense&level=nonsense", "/quiz/play?list=3", "/me", "/credits",
         ]
         .iter()
         .map(|s| s.to_string())
@@ -2754,6 +2754,48 @@ mod tests {
         assert!(cookie.is_empty());
         let (_, cookie, _) = post("/me", "", "action=add&list=9&slug=lion").await;
         assert!(cookie.is_empty());
+    }
+
+    #[tokio::test]
+    async fn images_are_freely_licensed_credited_and_served() {
+        for i in images::IMAGES {
+            assert!(exact_slug(i.slug).is_some(), "image for an unknown animal: {}", i.slug);
+            let l = i.license.to_lowercase();
+            let free = ["cc0", "cc by", "public domain", "pd"].iter().any(|p| l.starts_with(p));
+            assert!(free && !l.contains("-nc") && !l.contains("-nd"), "{}: licence {}", i.slug, i.license);
+            assert!(!i.author.is_empty() && i.source_url.starts_with("https://"), "{} lacks a credit", i.slug);
+            for f in [i.small, i.large] {
+                let response = app()
+                    .oneshot(Request::builder().uri(format!("/img/{f}")).body(Body::empty()).unwrap())
+                    .await
+                    .unwrap();
+                assert_eq!(response.status(), StatusCode::OK, "{f}");
+                let mime = response.headers()[header::CONTENT_TYPE].to_str().unwrap().to_string();
+                assert!(mime.starts_with("image/"), "{f}: {mime}");
+                let bytes = response.into_body().collect().await.unwrap().to_bytes();
+                assert!(bytes.len() > 1000, "{f} looks empty");
+            }
+        }
+        assert!(images::file("../../etc/passwd").is_none());
+        let (status, _, _) = get("/img/nope.jpg").await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+
+    #[tokio::test]
+    async fn pages_show_images_with_credits_or_a_placeholder() {
+        let first = images::IMAGES.first().expect("at least one image");
+        let (_, _, body) = get(&format!("/animal/{}", first.slug)).await;
+        assert!(body.contains(&format!("src=\"/img/{}\"", first.large)));
+        assert!(body.contains("id=\"image-credit\""));
+        assert!(body.contains("via Wikimedia Commons"));
+
+        let (_, _, home) = get("/").await;
+        let with_images = database::all().filter(|a| image_of(a).is_some()).count();
+        assert_eq!(home.matches("<img class=\"thumb\"").count(), with_images);
+        assert_eq!(home.matches("thumb placeholder").count(), database::all().count() - with_images);
+
+        let (_, _, credits) = get("/credits").await;
+        assert_eq!(credits.matches("rel=\"noopener\">").count() >= images::IMAGES.len(), true);
     }
 
     #[tokio::test]

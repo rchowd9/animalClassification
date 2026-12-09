@@ -95,6 +95,7 @@ def rust_str(s: str) -> str:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # file names and authors aren't all ASCII
     animals = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     found, missing = [], []
