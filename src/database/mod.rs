@@ -1,10 +1,14 @@
 mod amphibians;
+mod arachnids;
 mod birds;
+mod crustaceans;
 pub mod dinosaurs;
 mod fish;
 pub mod insects;
 mod invertebrates;
 mod mammals;
+mod marine_invertebrates;
+mod molluscs;
 mod reptiles;
 
 use crate::animal::Animal;
@@ -19,6 +23,10 @@ pub fn all() -> impl Iterator<Item = &'static Animal> {
         .chain(amphibians::ANIMALS)
         .chain(fish::ANIMALS)
         .chain(invertebrates::ANIMALS)
+        .chain(arachnids::ANIMALS)
+        .chain(crustaceans::ANIMALS)
+        .chain(molluscs::ANIMALS)
+        .chain(marine_invertebrates::ANIMALS)
         .chain(insects::ANIMALS)
 }
 
