@@ -114,6 +114,8 @@ pub enum Skeleton {
     Exoskeleton,
     Hydrostatic,
     Ossicles,
+    /// Sponges: a framework of tiny glassy or chalky spikes.
+    Spicules,
     NoSkeleton,
 }
 
@@ -130,6 +132,7 @@ impl Skeleton {
             Skeleton::Exoskeleton => "No bones; hard outer exoskeleton",
             Skeleton::Hydrostatic => "No bones; fluid-filled body holds its shape",
             Skeleton::Ossicles => "No bones; small chalky plates under the skin",
+            Skeleton::Spicules => "No bones; a framework of tiny glassy or chalky spikes (spicules)",
             Skeleton::NoSkeleton => "No skeleton at all",
         }
     }
@@ -190,7 +193,8 @@ pub struct Physical {
     pub length_type: LengthType,
     /// `None` where weight isn't well measured.
     pub weight_kg: Option<Range>,
-    pub lifespan_years: Range,
+    /// `None` where it isn't known, e.g. for newly described species.
+    pub lifespan_years: Option<Range>,
     pub covering: Covering,
     pub skeleton: Skeleton,
     /// Limbs used for walking or standing (flippers count; wings and arms don't).

@@ -263,7 +263,7 @@ pub fn clues(a: &Animal, level: Level, kind: Kind, fact_pick: usize) -> Vec<Clue
         (Kind::Traits, Level::Hard) => vec![
             size(a),
             body(a),
-            clue("Lifespan", a.physical.lifespan_years.as_lifespan()),
+            clue("Lifespan", a.physical.lifespan_years.map_or("Not known yet".to_string(), |l| l.as_lifespan())),
             eyes(a),
             clue("Diet", t.diet.label()),
         ],

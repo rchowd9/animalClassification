@@ -8,6 +8,8 @@ pub enum Diet {
     Detritivore,
     Fungivore,
     Bloodsucker,
+    /// Fed by microbes living in or on its body (bacteria or algae).
+    Symbiotic,
 }
 
 impl Diet {
@@ -21,6 +23,7 @@ impl Diet {
             Diet::Detritivore => "Detritivore (eats dead plant matter)",
             Diet::Fungivore => "Fungivore (eats fungi)",
             Diet::Bloodsucker => "Parasite (drinks the blood of a host animal)",
+            Diet::Symbiotic => "Symbiotic (fed by bacteria or algae living in or on its body)",
         }
     }
 }
@@ -61,6 +64,8 @@ pub enum Movement {
     JetPropulsion,
     Drift,
     Crawl,
+    /// Fixed in one place as an adult (corals, sponges).
+    Sessile,
 }
 
 impl Movement {
@@ -77,6 +82,7 @@ impl Movement {
             Movement::JetPropulsion => "jet propulsion",
             Movement::Drift => "drifting with currents",
             Movement::Crawl => "crawling",
+            Movement::Sessile => "staying fixed in one place as an adult",
         }
     }
 }

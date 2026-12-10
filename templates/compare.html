@@ -29,5 +29,5 @@
   {% endfor %}
 </div>
 {% endif %}
-{% if left_out > 0 %}<p class="muted">{{ left_out }} animals without a well-measured weight are left out.</p>{% endif %}
+{% if left_out > 0 %}<p class="muted">{{ left_out }} animals without a known {{ title|lower }} are left out.</p>{% endif %}
 {% endblock %}

@@ -45,7 +45,7 @@ impl Measure {
         match self {
             Measure::Length => Some(a.physical.length_cm),
             Measure::Weight => a.physical.weight_kg,
-            Measure::Lifespan => Some(a.physical.lifespan_years),
+            Measure::Lifespan => a.physical.lifespan_years,
         }
     }
 

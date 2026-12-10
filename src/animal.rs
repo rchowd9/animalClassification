@@ -76,7 +76,7 @@ impl Animal {
         let _ = writeln!(s, "\nPhysical features");
         let _ = writeln!(s, "  {:<14} {}", p.length_type.label(), p.length_cm.as_length());
         let _ = writeln!(s, "  {:<14} {}", "Weight", weight);
-        let _ = writeln!(s, "  {:<14} {}", "Lifespan", p.lifespan_years.as_lifespan());
+        let _ = writeln!(s, "  {:<14} {}", "Lifespan", p.lifespan_years.map_or("Not known yet".to_string(), |l| l.as_lifespan()));
         let _ = writeln!(s, "  {:<14} {}", "Body covering", p.covering.label());
         let _ = writeln!(s, "  {:<14} {}", "Skeleton", p.skeleton.label());
         let _ = writeln!(s, "  {:<14} {}", "Legs", p.legs);

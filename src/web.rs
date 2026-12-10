@@ -320,7 +320,7 @@ fn card(a: &Animal) -> Card {
         name: a.common_name,
         sci: a.taxonomy.species,
         length: length_with_kind(a),
-        lifespan: a.physical.lifespan_years.as_lifespan(),
+        lifespan: a.physical.lifespan_years.map_or("Lifespan not known".to_string(), |l| l.as_lifespan()),
         eyes: a.eyes_summary(),
         extinct: is_extinct(a),
     }
@@ -1334,7 +1334,7 @@ async fn compare_page(Query(p): Query<CompareParams>) -> Response {
     let group = p.group.as_deref().and_then(|g| GROUPS.iter().copied().find(|x| *x == g));
 
     let all_rows = compare::ranked(m);
-    let left_out = if m == Measure::Weight { database::all().count() - all_rows.len() } else { 0 };
+    let left_out = database::all().count() - all_rows.len();
     let rows: Vec<_> = all_rows.into_iter().filter(|(a, _)| group.is_none_or(|g| group_of(a) == g)).collect();
 
     let group_q = group.map_or(String::new(), |g| format!("&group={g}"));

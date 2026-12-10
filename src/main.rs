@@ -559,7 +559,8 @@ mod tests {
     fn ranges_are_sensible() {
         for a in database::all() {
             let p = &a.physical;
-            let mut ranges = vec![p.length_cm, p.lifespan_years];
+            let mut ranges = vec![p.length_cm];
+            ranges.extend(p.lifespan_years);
             ranges.extend(p.weight_kg);
             for r in ranges {
                 assert!(r.min > 0.0 && r.min <= r.max, "{}: bad range {r:?}", a.common_name);

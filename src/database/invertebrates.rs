@@ -1,3 +1,6 @@
+//! Invertebrates that don't fit the other invertebrate files: worms.
+//! See also arachnids.rs, crustaceans.rs, molluscs.rs, marine_invertebrates.rs and insects.rs.
+
 use crate::animal::Animal;
 use crate::physical::*;
 use crate::taxonomy::animalia;
@@ -6,114 +9,6 @@ use crate::traits::*;
 
 pub static ANIMALS: &[Animal] = &[
     Animal {
-        common_name: "Common octopus",
-        aliases: &["octopus"],
-        taxonomy: animalia("Mollusca", "Cephalopoda", "Octopoda", "Octopodidae", "Octopus", "Octopus vulgaris"),
-        physical: Physical {
-            length_cm: r(30.0, 100.0),
-            length_type: LengthType::Body,
-            weight_kg: Some(r(3.0, 10.0)),
-            lifespan_years: r(1.0, 2.0),
-            covering: Covering::SoftSkin,
-            skeleton: Skeleton::Hydrostatic,
-            legs: 0,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::Gills,
-            eyes: eyes(2, EyeKind::Lens, "Large lens eyes that evolved separately from ours; sees polarised light but is likely colour-blind"),
-        },
-        traits: Traits {
-            diet: Diet::Carnivore,
-            habitat: "Rocky coasts and reefs of warm and temperate seas",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Crawl, Movement::Swim, Movement::JetPropulsion],
-            notable: &[
-                "Has eight arms, three hearts and blue blood",
-                "Changes colour and skin texture in a fraction of a second",
-                "Breathes with gills but has no backbone, so it is an invertebrate, not a fish",
-            ],
-        },
-        history: living(
-            "Cuvier, 1797",
-            &[
-                "Aristotle described octopuses in detail more than 2,300 years ago",
-                "In 2010 the European Union gave octopuses and other cephalopods the same protection in research as vertebrates",
-            ],
-        ),
-    },
-    Animal {
-        common_name: "Goliath birdeater",
-        aliases: &["tarantula", "spider"],
-        taxonomy: animalia("Arthropoda", "Arachnida", "Araneae", "Theraphosidae", "Theraphosa", "Theraphosa blondi"),
-        physical: Physical {
-            length_cm: r(10.0, 13.0),
-            length_type: LengthType::Body,
-            weight_kg: Some(r(0.15, 0.175)),
-            lifespan_years: r(15.0, 25.0),
-            covering: Covering::Exoskeleton,
-            skeleton: Skeleton::Exoskeleton,
-            legs: 8,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::BookLungs,
-            eyes: eyes(8, EyeKind::Simple, "Eight eyes but very poor sight; it senses the world mainly through vibrations"),
-        },
-        traits: Traits {
-            diet: Diet::Carnivore,
-            habitat: "Rainforest floors of northern South America",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Walk, Movement::Burrow],
-            notable: &[
-                "The heaviest spider in the world, with a leg span of up to about 30 cm",
-                "Despite the name it rarely eats birds; it mostly eats insects, worms and frogs",
-                "Flicks irritating hairs off its abdomen to defend itself",
-                "Females live for decades; males usually only a few years",
-            ],
-        },
-        history: living(
-            "(Latreille, 1804)",
-            &[
-                "Named after an engraving from 1705 by Maria Sibylla Merian showing a tarantula eating a hummingbird",
-            ],
-        ),
-    },
-    Animal {
-        common_name: "Moon jellyfish",
-        aliases: &["jellyfish", "jelly"],
-        taxonomy: animalia("Cnidaria", "Scyphozoa", "Semaeostomeae", "Ulmaridae", "Aurelia", "Aurelia aurita"),
-        physical: Physical {
-            length_cm: r(25.0, 40.0),
-            length_type: LengthType::Diameter,
-            weight_kg: None,
-            lifespan_years: r(0.5, 1.0),
-            covering: Covering::Gelatinous,
-            skeleton: Skeleton::NoSkeleton,
-            legs: 0,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::Diffusion,
-            eyes: eyes(8, EyeKind::EyeSpots, "Light-sensing spots around the edge of its bell; no image vision"),
-        },
-        traits: Traits {
-            diet: Diet::Carnivore,
-            habitat: "Coastal waters of oceans worldwide",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Drift, Movement::Swim],
-            notable: &[
-                "About 95% water, with no brain, heart or bones",
-                "Its life alternates between an anchored polyp and a free-swimming jellyfish",
-                "Its sting is mild and usually harmless to people",
-            ],
-        },
-        history: living(
-            "(Linnaeus, 1758)",
-            &[
-                "Jellyfish-like animals are among the oldest animals, with fossils over 500 million years old",
-                "Moon jellyfish flew aboard the Space Shuttle Columbia in 1991 to study how they develop in zero gravity",
-            ],
-        ),
-    },
-    Animal {
         common_name: "Common earthworm",
         aliases: &["earthworm", "worm"],
         taxonomy: animalia("Annelida", "Clitellata", "Crassiclitellata", "Lumbricidae", "Lumbricus", "Lumbricus terrestris"),
@@ -121,7 +16,7 @@ pub static ANIMALS: &[Animal] = &[
             length_cm: r(15.0, 30.0),
             length_type: LengthType::Body,
             weight_kg: None,
-            lifespan_years: r(2.0, 6.0),
+            lifespan_years: Some(r(2.0, 6.0)),
             covering: Covering::MoistSkin,
             skeleton: Skeleton::Hydrostatic,
             legs: 0,
@@ -146,114 +41,6 @@ pub static ANIMALS: &[Animal] = &[
             &[
                 "Charles Darwin's last book, published in 1881, was about earthworms and how they build soil",
                 "Spread to North America with European settlers, in soil and plant roots",
-            ],
-        ),
-    },
-    Animal {
-        common_name: "Coconut crab",
-        aliases: &["crab", "robber crab"],
-        taxonomy: animalia("Arthropoda", "Malacostraca", "Decapoda", "Coenobitidae", "Birgus", "Birgus latro"),
-        physical: Physical {
-            length_cm: r(25.0, 40.0),
-            length_type: LengthType::Body,
-            weight_kg: Some(r(1.0, 4.0)),
-            lifespan_years: r(40.0, 60.0),
-            covering: Covering::Exoskeleton,
-            skeleton: Skeleton::Exoskeleton,
-            legs: 8,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::Lungs,
-            eyes: eyes(2, EyeKind::Compound, "Compound eyes on movable stalks"),
-        },
-        traits: Traits {
-            diet: Diet::Omnivore,
-            habitat: "Tropical islands of the Indian and Pacific Oceans",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Walk, Movement::Climb],
-            notable: &[
-                "The largest arthropod that lives on land",
-                "Can crack open coconuts with its powerful claws",
-                "Breathes air with lung-like organs and would drown if kept underwater",
-            ],
-        },
-        history: living(
-            "(Linnaeus, 1767)",
-            &[
-                "Charles Darwin doubted reports that it could open coconuts",
-                "Hunted for food, it has disappeared from many inhabited islands",
-            ],
-        ),
-    },
-    Animal {
-        common_name: "Garden snail",
-        aliases: &["snail"],
-        taxonomy: animalia("Mollusca", "Gastropoda", "Stylommatophora", "Helicidae", "Cornu", "Cornu aspersum"),
-        physical: Physical {
-            length_cm: r(2.5, 4.5),
-            length_type: LengthType::Shell,
-            weight_kg: None,
-            lifespan_years: r(2.0, 5.0),
-            covering: Covering::SoftSkin,
-            skeleton: Skeleton::Hydrostatic,
-            legs: 0,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::Lungs,
-            eyes: eyes(2, EyeKind::Simple, "Simple eyes on the tips of its long tentacles; sees little more than light, dark and blurry shapes"),
-        },
-        traits: Traits {
-            diet: Diet::Herbivore,
-            habitat: "Gardens and woodland worldwide; native to the Mediterranean",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Crawl],
-            notable: &[
-                "Carries a coiled shell and breathes air through a single lung",
-                "Glides on one muscular foot over a layer of slime",
-                "Every snail is both male and female (a hermaphrodite)",
-            ],
-        },
-        history: living(
-            "(Müller, 1774)",
-            &[
-                "People have eaten snails since prehistoric times; the Romans farmed them in special enclosures",
-                "Spread around the world with European settlers, sometimes on purpose as food",
-            ],
-        ),
-    },
-    Animal {
-        common_name: "Purple sea star",
-        aliases: &["starfish", "sea star", "ochre sea star"],
-        taxonomy: animalia("Echinodermata", "Asteroidea", "Forcipulatida", "Asteriidae", "Pisaster", "Pisaster ochraceus"),
-        physical: Physical {
-            length_cm: r(15.0, 50.0),
-            length_type: LengthType::Diameter,
-            weight_kg: None,
-            lifespan_years: r(5.0, 20.0),
-            covering: Covering::SpinySkin,
-            skeleton: Skeleton::Ossicles,
-            legs: 0,
-            body_temp: BodyTemp::ColdBlooded,
-            breathing: Breathing::Skin,
-            eyes: eyes(5, EyeKind::EyeSpots, "A simple eye at the tip of each arm, enough to make out rough shapes"),
-        },
-        traits: Traits {
-            diet: Diet::Carnivore,
-            habitat: "Rocky shores along the Pacific coast of North America",
-            reproduction: Reproduction::Eggs,
-            feeds_milk: false,
-            movement: &[Movement::Crawl],
-            notable: &[
-                "Called a 'starfish', but it has no backbone, so it is not a fish",
-                "Pushes its stomach out of its mouth to digest mussels inside their shells",
-                "Can regrow a lost arm, and moves on hundreds of tiny tube feet",
-            ],
-        },
-        history: living(
-            "(Brandt, 1835)",
-            &[
-                "In the 1960s Robert Paine removed it from rocky shores and showed the whole community changed, founding the idea of a 'keystone species'",
-                "A wasting disease that began in 2013 killed millions of sea stars along the Pacific coast",
             ],
         ),
     },
