@@ -58,6 +58,9 @@ Any other animal is placed in a group by yes/no questions, asked one at a time.
 | `/rank/<value>` | every animal at a rank, e.g. `/rank/Carnivora` |
 | `/insects` | the types of insect: features, metamorphosis, examples |
 | `/history` | timeline of animal life, the dinosaurs, and when each species was named |
+| `/endangered` | every living animal grouped by IUCN Red List category, threatened ones first |
+| `/new-species` | species described since 2000, newest first, with how they were found |
+| `/credits` | photo credits and licences |
 | `/quiz` | the quiz: guess from clues or from a silhouette, with score and streaks |
 | `/daily` | the daily animal challenge |
 | `/me` | My animals: saved animals, study lists, recent classifications and recently viewed animals |
@@ -86,6 +89,24 @@ not bulk-query the Red List, so conservation filtering is disabled there. Profil
 Checklist for international-trade listings instead of asserting an unverified appendix.
 Use of the IUCN API remains subject to its [Terms of Use](https://www.iucnredlist.org/terms/terms-of-use);
 the current API citation is IUCN 2026, Red List version 2026-2.
+
+Without a token, profiles show a built-in snapshot of each species' Red List category instead, and cards
+carry a CR, EN or VU badge for threatened species. The snapshot is read from each species' Wikipedia taxobox
+by `tools/fetch_status.py`, which writes `src/redlist_data.rs` with the date it was checked; run it again
+to refresh. Domestic animals, unassessed species and fossils have no category.
+
+## Images
+
+Profiles and cards show a freely licensed photo (CC0, public domain, CC BY or CC BY-SA) from Wikimedia Commons,
+with its author and licence under the photo and on `/credits`. Animals without a suitable photo show their emoji
+on a tinted tile. Images are built into the program, so it still runs as a single file.
+
+```sh
+curl -s http://localhost:8080/api/animals > animals.json
+python tools/fetch_images.py animals.json   # downloads missing images, rewrites src/images.rs
+```
+
+To swap a photo, add the animal's slug and a `File:...` title to `OVERRIDES` in the script and run it again.
 
 ## Quiz
 
@@ -211,6 +232,10 @@ src/
   quiz.rs            quiz questions, clues, scoring and the daily challenge
   personal.rs        saved animals, history and study lists, as cookie values
   phylo.rs           the taxonomy as a tree, and comparisons of two lineages
+  redlist.rs         IUCN Red List categories (data in redlist_data.rs, generated)
+  conservation.rs    live IUCN Red List lookup
+  geography.rs       broad regions and habitats, from habitat descriptions
+  images.rs          photo credits and image files (generated)
   web.rs             website and JSON API (`serve` mode)
   animal.rs          Animal type, its profile, and its yes/no answers
   features.rs        the yes/no answers the classifier uses
@@ -219,7 +244,9 @@ src/
   classes/           one file per group
   database/          the animals, one file per group
     insects.rs         types of insect (orders) and an example of each
-    mammals.rs  reptiles.rs  dinosaurs.rs  birds.rs  amphibians.rs  fish.rs  invertebrates.rs
+    mammals.rs  reptiles.rs  dinosaurs.rs  birds.rs  amphibians.rs  fish.rs
+    arachnids.rs  crustaceans.rs  molluscs.rs  marine_invertebrates.rs  invertebrates.rs (worms)
+tools/               fetch_images.py and fetch_status.py (need internet; run by hand)
 templates/           askama HTML templates for the website
 static/              style.css and htmx
 ```

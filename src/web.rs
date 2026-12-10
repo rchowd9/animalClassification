@@ -19,6 +19,7 @@ use tower_http::trace::TraceLayer;
 use crate::animal::Animal;
 use crate::compare::{self, Measure};
 use crate::conservation::{self, Assessment};
+use crate::redlist::{self, Category};
 use crate::database::insects::{self, InsectOrder};
 use crate::geography::{self, Facet};
 use crate::physical::LengthType;
@@ -54,6 +55,8 @@ pub fn app() -> Router {
         .route("/insects", get(insects_page))
         .route("/compare", get(compare_page))
         .route("/history", get(history_page))
+        .route("/endangered", get(endangered_page))
+        .route("/new-species", get(new_species_page))
         .route("/tree", get(tree_page))
         .route("/quiz", get(quiz_home))
         .route("/quiz/play", get(quiz_play))
@@ -305,6 +308,19 @@ struct Card {
     extinct: bool,
     /// Small image URL; cards without one show the emoji on a tinted tile.
     thumb: Option<String>,
+    /// Red List badge, shown only for threatened species.
+    status: Option<StatusBadge>,
+}
+
+struct StatusBadge {
+    code: &'static str,
+    label: &'static str,
+}
+
+fn status_badge(a: &Animal) -> Option<StatusBadge> {
+    redlist::of(a)
+        .filter(|c| c.threatened() || *c == Category::ExtinctInTheWild)
+        .map(|c| StatusBadge { code: c.code(), label: c.label() })
 }
 
 fn image_of(a: &Animal) -> Option<&'static images::Image> {
@@ -323,6 +339,7 @@ fn card(a: &Animal) -> Card {
         lifespan: a.physical.lifespan_years.map_or("Lifespan not known".to_string(), |l| l.as_lifespan()),
         eyes: a.eyes_summary(),
         extinct: is_extinct(a),
+        status: status_badge(a),
     }
 }
 
@@ -356,6 +373,8 @@ struct HomeTpl {
     insect_count: usize,
     order_count: usize,
     dinosaur_count: usize,
+    threatened_count: usize,
+    new_count: usize,
     longest: &'static str,
     oldest: &'static str,
     sections: Vec<Section>,
@@ -412,6 +431,8 @@ async fn home() -> Response {
         insect_count: all.iter().filter(|a| a.taxonomy.class == "Insecta").count(),
         order_count: insects::ORDERS.len(),
         dinosaur_count: all.iter().filter(|a| is_extinct(a)).count(),
+        threatened_count: all.iter().filter(|a| redlist::of(a).is_some_and(Category::threatened)).count(),
+        new_count: all.iter().filter(|a| is_new_species(a)).count(),
         longest: compare::ranked(Measure::Length)[0].0.common_name,
         oldest: compare::ranked(Measure::Lifespan)[0].0.common_name,
         sections,
@@ -469,6 +490,9 @@ struct AnimalView {
     relatives: Option<Relatives>,
     conservation: Option<ConservationView>,
     conservation_notice: Option<String>,
+    /// Built-in Red List category, shown when there is no live assessment.
+    redlist: Option<RedListView>,
+    redlist_checked: &'static str,
     cites_url: String,
     threatened: bool,
     places: Vec<PlaceChip>,
@@ -477,6 +501,13 @@ struct AnimalView {
 struct PlaceChip {
     href: String,
     label: &'static str,
+}
+
+struct RedListView {
+    code: &'static str,
+    label: &'static str,
+    meaning: &'static str,
+    threatened: bool,
 }
 
 struct ConservationView {
@@ -604,7 +635,17 @@ fn animal_view(
         events: a.history.events,
         notable: t.notable,
         relatives,
-        threatened: conservation.as_ref().is_some_and(Assessment::is_threatened),
+        threatened: match &conservation {
+            Some(c) => c.is_threatened(),
+            None => redlist::of(a).is_some_and(Category::threatened),
+        },
+        redlist: redlist::of(a).map(|c| RedListView {
+            code: c.code(),
+            label: c.label(),
+            meaning: c.meaning(),
+            threatened: c.threatened(),
+        }),
+        redlist_checked: redlist::CHECKED,
         conservation: conservation.map(|c| {
             let source_url = c.source_url();
             let threatened = c.is_threatened();
@@ -977,6 +1018,90 @@ async fn region_page(Path(slug): Path<String>) -> Response {
 
 async fn habitat_page(Path(slug): Path<String>) -> Response {
     place_page(&slug, false)
+}
+
+// ---------- endangered and new species ----------
+
+struct StatusGroup {
+    code: &'static str,
+    label: &'static str,
+    meaning: &'static str,
+    threatened: bool,
+    cards: Vec<Card>,
+}
+
+#[derive(Template)]
+#[template(path = "endangered.html")]
+struct EndangeredTpl {
+    active: &'static str,
+    threatened: Vec<StatusGroup>,
+    others: Vec<StatusGroup>,
+    unlisted: Vec<Card>,
+    checked: &'static str,
+}
+
+async fn endangered_page() -> Response {
+    let living: Vec<&Animal> = database::all().filter(|a| !is_extinct(a)).collect();
+    let groups: Vec<StatusGroup> = Category::ALL
+        .into_iter()
+        .filter_map(|c| {
+            let mut animals: Vec<&Animal> =
+                living.iter().copied().filter(|a| redlist::of(a) == Some(c)).collect();
+            animals.sort_by_key(|a| a.common_name);
+            (!animals.is_empty()).then(|| StatusGroup {
+                code: c.code(),
+                label: c.label(),
+                meaning: c.meaning(),
+                threatened: c.threatened(),
+                cards: cards(animals),
+            })
+        })
+        .collect();
+    let (threatened, others): (Vec<_>, Vec<_>) =
+        groups.into_iter().partition(|g| g.threatened || g.code == "EW" || g.code == "EX");
+    render(&EndangeredTpl {
+        active: "",
+        threatened,
+        others,
+        unlisted: cards(living.iter().copied().filter(|a| redlist::of(a).is_none())),
+        checked: redlist::CHECKED,
+    })
+}
+
+/// Species described in this year or later count as "new to science".
+const NEW_SINCE: u16 = 2000;
+
+fn is_new_species(a: &Animal) -> bool {
+    !is_extinct(a) && a.history.year_named().is_some_and(|y| y >= NEW_SINCE)
+}
+
+struct Discovery {
+    year: u16,
+    by: &'static str,
+    story: Option<&'static str>,
+    card: Card,
+}
+
+#[derive(Template)]
+#[template(path = "new_species.html")]
+struct NewSpeciesTpl {
+    active: &'static str,
+    since: u16,
+    found: Vec<Discovery>,
+}
+
+async fn new_species_page() -> Response {
+    let mut found: Vec<Discovery> = database::all()
+        .filter(|a| is_new_species(a))
+        .map(|a| Discovery {
+            year: a.history.year_named().unwrap_or(NEW_SINCE),
+            by: a.history.named,
+            story: a.history.events.first().copied(),
+            card: card(a),
+        })
+        .collect();
+    found.sort_by(|x, y| y.year.cmp(&x.year).then(x.card.name.cmp(y.card.name)));
+    render(&NewSpeciesTpl { active: "", since: NEW_SINCE, found })
 }
 
 // ---------- classify ----------
@@ -3009,5 +3134,42 @@ mod tests {
         let list: Vec<serde_json::Value> = serde_json::from_str(&body).unwrap();
         assert_eq!(list.len(), database::all().count());
         assert!(list.iter().all(|a| a["history"]["named"].is_string()));
+    }
+
+    #[tokio::test]
+    async fn endangered_page_groups_animals_by_red_list_category() {
+        let (status, _, body) = get("/endangered").await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains("Critically endangered"));
+        assert!(body.contains("Tapanuli orangutan"));
+        assert!(body.contains("rl-badge rl-CR"));
+        assert!(body.contains("Least concern"));
+        // Dinosaurs are not on the Red List.
+        assert!(!body.contains("Tyrannosaurus rex"));
+    }
+
+    #[tokio::test]
+    async fn profiles_fall_back_to_the_built_in_red_list() {
+        if std::env::var_os("IUCN_API_TOKEN").is_some() {
+            return; // the live lookup takes over
+        }
+        let (_, _, body) = get("/animal/tapanuli-orangutan").await;
+        assert!(body.contains("Critically endangered (CR)"));
+        assert!(body.contains("conservation-panel threatened"));
+        let (_, _, body) = get("/animal/tyrannosaurus-rex").await;
+        assert!(body.contains("died out long before the Red List began"));
+    }
+
+    #[tokio::test]
+    async fn new_species_page_lists_recent_discoveries_newest_first() {
+        let (status, _, body) = get("/new-species").await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.contains("Described in 2022"));
+        let wrasse = body.find("Rose-veiled fairy wrasse").unwrap();
+        let frog = body.find("Purple frog").unwrap();
+        assert!(wrasse < frog, "newest first");
+        assert!(!body.contains("Panthera leo"));
+        let (_, _, home) = get("/").await;
+        assert!(home.contains("/new-species") && home.contains("/endangered"));
     }
 }

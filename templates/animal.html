@@ -51,8 +51,17 @@
       <a href="{{ c.source_url }}" target="_blank" rel="noopener noreferrer">View assessment</a>.
     </p>
   {% else %}
-    {% if let Some(notice) = a.conservation_notice %}<p>{{ notice }}</p>{% endif %}
-    <p class="muted">IUCN results are fetched live when an API token is configured; they are not cached.</p>
+    {% if let Some(r) = a.redlist %}
+    {% if r.threatened %}<p class="conservation-alert" role="status">IUCN threatened category: {{ r.label }}.</p>{% endif %}
+    <dl class="facts">
+      <dt>IUCN Red List</dt><dd><span class="chip rl-chip rl-{{ r.code }}">{{ r.label }} ({{ r.code }})</span></dd>
+      <dt>What it means</dt><dd>{{ r.meaning }}</dd>
+    </dl>
+    <p class="muted">Built-in snapshot of the Red List, checked {{ a.redlist_checked }}. <a href="/endangered">See every threatened animal →</a></p>
+    {% else %}
+    <p>This species has no IUCN Red List category{% if a.lived.is_some() %}: it died out long before the Red List began{% else %} (domestic animals and species not yet assessed are not listed){% endif %}.</p>
+    {% endif %}
+    {% if let Some(notice) = a.conservation_notice %}<p class="muted">Live lookup: {{ notice }}</p>{% endif %}
   {% endif %}
   <p><a href="{{ a.cites_url }}" target="_blank" rel="noopener noreferrer">Check this species in the CITES Checklist</a></p>
 </section>

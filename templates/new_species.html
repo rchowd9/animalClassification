@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}New to science{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🔭 New to science</h1>
+  <p class="lead">Scientists still describe thousands of new animal species every year. These ones in the
+    database were given their scientific names in {{ since }} or later, from the deep sea to a single patch of forest.</p>
+  <p><a class="btn ghost" href="/history">When the others were named →</a></p>
+</section>
+
+<ol class="discoveries">
+  {% for d in found %}
+  <li>
+    <div class="when"><span class="chip">Described in {{ d.year }}</span> <span class="muted">by {{ d.by }}</span></div>
+    {% let c = d.card %}{% include "card.html" %}
+    {% if let Some(story) = d.story %}<p>{{ story }}</p>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% endblock %}

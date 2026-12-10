@@ -1,7 +1,7 @@
 <a class="card {{ c.gc }}" href="/animal/{{ c.slug }}">
   {% if let Some(t) = c.thumb %}<img class="thumb" src="{{ t }}" alt="" width="64" height="64" loading="lazy" decoding="async">{% else %}<span class="thumb placeholder" aria-hidden="true">{{ c.icon }}</span>{% endif %}
   <span>
-    <strong>{{ c.name }}</strong>
+    <strong>{{ c.name }}</strong>{% if let Some(st) = c.status %} <span class="rl-badge rl-{{ st.code }}" title="IUCN Red List: {{ st.label }}">{{ st.code }}</span>{% endif %}
     <span class="sci">{{ c.sci }}</span>
     <span class="meta">📏 {{ c.length }}<br>⏳ {{ c.lifespan }}{% if c.extinct %} <em>(extinct)</em>{% endif %}<br>👁 {{ c.eyes }}</span>
   </span>

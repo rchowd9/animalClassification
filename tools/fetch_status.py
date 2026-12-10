@@ -71,6 +71,9 @@ def status(species: str) -> str | None:
     if not code or not system or not system.group(1).upper().startswith("IUCN3"):
         return None
     code = code.group(1).upper()
+    # "Possibly extinct" and "possibly extinct in the wild" are flags on a
+    # Critically Endangered assessment, not categories of their own.
+    code = {"PE": "CR", "PEW": "CR"}.get(code, code)
     return code if code in CODES else None
 
 

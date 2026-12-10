@@ -411,3 +411,28 @@ table.credits img { width: 48px; height: 48px; object-fit: cover; border-radius:
 table.credits td:nth-child(3) { overflow-wrap: anywhere; max-width: 22rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) { .profile-head .hero-img { width: 120px; height: 120px; } table.credits td:nth-child(3) { display: none; } table.credits th:nth-child(3) { display: none; } }
+
+/* ---------- red list ---------- */
+/* The Red List's own category colours, with text that stays readable on each. */
+.rl-badge, .rl-scale li { display: inline-block; min-width: 2.2em; padding: .05rem .4rem; border-radius: 4px; font-size: .75rem; font-weight: 700; text-align: center; letter-spacing: .02em; vertical-align: middle; }
+.rl-EX { background: #000; color: #fff; }
+.rl-EW { background: #542344; color: #fff; }
+.rl-CR { background: #d81e05; color: #fff; }
+.rl-EN { background: #fc7f3f; color: #191919; }
+.rl-VU { background: #f9e814; color: #191919; }
+.rl-NT { background: #cce226; color: #191919; }
+.rl-LC { background: #60c659; color: #191919; }
+.rl-DD { background: #d1d1c6; color: #191919; }
+.chip.rl-chip { border-radius: 99px; }
+.rl-scale { display: flex; gap: 0; list-style: none; padding: 0; margin: 0 0 1rem; max-width: 28rem; }
+.rl-scale li { flex: 1; border-radius: 0; padding: .3rem 0; }
+.rl-scale li:first-child { border-radius: 6px 0 0 6px; }
+.rl-scale li:last-child { border-radius: 0 6px 6px 0; }
+.rl-more { margin: .8rem 0; }
+.rl-more summary { cursor: pointer; font-weight: 600; }
+
+/* ---------- new species ---------- */
+.discoveries { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.discoveries li { display: flex; flex-direction: column; gap: .5rem; }
+.discoveries .when { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .85rem; }
+.discoveries p { margin: 0; font-size: .9rem; color: var(--text-2); }

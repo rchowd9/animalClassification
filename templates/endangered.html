@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Endangered animals{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>🛟 Endangered and threatened animals</h1>
+  <p class="lead">The IUCN Red List sorts species by how close they are to dying out. Three categories,
+    <strong>critically endangered</strong>, <strong>endangered</strong> and <strong>vulnerable</strong>,
+    count as threatened.</p>
+  <p class="muted">Categories come from a built-in snapshot of the Red List, checked {{ checked }}.
+    Each animal's profile shows the live assessment when an IUCN API token is configured.</p>
+</section>
+
+<ol class="rl-scale" aria-label="Red List categories, from most to least at risk">
+  <li class="rl-EX">EX</li><li class="rl-EW">EW</li><li class="rl-CR">CR</li><li class="rl-EN">EN</li><li class="rl-VU">VU</li><li class="rl-NT">NT</li><li class="rl-LC">LC</li>
+</ol>
+
+{% for g in threatened %}
+<h2 class="sec" id="{{ g.code }}"><span class="rl-badge rl-{{ g.code }}">{{ g.code }}</span> {{ g.label }} <span class="count">{{ g.cards.len() }}</span></h2>
+<p class="muted">{{ g.meaning }}</p>
+<div class="grid">{% for c in g.cards %}{% include "card.html" %}{% endfor %}</div>
+{% endfor %}
+
+<h2>Not threatened right now</h2>
+{% for g in others %}
+<details class="panel rl-more">
+  <summary><span class="rl-badge rl-{{ g.code }}">{{ g.code }}</span> {{ g.label }}: {{ g.cards.len() }} {% if g.cards.len() == 1 %}animal{% else %}animals{% endif %}</summary>
+  <p class="muted">{{ g.meaning }}</p>
+  <div class="grid">{% for c in g.cards %}{% include "card.html" %}{% endfor %}</div>
+</details>
+{% endfor %}
+{% if !unlisted.is_empty() %}
+<details class="panel rl-more">
+  <summary>No Red List category: {{ unlisted.len() }} {% if unlisted.len() == 1 %}animal{% else %}animals{% endif %}</summary>
+  <p class="muted">Domestic animals, and species that haven't been assessed yet.</p>
+  <div class="grid">{% for c in unlisted %}{% include "card.html" %}{% endfor %}</div>
+</details>
+{% endif %}
+{% endblock %}

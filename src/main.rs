@@ -13,6 +13,7 @@ mod personal;
 mod phylo;
 mod physical;
 mod quiz;
+mod redlist;
 mod taxonomy;
 mod traits;
 mod web;
