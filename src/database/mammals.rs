@@ -332,4 +332,40 @@ pub static ANIMALS: &[Animal] = &[
             ],
         ),
     },
+    Animal {
+        common_name: "Tapanuli orangutan",
+        aliases: &["tapanuli"],
+        taxonomy: animalia("Chordata", "Mammalia", "Primates", "Hominidae", "Pongo", "Pongo tapanuliensis"),
+        physical: Physical {
+            length_cm: r(110.0, 140.0),
+            length_type: LengthType::Height,
+            weight_kg: Some(r(30.0, 90.0)),
+            lifespan_years: Some(r(35.0, 45.0)),
+            covering: Covering::Hair,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Forward-facing eyes with colour vision for spotting ripe fruit"),
+        },
+        traits: Traits {
+            diet: Diet::Herbivore,
+            habitat: "Batang Toru forest of North Sumatra, Indonesia",
+            reproduction: Reproduction::LiveBirth,
+            feeds_milk: true,
+            movement: &[Movement::Climb, Movement::Walk],
+            notable: &[
+                "Fewer than 800 are left, making it the rarest great ape",
+                "Has frizzier hair and a smaller skull than other orangutans",
+                "Males give long calls that sound different from those of other orangutans",
+            ],
+        },
+        history: living(
+            "Nurcahyo, Meijaard, Nowak, Fredriksson & Groves, 2017",
+            &[
+                "The first new great ape species named since the bonobo in 1929",
+                "A hydroelectric dam built in its forest has drawn international concern",
+            ],
+        ),
+    },
 ];
