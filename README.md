@@ -4,7 +4,7 @@ A Rust program about animal classification, with a command-line mode and a websi
 
 - **The six everyday groups**: mammal, reptile, bird, amphibian, fish, invertebrate.
 - **Scientific taxonomy**: kingdom > phylum > class > order > family > genus > species,
-  with a profile of physical features and traits for 71 animals, including 12 insects from 11 insect orders and 11 dinosaurs.
+  with a profile of physical features and traits for 72 animals, including 12 insects from 11 insect orders and 11 dinosaurs.
 - **History**: who named each species and when, events in its history, when extinct animals lived,
   and a timeline of when each group first appeared, from the first animals 575 million years ago.
 

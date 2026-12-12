@@ -261,6 +261,43 @@ pub static ANIMALS: &[Animal] = &[
         ),
     },
     Animal {
+        common_name: "Tiger",
+        aliases: &["tiger", "tigress"],
+        taxonomy: animalia("Chordata", "Mammalia", "Carnivora", "Felidae", "Panthera", "Panthera tigris"),
+        physical: Physical {
+            length_cm: r(140.0, 280.0),
+            length_type: LengthType::Body,
+            weight_kg: Some(r(65.0, 300.0)),
+            lifespan_years: Some(r(10.0, 15.0)),
+            covering: Covering::Fur,
+            skeleton: Skeleton::Bony,
+            legs: 4,
+            body_temp: BodyTemp::WarmBlooded,
+            breathing: Breathing::Lungs,
+            eyes: eyes(2, EyeKind::Lens, "Excellent night vision, with a reflective layer behind the retina"),
+        },
+        traits: Traits {
+            diet: Diet::Carnivore,
+            habitat: "Forests, grasslands and mangrove swamps across parts of Asia",
+            reproduction: Reproduction::LiveBirth,
+            feeds_milk: true,
+            movement: &[Movement::Walk, Movement::Run, Movement::Climb, Movement::Swim],
+            notable: &[
+                "The largest living cat",
+                "Every tiger has a unique pattern of stripes, much like a human fingerprint",
+                "A strong swimmer that often hunts and crosses rivers",
+                "White patches on the back of its ears may act as signals to other tigers",
+            ],
+        },
+        history: living(
+            "(Linnaeus, 1758)",
+            &[
+                "The tiger evolved in Asia and once ranged from Turkey across to eastern Russia and the Sunda Islands",
+                "Habitat loss and poaching have greatly reduced its range; several of its subspecies are extinct or critically endangered",
+            ],
+        ),
+    },
+    Animal {
         common_name: "Giraffe",
         aliases: &["giraffe"],
         taxonomy: animalia("Chordata", "Mammalia", "Artiodactyla", "Giraffidae", "Giraffa", "Giraffa camelopardalis"),

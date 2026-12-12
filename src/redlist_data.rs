@@ -56,6 +56,7 @@ pub static STATUS: &[(&str, &str)] = &[
     ("Ornithorhynchus anatinus", "NT"),
     ("Osphranter rufus", "LC"),
     ("Panthera leo", "VU"),
+    ("Panthera tigris", "EN"),
     ("Phyllobates terribilis", "EN"),
     ("Pongo tapanuliensis", "CR"),
     ("Pygocentrus nattereri", "LC"),
