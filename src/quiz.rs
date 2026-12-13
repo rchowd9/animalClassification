@@ -744,6 +744,19 @@ mod tests {
     }
 
     #[test]
+    fn stats_gamification_ranks_and_badges() {
+        let s = Stats { score: 50, streak: 12, best: 12, answered: 20, correct: 12, last_seed: 1 };
+        assert_eq!((s.level(), s.rank_name()), (1, "Curious Explorer"));
+        assert_eq!(s.level_start(), 25);
+        assert_eq!(s.level_target(), 75);
+        assert_eq!(s.level_progress(), 50);
+        assert!(s.first_answer_badge());
+        assert!(s.sharp_eye_badge());
+        assert!(s.streak_badge());
+        assert!(!Stats::default().expert_badge());
+    }
+
+    #[test]
     fn daily_animal_cycles_through_everyone() {
         let n = database::all().count() as u64;
         let mut seen: Vec<_> = (0..n).map(|d| daily_animal(20_000 * n + d).common_name).collect();
