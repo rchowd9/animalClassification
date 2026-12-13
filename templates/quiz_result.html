@@ -6,6 +6,7 @@
   {% if let Some(n) = list_name %}<div class="chips"><span class="chip">📚 Study list: {{ n }}</span></div>{% endif %}
   <div class="verdict">{% if correct %}✅ Correct!{% else %}❌ Not quite. It was…{% endif %}</div>
   {% if let Some(e) = earned_text %}<p class="earned">{{ e }}</p>{% endif %}
+  {% if correct && stats.streak >= 5 && stats.streak % 5 == 0 %}<p class="milestone">🔥 {{ stats.streak }} streak! Bonus XP is now active.</p>{% endif %}
   {% if replay %}<p class="muted">You already answered this question, so it wasn't scored again.</p>{% endif %}
   {% include "reveal.html" %}
   {% include "save_actions.html" %}

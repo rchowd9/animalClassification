@@ -378,6 +378,58 @@ impl Stats {
         (self.correct * 100).checked_div(self.answered).unwrap_or(0)
     }
 
+    pub fn rank_name(&self) -> &'static str {
+        match self.level() {
+            0 => "Nature Newcomer",
+            1 => "Curious Explorer",
+            2 => "Wildlife Tracker",
+            3 => "Animal Naturalist",
+            4 => "Species Expert",
+            _ => "Legendary Zoologist",
+        }
+    }
+
+    pub fn level(&self) -> u32 {
+        let thresholds = [25, 75, 150, 300, 500];
+        thresholds.iter().filter(|&&t| self.score >= t).count() as u32
+    }
+
+    pub fn level_start(&self) -> u32 {
+        match self.level() {
+            0 => 0,
+            1 => 25,
+            2 => 75,
+            3 => 150,
+            4 => 300,
+            _ => 500,
+        }
+    }
+
+    pub fn level_target(&self) -> u32 {
+        match self.level() {
+            0 => 25,
+            1 => 75,
+            2 => 150,
+            3 => 300,
+            4 => 500,
+            _ => self.level_start().saturating_add(250),
+        }
+    }
+
+    pub fn level_progress(&self) -> u32 {
+        let start = self.level_start();
+        let target = self.level_target();
+        if target == start {
+            return 100;
+        }
+        ((self.score.saturating_sub(start) * 100) / (target - start)).min(100)
+    }
+
+    pub fn first_answer_badge(&self) -> bool { self.correct >= 1 }
+    pub fn sharp_eye_badge(&self) -> bool { self.correct >= 10 }
+    pub fn expert_badge(&self) -> bool { self.correct >= 50 }
+    pub fn streak_badge(&self) -> bool { self.best >= 10 }
+
     /// Record an answer. Returns the points earned, or `None` if this question
     /// was already answered. Every 5 in a row adds a bonus point.
     pub fn record(&mut self, seed: u64, correct: bool, level: Level) -> Option<u32> {

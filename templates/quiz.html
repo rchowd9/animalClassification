@@ -12,6 +12,33 @@
   </div>
 </section>
 
+<section class="rank-card">
+  <div class="rank-main">
+    <span class="rank-orb" aria-hidden="true">{% if stats.level() >= 5 %}🏆{% else %}{{ stats.level() + 1 }}{% endif %}</span>
+    <div>
+      <div class="k">Your rank · Level {{ stats.level() + 1 }}</div>
+      <strong>{{ stats.rank_name() }}</strong>
+      <div class="rank-next">{{ stats.score }} / {{ stats.level_target() }} XP</div>
+    </div>
+  </div>
+  <div class="xp-track" aria-label="Progress to next rank">
+    <span style="width: {{ stats.level_progress() }}%"></span>
+  </div>
+</section>
+
+<section class="achievement-panel" aria-labelledby="achievements-title">
+  <div class="achievement-head">
+    <h2 id="achievements-title" class="sec">Achievements</h2>
+    <span class="muted">Keep playing to unlock</span>
+  </div>
+  <div class="badges">
+    <div class="badge-item{% if stats.first_answer_badge() %} unlocked{% endif %}"><span aria-hidden="true">🌱</span><div><strong>First Steps</strong><small>{% if stats.first_answer_badge() %}Unlocked{% else %}Get 1 answer right{% endif %}</small></div></div>
+    <div class="badge-item{% if stats.sharp_eye_badge() %} unlocked{% endif %}"><span aria-hidden="true">🔎</span><div><strong>Sharp Eye</strong><small>{% if stats.sharp_eye_badge() %}Unlocked{% else %}Get 10 answers right{% endif %}</small></div></div>
+    <div class="badge-item{% if stats.expert_badge() %} unlocked{% endif %}"><span aria-hidden="true">🦉</span><div><strong>Species Expert</strong><small>{% if stats.expert_badge() %}Unlocked{% else %}Get 50 answers right{% endif %}</small></div></div>
+    <div class="badge-item{% if stats.streak_badge() %} unlocked{% endif %}"><span aria-hidden="true">🔥</span><div><strong>On a Roll</strong><small>{% if stats.streak_badge() %}Unlocked{% else %}Reach a 10-answer streak{% endif %}</small></div></div>
+  </div>
+</section>
+
 <a class="daily-banner" href="/daily">
   <span class="emoji" aria-hidden="true">📅</span>
   <span class="txt"><strong>Daily animal</strong>

@@ -262,6 +262,27 @@ dl.clues { background: var(--surface-2); border-radius: 12px; padding: .9rem 1.1
 .quiz.wrong { border-top: 5px solid var(--g-reptile); }
 .earned { font-weight: 650; color: var(--brand); margin: 0 0 .6rem; }
 @media (prefers-color-scheme: dark) { .earned { color: #7cc4a5; } }
+.milestone { background: var(--danger-bg); color: var(--danger); border-radius: 10px; padding: .65rem .9rem; font-weight: 700; }
+.rank-card { background: linear-gradient(135deg, var(--brand), #163e31); color: #fff; border-radius: 16px; padding: 1rem 1.2rem; margin: -1.5rem 0 1.2rem; box-shadow: var(--shadow); }
+.rank-main { display: flex; align-items: center; gap: .8rem; }
+.rank-main .k { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; opacity: .78; }
+.rank-main strong { font-size: 1.15rem; }
+.rank-next { font-size: .82rem; opacity: .78; }
+.rank-orb { width: 3.2rem; height: 3.2rem; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.6); font-size: 1.25rem; font-weight: 800; }
+.xp-track { height: 7px; margin-top: .8rem; background: rgba(255,255,255,.18); border-radius: 99px; overflow: hidden; }
+.xp-track span { display: block; height: 100%; border-radius: 99px; background: #ffd166; }
+.achievement-panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.2rem; margin-bottom: 1.2rem; }
+.achievement-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.achievement-head h2 { margin: 0 0 .8rem; }
+.badges { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .6rem; }
+.badge-item { display: flex; align-items: center; gap: .65rem; padding: .7rem .8rem; border: 1px dashed var(--line); border-radius: 12px; opacity: .55; filter: grayscale(.8); }
+.badge-item > span { font-size: 1.7rem; }
+.badge-item strong, .badge-item small { display: block; }
+.badge-item small { color: var(--text-2); }
+.badge-item.unlocked { border-style: solid; border-color: #d2af55; background: color-mix(in srgb, #ffd166 10%, var(--surface)); opacity: 1; filter: none; }
+.rank-mini { order: -2; }
+.xp-mini { order: -1; width: 7rem; height: 5px; background: var(--track); border-radius: 99px; overflow: hidden; }
+.xp-mini span { display: block; height: 100%; background: #d4a72c; }
 .reveal { display: flex; gap: 1rem; align-items: center; border-left: 5px solid var(--gc); padding: .4rem 0 .4rem 1rem; margin: 1rem 0; }
 .reveal .emoji { font-size: 3.2rem; line-height: 1; }
 .reveal h2 { margin: 0; }
